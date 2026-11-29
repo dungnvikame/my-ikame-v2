@@ -1,30 +1,33 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Building2,
+  Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronsUpDown,
-  Compass,
-  Flame,
   GraduationCap,
   HeartHandshake,
-  LayoutDashboard,
+  Home,
+  Maximize2,
   MessageSquare,
+  ShieldCheck,
   Sparkles,
+  Sun,
   Target,
   Ticket,
-  Users,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
 import { LensKey } from '../types';
 import { OfficialAppGlyph, OfficialWorkspaceApp, toLaunchableInternalApp } from '../lib/workspaceApps';
+import { HOME_OVERVIEW_SHOT, PRODUCT_MEDIA } from '../lib/productScreenshots';
+import { ProductBrandId } from '../lib/productCatalog';
 import { CoreAppsDock } from '../components/CoreAppsDock';
 
 interface SupportTopic {
@@ -60,14 +63,14 @@ const SUPPORT_TOPICS: SupportTopic[] = [
   {
     slug: 'goals',
     title: 'Mục tiêu (iGoal V2)',
-    tagline: 'Thiết lập OKR/EKS theo 3 hướng, Báo cáo 4 hạng mục, Checkpoint 6 bước và Feedback 360.',
+    tagline: 'Thiết lập OKR/EKS theo 3 hướng, Báo cáo 4 hạng mục, Checkpoint 5 bước và Feedback 360.',
     icon: Target,
     toneBg: 'var(--ikame-orange-subtle)',
     toneFg: 'var(--ikame-orange)',
     highlights: [
       { title: 'Thiết lập OKR & EKS theo kỳ (H1, H2, Onboarding)', desc: 'Mỗi iKamer đặt EKS theo 3 hướng (Bản thân, Team, Công ty); nhân sự thử việc có kỳ EKS Onboarding riêng.' },
       { title: 'Báo cáo & Check-in có căn cứ', desc: 'Hỗ trợ 4 hạng mục báo cáo (Tuần, Tức thời, Cuộc họp, Check-in), lưu nháp riêng, gửi nhiều nơi và chia sẻ ngoài phạm vi.' },
-      { title: 'Checkpoint 6 bước & Feedback 360 ẩn danh', desc: 'Quy trình minh bạch từ tự đánh giá → quản lý chấm 8 tiêu chí & xếp loại → nhân viên xác nhận; Feedback 360 ẩn danh với người nhận.' },
+      { title: 'Checkpoint minh bạch & Feedback 360 ẩn danh', desc: 'Quy trình rõ ràng từ tự đánh giá → họp 1:1 → hiệu chỉnh công bằng → xác nhận; Feedback 360 ẩn danh với người nhận.' },
     ],
     actions: [
       { label: 'Mở iGoal · My EKS', to: '/igoal/my-eks', primary: true },
@@ -78,7 +81,7 @@ const SUPPORT_TOPICS: SupportTopic[] = [
   {
     slug: 'knowledge',
     title: 'Tri thức (iWiki)',
-    tagline: 'Bộ não tri thức chung của iKame — tìm kiếm toàn văn, iWiki AI và quy trình duyệt bài.',
+    tagline: 'Bộ não tri thức chung của iKame — tìm kiếm toàn văn, iWiki AI 3 chế độ và duyệt bài chuẩn.',
     icon: BookOpen,
     toneBg: 'var(--warning-bg)',
     toneFg: 'var(--warning-fg)',
@@ -131,470 +134,284 @@ const SUPPORT_TOPICS: SupportTopic[] = [
   },
 ];
 
-/* Unified Google Workspace-Style Brand Logos shared with Apps Hub & Launcher */
-const OFFICIAL_BRAND_IDS: Set<string> = new Set([
-  'icheck',
-  'igoal',
-  'iwiki',
-  'icom',
-  'itplatform',
-  'irefer',
-  'ifinance',
-  'ihiring',
-  'hris',
-]);
+const OVERVIEW_ANCHORS = [
+  { id: 'ov-day', label: 'Một ngày cùng My iKame' },
+  { id: 'ov-ai', label: 'AI & MCP' },
+  { id: 'ov-journey', label: 'Hành trình iKamer' },
+  { id: 'ov-ecosystem', label: 'Hệ sinh thái' },
+  { id: 'ov-faq', label: 'Hỏi đáp & Hỗ trợ' },
+];
 
-const WorkspaceBrandGlyph: React.FC<{ id: string; size?: number }> = ({ id, size = 40 }) => {
-  if (id === 'home') {
-    return (
-      <img
-        src={ikameMascot}
-        alt="My iKame"
-        style={{ width: size, height: size, objectFit: 'contain', filter: 'drop-shadow(0 3px 6px rgba(247, 98, 38, 0.25))' }}
-      />
-    );
-  }
-  if (OFFICIAL_BRAND_IDS.has(id)) {
-    return <OfficialAppGlyph brandId={id as OfficialWorkspaceApp['brandId']} size={size} />;
-  }
-  return (
-    <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-      <defs>
-        <linearGradient id="gw-ai" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#4285F4" />
-          <stop offset="48%" stopColor="#A855F7" />
-          <stop offset="100%" stopColor="#F76226" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M22 4 C23.5 14.2 29.8 20.5 40 22 C29.8 23.5 23.5 29.8 22 40 C20.5 29.8 14.2 23.5 4 22 C14.2 20.5 20.5 14.2 22 4 Z"
-        fill="url(#gw-ai)"
-      />
-    </svg>
-  );
-};
-
-type FeatureId = 'icheck' | 'igoal' | 'iwiki' | 'icom' | 'itplatform' | 'irefer' | 'ifinance' | 'ihiring';
-
-/* Exact 8 Core Apps in My iKame Workspace — Grounded in Official iKame Drive PRDs */
-const WORKSPACE_APPS: {
-  id: FeatureId;
-  label: string;
-  desc: string;
-  to: string;
-}[] = [
+const DAILY_MOMENTS = [
   {
-    id: 'icheck',
-    label: 'iCheck',
-    desc: 'Chấm công thời gian thực, phép năm & đề xuất',
-    to: '/icheck',
+    id: 'morning',
+    time: '08:20 · Khởi đầu ngày mới',
+    title: 'Mở một trang, nắm trọn việc hôm nay',
+    desc: 'Chấm công 1 chạm iCheck ngay tại Home, đọc Bản tin sáng gộp việc ưu tiên, tin bắt buộc xác nhận và lịch họp trong ngày.',
+    image: HOME_OVERVIEW_SHOT,
+    caption: 'Trang chủ My iKame · Điểm bắt đầu ngày làm việc',
+    to: '/home',
+    cta: 'Mở Trang chủ ngay',
+    tint: 'tint-blue',
   },
   {
-    id: 'igoal',
-    label: 'iGoal',
-    desc: 'Quản trị OKR, EKS, Báo cáo & Checkpoint 6 bước',
+    id: 'knowledge',
+    time: '10:00 · Tra cứu tri thức tức thì',
+    title: 'Hỏi iWiki AI, có câu trả lời kèm nguồn chuẩn',
+    desc: 'Tra cứu chính sách P&OD hay tài liệu kỹ thuật với 3 chế độ Nhanh · Tư duy · Pro — luôn trích nguồn chuẩn theo quyền đọc.',
+    image: PRODUCT_MEDIA.iwiki.bentoImages[0],
+    caption: 'iWiki AI · Trích nguồn minh bạch theo Space đơn vị',
+    to: '/iwiki/ai',
+    cta: 'Thử iWiki AI',
+    tint: 'tint-warm',
+  },
+  {
+    id: 'goals',
+    time: '14:00 · Đồng bộ mục tiêu & nhịp team',
+    title: 'Bám sát My EKS, báo cáo gọn và rõ căn cứ',
+    desc: 'Cập nhật tiến độ mục tiêu 3 hướng trên iGoal V2, lưu nhật ký đóng góp xuyên suốt kỳ và theo dõi lịch làm việc đồng bộ.',
+    image: PRODUCT_MEDIA.igoal.heroImage,
+    caption: 'iGoal V2 · My EKS & tiến trình Checkpoint minh bạch',
     to: '/igoal/my-eks',
+    cta: 'Xem My EKS',
+    tint: 'tint-green',
   },
   {
-    id: 'iwiki',
-    label: 'iWiki',
-    desc: 'Bộ não tri thức chung & iWiki AI trích nguồn',
-    to: '/iwiki',
-  },
-  {
-    id: 'icom',
-    label: 'iCom',
-    desc: 'Bản tin chính thống COM, Kudos & Hub Sự kiện',
+    id: 'culture',
+    time: '16:30 · Kết nối văn hoá & ghi nhận',
+    title: 'Không trôi tin chính thống, lan toả Kudos mỗi ngày',
+    desc: 'Đọc thông báo chính thức từ COM đúng đối tượng, gửi Kudos cho đồng đội, đăng ký sự kiện và sinh hoạt CLB trên iCom.',
+    image: PRODUCT_MEDIA.icom.heroImage,
+    caption: 'iCom · Bản tin chính thống, Kudos & Cộng đồng iKamers',
     to: '/icom/feed',
-  },
-  {
-    id: 'itplatform',
-    label: 'ITPlatform',
-    desc: 'Tiếp nhận & xử lý tập trung mọi yêu cầu IT',
-    to: '/my-requests',
-  },
-  {
-    id: 'irefer',
-    label: 'iRefer',
-    desc: 'Đại sứ góp lửa — giới thiệu ứng viên & tích điểm',
-    to: '/apps',
-  },
-  {
-    id: 'ifinance',
-    label: 'iFinance',
-    desc: 'Dự toán, yêu cầu chi, phê duyệt & thanh toán',
-    to: '/apps',
-  },
-  {
-    id: 'ihiring',
-    label: 'iHiring',
-    desc: 'Số hoá quy trình tuyển dụng cùng đội ngũ TA',
-    to: '/apps',
+    cta: 'Khám phá iCom',
+    tint: 'tint-neutral',
   },
 ];
 
-const SHOWCASE_CARDS: {
-  id: FeatureId;
-  appId: FeatureId;
-  appName: string;
+type AiModeId = 'brief' | 'wfh' | 'wiki' | 'eks';
+
+const AI_QUICK_MODES: {
+  id: AiModeId;
+  label: string;
+  prompt: string;
+  icon: LucideIcon;
+  mcpTag: string;
+}[] = [
+  {
+    id: 'brief',
+    label: 'Việc hôm nay',
+    prompt: 'Hôm nay tôi cần ưu tiên những việc gì?',
+    icon: Sun,
+    mcpTag: 'icheck · igoal · calendar',
+  },
+  {
+    id: 'wfh',
+    label: 'Đăng ký WFH',
+    prompt: 'Đăng ký WFH thứ 2 tuần sau và báo cho Quản lý',
+    icon: Home,
+    mcpTag: 'icheck.create_wfh_request',
+  },
+  {
+    id: 'wiki',
+    label: 'Hỏi iWiki AI',
+    prompt: 'Quy định bảo lưu phép năm & nghỉ phép tại iKame là gì?',
+    icon: BookOpen,
+    mcpTag: 'iwiki.search_rag · 96% khớp',
+  },
+  {
+    id: 'eks',
+    label: 'Check-in OKR',
+    prompt: 'Giúp tôi tóm tắt nháp báo cáo Check-in OKR tuần này',
+    icon: Target,
+    mcpTag: 'igoal.draft_weekly_checkin',
+  },
+];
+
+const JOURNEY_STAGES: {
+  id: string;
+  num: string;
+  shortLabel: string;
   title: string;
   desc: string;
+  stat: string;
+  bullets: string[];
+  image: string;
+  caption: string;
+  cta: string;
   to: string;
-}[] = [
-  {
-    id: 'icheck',
-    appId: 'icheck',
-    appName: 'iCheck',
-    title: 'Chấm công thời gian thực & gửi đề xuất ngay từ Home',
-    desc: 'Chấm công không cần chuyển app, theo dõi ngày phép, trạng thái đề xuất và người quan tâm. Quản lý xử lý phê duyệt nhanh ngay cả trên Slack.',
-    to: '/icheck',
-  },
-  {
-    id: 'igoal',
-    appId: 'igoal',
-    appName: 'iGoal',
-    title: 'Quản trị OKR, EKS, Báo cáo & Checkpoint xuyên suốt kỳ',
-    desc: 'Đặt EKS theo 3 hướng (Bản thân · Team · Công ty), báo cáo 4 hạng mục, Feedback 360 ẩn danh và quy trình Checkpoint 6 bước minh bạch.',
-    to: '/igoal/my-eks',
-  },
-  {
-    id: 'iwiki',
-    appId: 'iwiki',
-    appName: 'iWiki',
-    title: 'Bộ não tri thức chung tích hợp iWiki AI đa chế độ',
-    desc: 'Tìm kiếm toàn văn theo Space đơn vị, tóm tắt AI kèm nguồn & tỷ lệ liên quan, hỏi đáp chế độ Nhanh / Tư duy / Pro và duyệt bài chuẩn hoá.',
-    to: '/iwiki',
-  },
-  {
-    id: 'icom',
-    appId: 'icom',
-    appName: 'iCom',
-    title: 'Kênh truyền thông chính thống & Hub Sự kiện nội bộ',
-    desc: 'Giải quyết tình trạng trôi tin trên Slack hay xao nhãng trên Facebook iKame Inc — đọc bản tin theo đúng đối tượng và theo dõi sự kiện tập trung.',
-    to: '/icom/feed',
-  },
-  {
-    id: 'itplatform',
-    appId: 'itplatform',
-    appName: 'ITPlatform',
-    title: 'Cổng xử lý tập trung mọi yêu cầu IT minh bạch',
-    desc: 'Thay thế Form Asana rời rạc cho từng iKamer, Team và Công ty con — theo dõi tiến độ ticket rõ ràng, phối hợp liền mạch với Accounting & TA.',
-    to: '/my-requests',
-  },
-  {
-    id: 'irefer',
-    appId: 'irefer',
-    appName: 'iRefer',
-    title: 'Đại sứ góp lửa — Giới thiệu nhân tài & nhận thưởng',
-    desc: 'Biến mỗi iKamer thành đại sứ thương hiệu tuyển dụng: giới thiệu ứng viên dễ dàng, theo dõi tiến trình CV minh bạch, tích điểm và lên Leaderboard.',
-    to: '/apps',
-  },
-  {
-    id: 'ifinance',
-    appId: 'ifinance',
-    appName: 'iFinance',
-    title: 'Quản lý dự toán, yêu cầu chi & phê duyệt thanh toán',
-    desc: 'Vận hành trọn luồng Dự toán sự kiện → Yêu cầu chi → Kiểm tra hạn mức & phê duyệt linh hoạt → Thanh toán, gắn chứng từ và Dashboard thực chi.',
-    to: '/apps',
-  },
-  {
-    id: 'ihiring',
-    appId: 'ihiring',
-    appName: 'iHiring',
-    title: 'Số hoá toàn bộ quy trình tuyển dụng cùng đội ngũ TA',
-    desc: 'Quản lý tập trung phễu ứng viên, lịch phỏng vấn và đánh giá giữa TA với Hiring Manager — tăng tốc tìm kiếm nhân tài cho các mục tiêu lớn.',
-    to: '/apps',
-  },
-];
-
-/** Bespoke Crisp Mini-UI Illustrations Reflecting Real iKame Features */
-const StoryCardArt: React.FC<{ id: FeatureId }> = ({ id }) => {
-  if (id === 'icheck') {
-    return (
-      <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
-        <div className="gw-art-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontWeight: 700, fontSize: 11.5, color: '#111827' }}>iCheck · Chấm công & Đề xuất</span>
-            <span style={{ background: '#E6F4EA', color: '#137333', fontWeight: 700, fontSize: 9.5, padding: '2px 7px', borderRadius: 999 }}>
-              Realtime
-            </span>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 5 }}>
-            {[
-              { d: 'T2', t: '08:19' },
-              { d: 'T3', t: '08:24' },
-              { d: 'T4', t: '08:21' },
-              { d: 'T5', t: '08:25' },
-              { d: 'T6', t: '08:22' },
-            ].map((x) => (
-              <div key={x.d} style={{ textAlign: 'center', padding: '6px 3px', borderRadius: 8, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontSize: 9.5, color: '#64748B', fontWeight: 600 }}>{x.d}</div>
-                <div style={{ fontSize: 11, fontWeight: 800, color: '#16A34A', lineHeight: 1.2 }}>✓</div>
-                <div style={{ fontSize: 9, color: '#475569' }}>{x.t}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="gw-art-float" style={{ bottom: 4, right: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: 8, height: 8, borderRadius: 999, background: '#16A34A' }} />
-          <span style={{ fontWeight: 700, color: '#111827' }}>Duyệt nhanh qua Slack ✓</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'igoal') {
-    return (
-      <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
-        <div className="gw-art-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontWeight: 700, fontSize: 11.5, color: '#111827' }}>iGoal V2 · My EKS (H2/2026)</span>
-            <span style={{ background: '#E8F0FE', color: '#1A73E8', fontWeight: 700, fontSize: 9.5, padding: '2px 7px', borderRadius: 999 }}>
-              Checkpoint 6 bước
-            </span>
-          </div>
-          {[
-            { name: 'Hướng Công ty · OKR H2', pct: 84, col: '#1A73E8' },
-            { name: 'Hướng Team · Sản phẩm', pct: 90, col: '#188038' },
-            { name: 'Hướng Bản thân · Năng lực', pct: 76, col: '#F76226' },
-          ].map((k) => (
-            <div key={k.name} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10 }}>
-                <span style={{ color: '#334155', fontWeight: 600 }}>{k.name}</span>
-                <span style={{ fontWeight: 700, color: k.col }}>{k.pct}%</span>
-              </div>
-              <div style={{ height: 5, borderRadius: 999, background: '#E2E8F0', overflow: 'hidden' }}>
-                <div style={{ width: `${k.pct}%`, height: '100%', borderRadius: 999, background: k.col }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'iwiki') {
-    return (
-      <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 9 }}>
-        <div className="gw-art-sheet" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 11px', borderRadius: 999 }}>
-          <span style={{ color: '#334155', fontWeight: 600, fontSize: 10.5 }}>✦ Hướng dẫn Checkpoint H2...</span>
-          <span style={{ background: '#FEF3C7', color: '#B45309', fontSize: 9, fontWeight: 700, padding: '2px 6px', borderRadius: 999 }}>
-            Nhanh · Tư duy · Pro
-          </span>
-        </div>
-        <div className="gw-art-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontWeight: 700, fontSize: 10.5, color: '#111827' }}>Tóm tắt AI · iWiki</span>
-            <span style={{ fontSize: 9.5, color: '#EA580C', fontWeight: 700 }}>96% liên quan</span>
-          </div>
-          <div style={{ fontSize: 10, color: '#475569' }}>• Nguồn: Space P&OD · Quy trình H2/2026</div>
-          <div style={{ fontSize: 10, color: '#475569' }}>• Đã duyệt · Xem nhanh không rời trang</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'icom') {
-    return (
-      <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
-        <div className="gw-art-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontWeight: 700, fontSize: 11, color: '#111827' }}>Bản tin chính thống · COM</span>
-            <span style={{ background: '#F3E8FF', color: '#7C3AED', fontWeight: 700, fontSize: 9.5, padding: '2px 7px', borderRadius: 999 }}>
-              Đúng đối tượng
-            </span>
-          </div>
-          <div style={{ padding: '7px 9px', borderRadius: 8, background: '#FAF5FF', color: '#4C1D95', fontSize: 10, lineHeight: 1.4 }}>
-            Tin xuyên suốt — không trôi như Slack, không xao nhãng như Facebook Group.
-          </div>
-        </div>
-        <div className="gw-art-float" style={{ bottom: 6, right: 2, display: 'flex', alignItems: 'center', gap: 7 }}>
-          <span style={{ background: '#FEF3C7', color: '#B45309', fontWeight: 800, fontSize: 9.5, padding: '2px 6px', borderRadius: 6 }}>Sự kiện</span>
-          <span style={{ fontWeight: 700, color: '#111827' }}>Đã · Đang · Sắp diễn ra</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'itplatform') {
-    return (
-      <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
-        <div className="gw-art-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontWeight: 700, color: '#111827', fontSize: 11 }}>IT Platform · Ticket #IT-063</span>
-            <span style={{ background: '#E6F4EA', color: '#137333', fontWeight: 700, fontSize: 9.5, padding: '2px 6px', borderRadius: 999 }}>★ 5/5 hài lòng</span>
-          </div>
-          <div style={{ fontSize: 10, color: '#475569' }}>Cấp thiết bị & tài khoản · Phối hợp IT × Accounting × TA</div>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <span style={{ background: '#4F46E5', color: '#FFFFFF', fontWeight: 700, fontSize: 9.5, padding: '4px 9px', borderRadius: 999 }}>
-              Tạo yêu cầu IT
-            </span>
-            <span style={{ background: '#F1F5F9', color: '#475569', fontWeight: 600, fontSize: 9.5, padding: '4px 8px', borderRadius: 999 }}>
-              Theo dõi SLA
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'irefer') {
-    return (
-      <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
-        <div className="gw-art-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontWeight: 700, fontSize: 11, color: '#111827' }}>🔥 iRefer · Đại sứ góp lửa</span>
-            <span style={{ background: '#FCE7F3', color: '#BE185D', fontWeight: 700, fontSize: 9.5, padding: '2px 7px', borderRadius: 999 }}>
-              Top 3 · 420đ
-            </span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, padding: '5px 8px', borderRadius: 7, background: '#FFF7ED', color: '#9A3412' }}>
-              <span style={{ fontWeight: 600 }}>CV · Senior Unity Dev</span>
-              <span style={{ fontWeight: 700 }}>Vòng PV 2 ✓</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, padding: '5px 8px', borderRadius: 7, background: '#F8FAFC', color: '#475569' }}>
-              <span>CV · Product Designer</span>
-              <span style={{ color: '#0F9D58', fontWeight: 700 }}>Đã onboard 🎉</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'ifinance') {
-    return (
-      <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
-        <div className="gw-art-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontWeight: 700, fontSize: 11, color: '#111827' }}>iFinance · Dự toán & Chi phí</span>
-            <span style={{ background: '#ECFDF5', color: '#047857', fontWeight: 700, fontSize: 9.5, padding: '2px 7px', borderRadius: 999 }}>
-              Trong hạn mức
-            </span>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, textAlign: 'center', fontSize: 9.5 }}>
-            <div style={{ padding: '6px 3px', borderRadius: 7, background: '#ECFDF5', color: '#047857', fontWeight: 700 }}>✓ Dự toán</div>
-            <div style={{ padding: '6px 3px', borderRadius: 7, background: '#E8F0FE', color: '#1A73E8', fontWeight: 700 }}>● Duyệt chi</div>
-            <div style={{ padding: '6px 3px', borderRadius: 7, background: '#F8FAFC', color: '#64748B', fontWeight: 600 }}>Chứng từ</div>
-          </div>
-          <div style={{ fontSize: 9.5, color: '#475569' }}>
-            Dashboard dự toán – thực chi & đối soát theo kỳ
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
-      <div className="gw-art-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontWeight: 700, fontSize: 11, color: '#111827' }}>iHiring · Phễu tuyển dụng TA</span>
-          <span style={{ background: '#E0F2FE', color: '#0369A1', fontWeight: 700, fontSize: 9.5, padding: '2px 7px', borderRadius: 999 }}>
-            12 vị trí mở
-          </span>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4, textAlign: 'center' }}>
-          {[
-            { l: 'CV mới', n: '38', bg: '#F8FAFC', fg: '#334155' },
-            { l: 'Sàng lọc', n: '14', bg: '#E0F2FE', fg: '#0369A1' },
-            { l: 'Phỏng vấn', n: '6', bg: '#E8F0FE', fg: '#1A73E8' },
-            { l: 'Offer', n: '2', bg: '#E6F4EA', fg: '#137333' },
-          ].map((st) => (
-            <div key={st.l} style={{ padding: '5px 2px', borderRadius: 7, background: st.bg, color: st.fg }}>
-              <div style={{ fontSize: 12, fontWeight: 800 }}>{st.n}</div>
-              <div style={{ fontSize: 8.5, fontWeight: 600 }}>{st.l}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-/* 4 Real User Roles from My iKame PRD 2.0 §3 */
-const ROLE_CARDS: {
-  id: string;
-  role: string;
-  tag: string;
-  featured?: boolean;
   lensTarget?: LensKey;
-  to: string;
-  ctaLabel: string;
-  icon: LucideIcon;
-  perks: string[];
 }[] = [
   {
-    id: 'role-ikamer',
-    role: 'iKamer',
-    tag: 'Dùng hằng ngày',
-    featured: true,
-    lensTarget: 'ikamer',
-    to: '/home',
-    ctaLabel: 'Mở Trang chủ',
-    icon: Flame,
-    perks: [
-      'Chấm công & gửi đề xuất iCheck ngay tại Home',
-      'Xem hồ sơ HRIS & EKS cá nhân từ iGoal',
-      'Đọc bản tin chính thống đúng đối tượng',
-      'Mở đúng ứng dụng chuyên sâu không cần nhớ link',
+    id: 'onboarding',
+    num: '01',
+    shortLabel: 'Hội nhập 60 ngày',
+    title: 'Từ Ngày 0 đến Ngày 60 rõ ràng, ấm áp và không bỡ ngỡ',
+    desc: 'New iKamer có một Hành trình 60 ngày trực quan: Welcome Pack, Buddy đồng hành, nhiệm vụ theo mốc và kỳ EKS Onboarding riêng.',
+    stat: '80% quyết định gắn bó diễn ra trong 90 ngày đầu · Quản lý đồng hành tăng 3,4× hiệu quả',
+    bullets: [
+      'Cấp thiết bị & tài khoản qua ITPlatform sẵn sàng từ Ngày 1',
+      'Checklist 4 mốc gắn đúng tài liệu hội nhập từ iWiki',
+      'Huy hiệu cột mốc 30/60 ngày & lời chào tự động trên iCom',
     ],
-  },
-  {
-    id: 'role-new',
-    role: 'New iKamer',
-    tag: 'Hội nhập 60 ngày',
-    lensTarget: 'ikamer_new',
+    image: HOME_OVERVIEW_SHOT,
+    caption: 'Lớp phủ Hành trình 60 ngày cho New iKamer ngay trên My iKame',
+    cta: 'Trải nghiệm Hành trình 60 ngày',
     to: '/onboarding',
-    ctaLabel: 'Xem Hành trình',
-    icon: Compass,
-    perks: [
-      'Mở đúng bài hướng dẫn hội nhập từ iWiki',
-      'Lộ trình rõ từng bước, hạn và đầu mối hỗ trợ',
-      'Kỳ EKS Onboarding riêng trên iGoal V2',
-      'Đồng hành cùng Buddy & Quản lý trực tiếp',
-    ],
+    lensTarget: 'ikamer_new',
   },
   {
-    id: 'role-manager',
-    role: 'Manager',
-    tag: 'Pilot · Q2–Q3/2027',
-    lensTarget: 'manager',
+    id: 'daily',
+    num: '02',
+    shortLabel: 'Nhịp làm việc hằng ngày',
+    title: 'Mọi tác vụ lặp lại gói gọn trong vài giây',
+    desc: 'Chấm công iCheck, tạo đơn WFH/nghỉ phép, xem đồng đội ở văn phòng hay online và quản lý lịch họp tại một cửa vào.',
+    stat: '1 cửa vào duy nhất thay thế 4+ kênh rời rạc mỗi sáng',
+    bullets: [
+      'Chấm công 1 chạm & theo dõi chuỗi đúng giờ ngay trên Home',
+      'Bản tin sáng nhắc việc ưu tiên, không gây nhiễu',
+      'Tự ghim công cụ hay dùng lên thanh Topbar cá nhân hoá',
+    ],
+    image: PRODUCT_MEDIA.icheck.heroImage,
+    caption: 'iCheck · Chấm công, quỹ phép và trạng thái làm việc đội ngũ',
+    cta: 'Mở iCheck & Đề xuất',
+    to: '/icheck',
+    lensTarget: 'ikamer',
+  },
+  {
+    id: 'growth',
+    num: '03',
+    shortLabel: 'Mục tiêu & Phát triển',
+    title: 'Minh bạch kỳ vọng, rõ ràng lộ trình trưởng thành',
+    desc: 'Đặt My EKS 3 hướng trên iGoal V2, tích luỹ căn cứ qua từng tuần, nhận Feedback 360 ẩn danh và bước vào Checkpoint công bằng.',
+    stat: 'Liên kết mục tiêu 3 tầng: Công ty · Team · Bản thân',
+    bullets: [
+      'Báo cáo 4 hạng mục tự động gom thành căn cứ Checkpoint',
+      'Feedback 360 ẩn danh khuyến khích góp ý xây dựng',
+      'iWiki 4.0 + iWiki AI giúp học nhanh từ tri thức toàn công ty',
+    ],
+    image: PRODUCT_MEDIA.igoal.bentoImages[1],
+    caption: 'iGoal V2 · Tiến trình Checkpoint minh bạch & Feedback 360',
+    cta: 'Khám phá iGoal V2',
+    to: '/igoal/my-eks',
+    lensTarget: 'ikamer',
+  },
+  {
+    id: 'culture',
+    num: '04',
+    shortLabel: 'Văn hoá & Ghi nhận',
+    title: 'Giữ trọn nhịp đập cộng đồng, không bỏ lỡ điều ý nghĩa',
+    desc: 'iCom mang lại kênh truyền thông chính thống sạch sẽ: bản tin có xác nhận đọc, Kudos đồng đội, Hub Sự kiện và Câu lạc bộ.',
+    stat: 'Xác nhận đọc bắt buộc cho tin chính sách · Kudos gắn Hồ sơ 360°',
+    bullets: [
+      'Tin chính thống COM nổi bật, không trôi giữa dòng chat',
+      'Đăng ký sự kiện 1 chạm, tự thêm Lịch & lưu album kỷ niệm',
+      'Kết nối đam mê cùng các CLB Runners, AI Guild, Cầu lông…',
+    ],
+    image: PRODUCT_MEDIA.icom.bentoImages[1],
+    caption: 'iCom · Không gian Sự kiện & Câu lạc bộ iKamers',
+    cta: 'Vào không gian iCom',
+    to: '/icom/clubs',
+    lensTarget: 'ikamer',
+  },
+  {
+    id: 'leadership',
+    num: '05',
+    shortLabel: 'Lãnh đạo & Dẫn dắt',
+    title: 'Nhìn sớm tín hiệu đội ngũ, hỗ trợ đúng lúc trong 2 phút',
+    desc: 'Manager Workspace tổng hợp nhịp team theo thời gian thực: tiến độ EKS, đơn chờ duyệt và thành viên mới đang hội nhập.',
+    stat: 'Một shell thống nhất — chuyển mượt sang lăng kính Quản lý',
+    bullets: [
+      'Duyệt đề xuất iCheck & theo dõi công việc nhóm tập trung',
+      'Hồ sơ 360° giúp các buổi 1:1 sâu sắc và giàu ngữ cảnh',
+      'Đo lường độ gắn kết thực chất (WAER) cùng COM & P&OD',
+    ],
+    image: PRODUCT_MEDIA.itplatform.heroImage,
+    caption: 'Điều phối yêu cầu, tiến độ đội ngũ và phê duyệt tập trung',
+    cta: 'Xem góc nhìn Quản lý',
     to: '/manager/overview',
-    ctaLabel: 'Góc nhìn Quản lý',
-    icon: LayoutDashboard,
-    perks: [
-      'Nhận diện ngoại lệ đội ngũ không cần ghép số',
-      'Theo dõi đề xuất chờ duyệt & kỷ luật báo cáo',
-      'Tổng hợp EKS, Checkpoint & Feedback 360',
-      'Chuyển đúng ngữ cảnh tới nhân sự trong quyền',
-    ],
-  },
-  {
-    id: 'role-com',
-    role: 'COM & P&OD',
-    tag: 'Vận hành & nội dung',
-    lensTarget: 'com_admin',
-    to: '/icom/admin',
-    ctaLabel: 'Tổng quan COM',
-    icon: Users,
-    perks: [
-      'Xuất bản & thu hồi tin chính thức theo audience',
-      'Quản trị Hub Sự kiện & khảo sát sau sự kiện',
-      'Chuẩn hoá bài hội nhập & tài liệu Checkpoint',
-      'Đo lường WMAU ngoài chấm công & độ gắn kết',
-    ],
+    lensTarget: 'manager',
   },
 ];
 
-/* Official 5-Phase Roadmap from My iKame PRD 2.0 §2 */
-const ROADMAP_PHASES = [
-  { time: 'Q4/2026', name: 'Useful', desc: 'MVP Web & App: iCheck, Hồ sơ & EKS, Bản tin, iWiki', current: true },
-  { time: 'Q1/2027', name: 'Habitual', desc: 'Home cá nhân hoá, My Actions & hành trình hội nhập' },
-  { time: 'Q2–Q3/2027', name: 'Connected', desc: 'Manager Workspace, tổng quan team & Checkpoint' },
-  { time: 'Q4/2027', name: 'Intelligent', desc: 'Ưu tiên thông tin & gợi ý bước tiếp theo theo ngữ cảnh' },
-  { time: '2028+', name: 'Employee OS', desc: 'Mọi hệ thống nội bộ kết nối tác vụ thống nhất lên Home' },
+// 4 Flagship Core Apps displayed in a large 2-up Retina showcase (~516px wide each)
+const FLAGSHIP_ECOSYSTEM: {
+  brandId: ProductBrandId;
+  name: string;
+  category: string;
+  desc: string;
+  shot: string;
+}[] = [
+  {
+    brandId: 'icheck',
+    name: 'iCheck',
+    category: 'Nhân sự & Chấm công',
+    desc: 'Chấm công thời gian thực 1 chạm, minh bạch quỹ phép năm và duyệt đơn siêu tốc qua Slack.',
+    shot: PRODUCT_MEDIA.icheck.heroImage,
+  },
+  {
+    brandId: 'igoal',
+    name: 'iGoal V2',
+    category: 'Mục tiêu & Hiệu suất',
+    desc: 'Quản trị My EKS 3 hướng, báo cáo 4 hạng mục, Feedback 360 ẩn danh và quy trình Checkpoint rõ ràng.',
+    shot: PRODUCT_MEDIA.igoal.heroImage,
+  },
+  {
+    brandId: 'iwiki',
+    name: 'iWiki 4.0',
+    category: 'Tri thức & AI',
+    desc: 'Kho tri thức tổ chức phong cách editorial kết hợp iWiki AI 3 chế độ trả lời có trích nguồn chuẩn.',
+    shot: PRODUCT_MEDIA.iwiki.heroImage,
+  },
+  {
+    brandId: 'icom',
+    name: 'iCom',
+    category: 'Truyền thông & Văn hoá',
+    desc: 'Bản tin chính thống có xác nhận đọc, Kudos ghi nhận đồng đội, Hub Sự kiện và Câu lạc bộ.',
+    shot: PRODUCT_MEDIA.icom.heroImage,
+  },
+];
+
+const MORE_ECOSYSTEM_APPS: {
+  brandId: ProductBrandId;
+  name: string;
+  category: string;
+  desc: string;
+}[] = [
+  {
+    brandId: 'itplatform',
+    name: 'ITPlatform',
+    category: 'Vận hành & Thiết bị',
+    desc: 'Cổng gửi & theo dõi mọi yêu cầu IT, cấp máy và phân quyền tập trung.',
+  },
+  {
+    brandId: 'irefer',
+    name: 'iRefer',
+    category: 'Đại sứ góp lửa',
+    desc: 'Giới thiệu ứng viên tài năng, theo dõi CV minh bạch và tích điểm thưởng.',
+  },
+  {
+    brandId: 'ifinance',
+    name: 'iFinance',
+    category: 'Dự toán & Thanh toán',
+    desc: 'Vận hành trọn luồng dự toán sự kiện, kiểm tra hạn mức và duyệt chi.',
+  },
+  {
+    brandId: 'ihiring',
+    name: 'iHiring',
+    category: 'Tuyển dụng TA',
+    desc: 'Quản lý phễu ứng viên, lịch phỏng vấn và đánh giá cùng đội ngũ TA.',
+  },
+];
+
+const MCP_CONNECTED_SYSTEMS: { id: OfficialWorkspaceApp['brandId'] | 'calendar'; label: string }[] = [
+  { id: 'icheck', label: 'iCheck' },
+  { id: 'igoal', label: 'iGoal' },
+  { id: 'iwiki', label: 'iWiki' },
+  { id: 'icom', label: 'iCom' },
+  { id: 'itplatform', label: 'ITPlatform' },
+  { id: 'hris', label: 'HRIS' },
+  { id: 'calendar', label: 'Calendar' },
 ];
 
 const WORKSPACE_FAQS = [
@@ -612,18 +429,81 @@ const WORKSPACE_FAQS = [
   },
   {
     q: 'Các tính năng AI trong hệ sinh thái iKame hoạt động theo nguyên tắc nào?',
-    a: 'AI trong iWiki AI, iCheck và cổng AI của iGoal chỉ đọc dữ liệu đúng theo quyền của chính bạn trên web, luôn trích dẫn nguồn rõ ràng và không tự ý thay đổi xếp loại hay gửi thao tác ghi khi chưa có xác nhận.',
+    a: 'AI trong iWiki AI, Trợ lý My iKame và cổng MCP chung chỉ đọc dữ liệu đúng theo quyền của chính bạn, luôn trích dẫn nguồn rõ ràng và không tự ý thay đổi xếp loại hay gửi thao tác ghi khi chưa có xác nhận.',
   },
 ];
+
+/** Isolated memoized scroll-spy pill bar — prevents full-page React re-renders while scrolling */
+const OverviewAnchorBar: React.FC = React.memo(() => {
+  const [activeAnchor, setActiveAnchor] = useState<string>(OVERVIEW_ANCHORS[0].id);
+
+  useEffect(() => {
+    const els = OVERVIEW_ANCHORS.map((a) => document.getElementById(a.id)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+    if (els.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const nextId = visible[0]?.target.id;
+        if (nextId) {
+          setActiveAnchor((prev) => (prev === nextId ? prev : nextId));
+        }
+      },
+      { rootMargin: '-18% 0px -62% 0px', threshold: 0.01 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToSection = (id: string) => {
+    setActiveAnchor(id);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div className="gp-anchor-sticky-wrap">
+      <nav className="gp-anchor-pill" aria-label="Điều hướng các phần giới thiệu My iKame">
+        {OVERVIEW_ANCHORS.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            className={`gp-anchor-link ${activeAnchor === a.id ? 'active' : ''}`}
+            onClick={() => scrollToSection(a.id)}
+          >
+            {a.label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+});
 
 export const SupportCenterPage: React.FC = () => {
   const { topic } = useParams();
   const { openAiWithPrompt, switchLens, noelMode, launchApp } = useApp();
   const navigate = useNavigate();
 
-  const [activeCardId, setActiveCardId] = useState<FeatureId>('icheck');
+  const [activeDayIdx, setActiveDayIdx] = useState<number>(0);
+  const [activeAiMode, setActiveAiMode] = useState<AiModeId>('brief');
+  const [activeJourneyIdx, setActiveJourneyIdx] = useState<number>(0);
   const [expandedFaqs, setExpandedFaqs] = useState<number[]>([0]);
-  const carouselRef = useRef<HTMLDivElement>(null);
+  const [zoomedShot, setZoomedShot] = useState<{ src: string; title: string } | null>(null);
+
+  useEffect(() => {
+    if (!zoomedShot) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomedShot(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomedShot]);
+
+  const currentTopic = topic ? SUPPORT_TOPICS.find((t) => t.slug === topic) : null;
 
   const allFaqsExpanded = expandedFaqs.length === WORKSPACE_FAQS.length;
   const toggleFaq = (idx: number) => {
@@ -635,17 +515,11 @@ export const SupportCenterPage: React.FC = () => {
     setExpandedFaqs(allFaqsExpanded ? [] : WORKSPACE_FAQS.map((_, i) => i));
   };
 
-  const scrollCarousel = (dir: -1 | 1) => {
-    carouselRef.current?.scrollBy({ left: dir * 326, behavior: 'smooth' });
-  };
-
-  const currentTopic = topic ? SUPPORT_TOPICS.find((t) => t.slug === topic) : null;
-
   // Topic Detail Page (/support/:topic)
   if (currentTopic) {
     const Icon = currentTopic.icon;
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 1020, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-tertiary)' }}>
           <Link to="/support" style={{ color: 'var(--brand-primary-fg)', fontWeight: 500 }}>
             Tổng quan My iKame
@@ -654,7 +528,7 @@ export const SupportCenterPage: React.FC = () => {
           <span>{currentTopic.title}</span>
         </div>
 
-        <section className="card-tonal" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 18, padding: '24px 26px' }}>
+        <section className="card-tonal" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 18, padding: '26px 28px', borderRadius: 24 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, maxWidth: 640 }}>
             <span
               style={{
@@ -694,13 +568,13 @@ export const SupportCenterPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="card">
-          <h2 className="card-title" style={{ marginBottom: 10 }}>Thông tin cốt lõi & hướng dẫn</h2>
+        <section className="card" style={{ borderRadius: 24, padding: '24px 28px' }}>
+          <h2 className="card-title" style={{ marginBottom: 12 }}>Thông tin cốt lõi &amp; hướng dẫn</h2>
           <div className="clean-list">
             {currentTopic.highlights.map((h) => (
               <div key={h.title} className="clean-row" style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 4 }}>
                 <div style={{ fontWeight: 600, fontSize: 14.5, color: 'var(--text-strong)' }}>{h.title}</div>
-                <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{h.desc}</div>
+                <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.65 }}>{h.desc}</div>
               </div>
             ))}
           </div>
@@ -709,321 +583,577 @@ export const SupportCenterPage: React.FC = () => {
     );
   }
 
-  // Overview Page (/support) — Google Workspace Editorial Showcase grounded 100% in Official iKame Docs
+  const activeDay = DAILY_MOMENTS[activeDayIdx] || DAILY_MOMENTS[0];
+  const activeAi = AI_QUICK_MODES.find((m) => m.id === activeAiMode) || AI_QUICK_MODES[0];
+  const activeJourney = JOURNEY_STAGES[activeJourneyIdx] || JOURNEY_STAGES[0];
+
   return (
-    <div className="gw-page">
-      {/* 1. Editorial Hero + Live Workspace Visual */}
-      <section className="gw-hero">
-        <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <img src={ikameMascot} alt="" style={{ width: 26, height: 26, objectFit: 'contain' }} />
-            <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-strong)', letterSpacing: '-0.01em' }}>
-              My iKame Workspace
-            </span>
-          </div>
+    <div className="ov-page">
+      {/* 1. Centered Editorial Mission Hero + Full-Width Retina Showcase */}
+      <header className="ov-hero">
+        <span className="ov-hero-eyebrow">
+          <img src={ikameMascot} alt="" style={{ width: 20, height: 20, objectFit: 'contain' }} />
+          <span>My iKame Workspace · Trải nghiệm nhân sự AI-Native</span>
+        </span>
 
-          <h1 className="gw-hero-title">Trang bắt đầu ngày làm việc của iKamer</h1>
-          <p className="gw-hero-sub">
-            Kết nối iCheck, iGoal, iWiki, iCom, ITPlatform, iRefer, iFinance và iHiring trên một điểm vào duy nhất — nắm ngay việc liên quan đến bạn, xử lý nhanh các tác vụ thường ngày và đi đúng tới công cụ chuyên sâu.
-          </p>
+        <h1 className="ov-hero-title">
+          Một không gian duy nhất cho mọi hành trình tại iKame.
+        </h1>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            <Link to="/home" className="btn btn-primary btn-lg">
-              Vào Trang chủ <ArrowRight size={16} />
-            </Link>
+        <p className="ov-hero-sub">
+          Nền tảng trải nghiệm nhân sự toàn diện, xuyên suốt và thông minh — hội tụ công việc hằng ngày, mục tiêu, tri thức, văn hoá và sức mạnh AI.
+        </p>
+
+        <div className="ov-hero-actions">
+          <Link to="/home" className="gp-btn-primary">
+            Vào Trang chủ ngay <ArrowRight size={16} />
+          </Link>
+          <button
+            type="button"
+            className="gp-btn-outline"
+            onClick={() => openAiWithPrompt('Hôm nay tôi cần ưu tiên những việc gì?')}
+          >
+            <Sparkles size={15} style={{ color: 'var(--ikame-orange)' }} />
+            <span>Trải nghiệm Trợ lý AI</span>
+          </button>
+        </div>
+
+        {/* Full-Width Retina Product Stage */}
+        <div className="ov-hero-stage tint-blue">
+          <div className="ov-browser-frame">
+            <div className="gp-browser-chrome" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <div className="gp-browser-url">my.ikame.vn · Đồng bộ Web &amp; Mobile App · HRIS SSO</div>
+            </div>
             <button
               type="button"
-              className="btn btn-secondary btn-lg"
-              onClick={() => openAiWithPrompt('Giới thiệu nhanh hệ sinh thái My iKame Workspace')}
+              className="ov-shot-trigger"
+              aria-label="Phóng to ảnh giao diện Trang chủ My iKame"
+              onClick={() => setZoomedShot({ src: HOME_OVERVIEW_SHOT, title: 'Trang chủ My iKame Workspace' })}
             >
-              <Sparkles size={16} /> Hỏi Trợ lý AI
+              <img
+                src={HOME_OVERVIEW_SHOT}
+                alt="Giao diện Trang chủ My iKame Workspace"
+                width={2320}
+                height={1480}
+                decoding="async"
+                className="ov-shot-img"
+              />
+              <span className="ov-zoom-pill">
+                <Maximize2 size={12} /> Phóng to
+              </span>
             </button>
           </div>
         </div>
 
-        {/* Crisp Interactive Workspace Visual Preview */}
-        <div className="gw-hero-visual" aria-hidden="true">
-          <div className="gw-visual-topbar">
-            <div className="gw-visual-dots">
-              <span />
-              <span />
-              <span />
-            </div>
-            <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-tertiary)' }}>
-              My iKame · Đồng bộ Web & Mobile App
-            </span>
-            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-tertiary)' }}>
-              HRIS · SSO
-            </span>
+        {/* Clean 3-Metric Value Strip */}
+        <div className="ov-metrics-bar">
+          <div className="ov-metric-item">
+            <span className="ov-metric-value">9+ sản phẩm lõi</span>
+            <span className="ov-metric-label">Kết nối liền mạch qua SSO và 7 MCP Server dùng chung.</span>
           </div>
-
-          <div className="gw-mini-card" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-              <img src={ikameMascot} alt="" style={{ width: 32, height: 32, objectFit: 'contain', flexShrink: 0 }} />
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-strong)' }}>Chào buổi sáng, iKamer</div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>iCheck đã ghi nhận · 2 đề xuất & tin chính thức</div>
-              </div>
-            </div>
-            <span className="badge badge-success" style={{ height: 24, fontSize: 11, flexShrink: 0 }}>
-              <CheckCircle2 size={12} /> 08:22
-            </span>
+          <div className="ov-metric-item">
+            <span className="ov-metric-value">Từ Ngày 0 → Trưởng thành</span>
+            <span className="ov-metric-label">Xuyên suốt hội nhập 60 ngày, làm việc, EKS và gắn kết.</span>
           </div>
-
-          <div className="gw-mini-grid">
-            <div className="gw-mini-card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 700, color: 'var(--brand-primary-fg)' }}>
-                <Target size={13} /> iGoal V2 · H2 2026
-              </div>
-              <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-strong)' }}>
-                EKS cá nhân · 3 hướng
-              </div>
-              <div className="onb-progress-track" style={{ marginTop: 2 }}>
-                <div className="onb-progress-fill" style={{ width: '78%' }} />
-              </div>
-            </div>
-
-            <div className="gw-mini-card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 700, color: 'var(--ikame-orange)' }}>
-                <BookOpen size={13} /> iWiki AI
-              </div>
-              <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-strong)' }}>
-                Hướng dẫn Hội nhập & Checkpoint
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>Tóm tắt AI kèm trích nguồn</div>
-            </div>
+          <div className="ov-metric-item">
+            <span className="ov-metric-value">AI-Native có trích nguồn</span>
+            <span className="ov-metric-label">Chuẩn quyền HRIS · Gợi ý nhanh · Người dùng xác nhận.</span>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* 2. Signature Google Workspace Pure-GPU App Dock ("My iKame Workspace gồm có:") */}
-      <section className="gw-dock-wrap" aria-label="Các ứng dụng trong My iKame Workspace">
-        <div className="gw-dock-heading">My iKame Workspace gồm có:</div>
-        <CoreAppsDock />
-      </section>
+      {/* Isolated Floating Sticky Pill Section Anchor Bar */}
+      <OverviewAnchorBar />
 
-      {/* 3. Signature Google Workspace Horizontal App Card Carousel */}
-      <section>
-        <div className="gw-section-head">
-          <h2 className="gw-section-title">
-            Mọi công cụ bạn cần cho một ngày làm việc tại iKame.
-          </h2>
-          <p className="gw-section-sub">
-            My iKame giữ hành trình xuyên suốt — từng hệ thống nguồn tiếp tục đảm bảo dữ liệu gốc, phân quyền và nghiệp vụ chuyên sâu.
+      {/* 2. Interactive Vertical Accordion + Large Crisp Switching Screenshots */}
+      <section id="ov-day" className="ov-section gp-anchor-target">
+        <div className="ov-section-head">
+          <span className="ov-kicker">Nhịp sống &amp; làm việc hằng ngày</span>
+          <h2 className="ov-heading">Một ngày trôi chảy hơn cùng My iKame</h2>
+          <p className="ov-sub">
+            Mọi thông tin quan trọng tự tìm đến đúng lúc — giảm chuyển tab, tăng thời gian cho việc tạo giá trị.
           </p>
         </div>
 
-        <div className="gw-carousel-wrap">
-          <button
-            type="button"
-            className="gw-carousel-nav prev"
-            onClick={() => scrollCarousel(-1)}
-            aria-label="Xem ứng dụng trước"
-          >
-            <ArrowLeft size={17} />
-          </button>
-
-          <div ref={carouselRef} className="gw-carousel-track">
-            {SHOWCASE_CARDS.map((card) => {
-              const isActive = activeCardId === card.id;
+        <div className="ov-day-grid">
+          <div className="gp-tab-rail" role="tablist" aria-label="Các khoảnh khắc trong ngày cùng My iKame">
+            {DAILY_MOMENTS.map((item, idx) => {
+              const active = idx === activeDayIdx;
               return (
-                <article
-                  key={card.id}
-                  className={`gw-story-card ${isActive ? 'active' : ''}`}
-                  onMouseEnter={() => setActiveCardId(card.id)}
-                  onClick={() => setActiveCardId(card.id)}
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`gp-tab-btn ${active ? 'active' : ''}`}
+                  onClick={() => setActiveDayIdx(idx)}
                 >
-                  <div className="gw-story-art">
-                    <StoryCardArt id={card.id} />
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: active ? 'var(--brand-primary-fg)' : 'var(--text-tertiary)', marginBottom: 4 }}>
+                    {item.time}
                   </div>
-
-                  <div className="gw-story-body">
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                      <WorkspaceBrandGlyph id={card.appId} size={16} />
-                      <span>{card.appName}</span>
-                    </span>
-                    <h3 className="gw-story-title">{card.title}</h3>
-                    <p className="gw-story-desc">{card.desc}</p>
-                    <button
-                      type="button"
-                      className="gw-story-link"
-                      style={{ border: 'none', background: 'transparent', padding: 0 }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/product/${card.appId}`);
-                      }}
-                    >
-                      Tìm hiểu thêm <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </article>
+                  <div className="gp-tab-label">{item.title}</div>
+                  {active && (
+                    <>
+                      <p className="gp-tab-copy">{item.desc}</p>
+                      <span
+                        role="link"
+                        tabIndex={0}
+                        className="gprod-link-open"
+                        style={{ marginTop: 12 }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(item.to);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            navigate(item.to);
+                          }
+                        }}
+                      >
+                        {item.cta} <ArrowRight size={13.5} />
+                      </span>
+                    </>
+                  )}
+                </button>
               );
             })}
           </div>
 
-          <button
-            type="button"
-            className="gw-carousel-nav next"
-            onClick={() => scrollCarousel(1)}
-            aria-label="Xem ứng dụng tiếp theo"
-          >
-            <ArrowRight size={17} />
-          </button>
+          <div className={`ov-shot-pad ${activeDay.tint}`} key={activeDay.id}>
+            <div className="ov-browser-frame compact">
+              <div className="gp-browser-chrome" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <div className="gp-browser-url">{activeDay.caption}</div>
+              </div>
+              <button
+                type="button"
+                className="ov-shot-trigger"
+                aria-label={`Phóng to ảnh ${activeDay.caption}`}
+                onClick={() => setZoomedShot({ src: activeDay.image, title: activeDay.caption })}
+              >
+                <img
+                  src={activeDay.image}
+                  alt={activeDay.caption}
+                  width={2320}
+                  height={1480}
+                  loading="lazy"
+                  decoding="async"
+                  className="ov-shot-img"
+                />
+                <span className="ov-zoom-pill">
+                  <Maximize2 size={12} /> Phóng to
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 4. 4-Column Role Comparison Grid (Official PRD 2.0 §3 Personas) */}
-      <section>
-        <div className="gw-section-head">
-          <h2 className="gw-section-title">Một nền tảng. Phù hợp mọi vai trò tại iKame.</h2>
-          <p className="gw-section-sub">
-            Hiển thị đúng việc, đúng tài liệu và đúng thao tác theo quyền của từng nhóm người dùng.
+      {/* 3. Visual-First Minimal AI & MCP Showcase (Ultra-Clean, Zero Text Walls) */}
+      <section id="ov-ai" className="ov-section gp-anchor-target">
+        <div className="ov-section-head">
+          <span className="ov-kicker">
+            <Sparkles size={14} style={{ color: 'var(--ikame-orange)' }} />
+            <span>AI-Native · 7 MCP Server</span>
+          </span>
+          <h2 className="ov-heading">AI đồng hành trong từng tác vụ.</h2>
+          <p className="ov-sub">
+            Hỏi tự nhiên, nhận kết quả chuẩn quyền HRIS và xử lý nhanh chỉ với 1 chạm.
           </p>
         </div>
 
-        <div className="gw-role-grid">
-          {ROLE_CARDS.map((card) => {
-            const Icon = card.icon;
-            return (
-              <div key={card.id} className={`gw-role-card ${card.featured ? 'featured' : ''}`}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <span
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 'var(--r-10)',
-                      background: card.featured ? 'var(--brand-primary-subtle)' : 'var(--bg-subtle)',
-                      color: card.featured ? 'var(--brand-primary-fg)' : 'var(--text-strong)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Icon size={18} />
-                  </span>
-                  <span style={{ fontSize: 11.5, fontWeight: 600, color: card.featured ? 'var(--brand-primary-fg)' : 'var(--text-tertiary)' }}>
-                    {card.tag}
-                  </span>
-                </div>
+        <div className="ov-ai-shell tint-blue">
+          {/* 4 Compact Interactive Pill Tabs */}
+          <div className="ov-ai-chips" role="tablist" aria-label="Tác vụ mẫu của Trợ lý AI">
+            {AI_QUICK_MODES.map((m) => {
+              const Icon = m.icon;
+              const active = m.id === activeAiMode;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`ov-ai-chip ${active ? 'active' : ''}`}
+                  onClick={() => setActiveAiMode(m.id)}
+                >
+                  <Icon size={14} />
+                  <span>{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-                <div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: 'var(--text-strong)' }}>
-                    {card.role}
+          {/* Crisp Visual AI Card */}
+          <div className="ov-ai-card" key={activeAi.id}>
+            <div className="ov-ai-omni">
+              <span className="ov-ai-omni-text">
+                <Sparkles size={16} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+                <span>“{activeAi.prompt}”</span>
+              </span>
+              <button
+                type="button"
+                className="gp-btn-primary"
+                style={{ height: 36, padding: '0 16px', fontSize: 13 }}
+                onClick={() => openAiWithPrompt(activeAi.prompt)}
+              >
+                Thử ngay <ArrowRight size={14} />
+              </button>
+            </div>
+
+            {activeAi.id === 'brief' && (
+              <div className="ov-ai-visual-grid">
+                <div className="ov-ai-stat-tile">
+                  <span className="ov-ai-stat-label">iCheck · Chấm công</span>
+                  <span className="ov-ai-stat-val" style={{ color: 'var(--success-fg)' }}>08:22 · Đúng giờ</span>
+                </div>
+                <div className="ov-ai-stat-tile">
+                  <span className="ov-ai-stat-label">iCom · Cần xác nhận</span>
+                  <span className="ov-ai-stat-val">Bảo hiểm 2027</span>
+                </div>
+                <div className="ov-ai-stat-tile">
+                  <span className="ov-ai-stat-label">Lịch &amp; iGoal</span>
+                  <span className="ov-ai-stat-val">2 họp · 1 Check-in</span>
+                </div>
+              </div>
+            )}
+
+            {activeAi.id === 'wfh' && (
+              <div className="ov-ai-action-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span className="m3-logo-tile" style={{ width: 40, height: 40, borderRadius: 12 }}>
+                    <OfficialAppGlyph brandId="icheck" size={24} />
+                  </span>
+                  <div>
+                    <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--text-strong)' }}>
+                      Đơn WFH · Thứ 2, 07/12
+                    </div>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                      Duyệt 1 chạm qua Slack · Trần Thanh Mai
+                    </div>
                   </div>
                 </div>
-
-                <ul className="gw-role-perks">
-                  {card.perks.map((perk) => (
-                    <li key={perk}>
-                      <Check size={14} style={{ color: 'var(--success-fg)', flexShrink: 0, marginTop: 2 }} />
-                      <span>{perk}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <button
-                  type="button"
-                  className={`btn ${card.featured ? 'btn-primary' : 'btn-secondary'} btn-sm`}
-                  style={{ width: '100%' }}
-                  onClick={() => {
-                    if (card.lensTarget) switchLens(card.lensTarget);
-                    navigate(card.to);
-                  }}
-                >
-                  {card.ctaLabel} <ArrowRight size={13} />
-                </button>
+                <span className="badge badge-success" style={{ height: 28, fontSize: 12 }}>
+                  <CheckCircle2 size={13} /> Chờ bạn xác nhận
+                </span>
               </div>
+            )}
+
+            {activeAi.id === 'wiki' && (
+              <div className="ov-ai-action-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span className="m3-logo-tile" style={{ width: 40, height: 40, borderRadius: 12 }}>
+                    <OfficialAppGlyph brandId="iwiki" size={24} />
+                  </span>
+                  <div>
+                    <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--text-strong)' }}>
+                      Bảo lưu tối đa 3 ngày phép dư sang hết Quý 1
+                    </div>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                      Space P&amp;OD · Chính sách Nghỉ phép &amp; Phúc lợi 2026
+                    </div>
+                  </div>
+                </div>
+                <span className="badge badge-success" style={{ height: 28, fontSize: 12 }}>
+                  96% khớp
+                </span>
+              </div>
+            )}
+
+            {activeAi.id === 'eks' && (
+              <div className="ov-ai-prog-list">
+                {[
+                  { code: 'E1 · Công ty', title: 'My iKame & App Hub', pct: 78 },
+                  { code: 'E2 · Team', title: 'Trải nghiệm AI-Native', pct: 64 },
+                ].map((row) => (
+                  <div key={row.code} className="ov-ai-stat-tile">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+                      <span style={{ fontWeight: 700, color: 'var(--text-strong)' }}>{row.code}</span>
+                      <span className="tabular" style={{ fontWeight: 700, color: 'var(--brand-primary-fg)' }}>{row.pct}%</span>
+                    </div>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{row.title}</div>
+                    <div className="onb-progress-track" style={{ marginTop: 4 }}>
+                      <div className="onb-progress-fill" style={{ width: `${row.pct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', fontSize: 12, color: 'var(--text-tertiary)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <ShieldCheck size={14} style={{ color: 'var(--success-fg)' }} />
+                <span>Đọc đúng quyền HRIS · Chỉ thực thi khi bạn duyệt</span>
+              </span>
+              <span style={{ fontWeight: 600 }}>MCP: {activeAi.mcpTag}</span>
+            </div>
+          </div>
+
+          {/* Sleek 7-System MCP Logo Strip */}
+          <div className="ov-ai-mcp-bar" aria-label="7 hệ thống kết nối qua MCP">
+            {MCP_CONNECTED_SYSTEMS.map((sys) => (
+              <span key={sys.id} className="ov-mcp-pill">
+                {sys.id === 'calendar' ? (
+                  <Calendar size={14} style={{ color: 'var(--brand-primary-fg)' }} />
+                ) : (
+                  <OfficialAppGlyph brandId={sys.id} size={15} />
+                )}
+                <span>{sys.label}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Employee Lifecycle Moments That Matter (5 Interactive Stages) */}
+      <section id="ov-journey" className="ov-section ov-lazy-section gp-anchor-target">
+        <div className="ov-section-head">
+          <span className="ov-kicker">Hành trình toàn diện &amp; xuyên suốt</span>
+          <h2 className="ov-heading">Đồng hành cùng mỗi iKamer qua mọi cột mốc</h2>
+          <p className="ov-sub">
+            Từ ngày đầu gia nhập, nhịp việc hằng ngày đến mục tiêu trưởng thành — mọi trải nghiệm đều nối liền trên một nền tảng.
+          </p>
+        </div>
+
+        <div className="ov-journey-tabs" role="tablist" aria-label="5 chặng hành trình iKamer">
+          {JOURNEY_STAGES.map((st, idx) => {
+            const active = idx === activeJourneyIdx;
+            return (
+              <button
+                key={st.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`ov-journey-tab ${active ? 'active' : ''}`}
+                onClick={() => setActiveJourneyIdx(idx)}
+              >
+                <span className="tabular" style={{ opacity: active ? 0.85 : 0.6 }}>{st.num}</span>
+                <span>{st.shortLabel}</span>
+              </button>
             );
           })}
         </div>
+
+        <div className="ov-journey-panel" key={activeJourney.id}>
+          <div className="ov-journey-copy">
+            <span className="ov-kicker">
+              Chặng {activeJourney.num} · {activeJourney.shortLabel}
+            </span>
+            <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 'clamp(22px, 2.3vw, 27px)', fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.24, color: 'var(--text-strong)' }}>
+              {activeJourney.title}
+            </h3>
+            <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.65, color: 'var(--text-secondary)' }}>
+              {activeJourney.desc}
+            </p>
+
+            <div className="ov-journey-stat">
+              <Sparkles size={14} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+              <span>{activeJourney.stat}</span>
+            </div>
+
+            <ul className="ov-journey-list">
+              {activeJourney.bullets.map((b) => (
+                <li key={b}>
+                  <Check size={15} style={{ color: 'var(--success-fg)', flexShrink: 0, marginTop: 3 }} />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+
+            <button
+              type="button"
+              className="gp-btn-primary"
+              style={{ marginTop: 6 }}
+              onClick={() => {
+                if (activeJourney.lensTarget) switchLens(activeJourney.lensTarget);
+                navigate(activeJourney.to);
+              }}
+            >
+              {activeJourney.cta} <ArrowRight size={15} />
+            </button>
+          </div>
+
+          <div className="ov-browser-frame compact">
+            <div className="gp-browser-chrome" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <div className="gp-browser-url">{activeJourney.caption}</div>
+            </div>
+            <button
+              type="button"
+              className="ov-shot-trigger"
+              aria-label={`Phóng to ảnh ${activeJourney.caption}`}
+              onClick={() => setZoomedShot({ src: activeJourney.image, title: activeJourney.caption })}
+            >
+              <img
+                src={activeJourney.image}
+                alt={activeJourney.caption}
+                width={2320}
+                height={1480}
+                loading="lazy"
+                decoding="async"
+                className="ov-shot-img"
+              />
+              <span className="ov-zoom-pill">
+                <Maximize2 size={12} /> Phóng to
+              </span>
+            </button>
+          </div>
+        </div>
       </section>
 
-      {/* 5. Official 5-Phase Roadmap Strip ("Hướng tới Employee OS") */}
-      <section>
-        <div className="gw-section-head">
-          <h2 className="gw-section-title">Lộ trình phát triển My iKame Workspace</h2>
-          <p className="gw-section-sub">
-            Từ MVP 4 nhóm tác vụ thiết yếu đến hệ điều hành nhân sự hợp nhất (Employee OS).
+      {/* 5. Ecosystem Showcase: CoreAppsDock + Large Crisp 2-Up Flagship Cards + Clean 4-App Strip */}
+      <section id="ov-ecosystem" className="ov-section ov-lazy-section gp-anchor-target">
+        <div className="ov-section-head">
+          <span className="ov-kicker">Hệ sinh thái sản phẩm nội bộ</span>
+          <h2 className="ov-heading">Mọi ứng dụng mạnh đúng vai, kết nối làm một</h2>
+          <p className="ov-sub">
+            Di chuột qua từng biểu tượng hoặc bấm vào sản phẩm để khám phá chi tiết.
           </p>
         </div>
 
-        <div className="gw-roadmap-grid">
-          {ROADMAP_PHASES.map((ph) => (
-            <div key={ph.time} className={`gw-roadmap-step ${ph.current ? 'current' : ''}`}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                <span className="tabular" style={{ fontSize: 11.5, fontWeight: 700, color: ph.current ? 'var(--brand-primary-fg)' : 'var(--text-tertiary)' }}>
-                  {ph.time}{ph.current ? ' · Hiện tại' : ''}
+        <div className="gw-dock-wrap" aria-label="Các sản phẩm lõi trong My iKame Workspace">
+          <CoreAppsDock />
+        </div>
+
+        {/* 2-Up Large Retina Showcase */}
+        <div className="ov-eco-grid-2">
+          {FLAGSHIP_ECOSYSTEM.map((item) => (
+            <article
+              key={item.brandId}
+              className="ov-eco-card"
+              onClick={() => navigate(`/product/${item.brandId}`)}
+            >
+              <div className="ov-eco-thumb">
+                <img
+                  src={item.shot}
+                  alt={item.name}
+                  width={2320}
+                  height={1480}
+                  loading="lazy"
+                  decoding="async"
+                  className="ov-shot-img"
+                />
+              </div>
+              <div className="gprod-visual-body">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+                    <span className="m3-logo-tile" style={{ width: 38, height: 38, borderRadius: 11 }}>
+                      <OfficialAppGlyph brandId={item.brandId} size={24} />
+                    </span>
+                    <div>
+                      <div style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 700, color: 'var(--text-strong)' }}>
+                        {item.name}
+                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{item.category}</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    style={{ width: 32, height: 32 }}
+                    title={`Phóng to ảnh ${item.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setZoomedShot({ src: item.shot, title: `${item.name} — ${item.category}` });
+                    }}
+                  >
+                    <Maximize2 size={14} />
+                  </button>
+                </div>
+                <p className="gprod-visual-desc">{item.desc}</p>
+                <span className="gprod-link-open" style={{ marginTop: 2 }}>
+                  Tìm hiểu thêm <ArrowRight size={13.5} />
                 </span>
               </div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--text-strong)' }}>
-                {ph.name}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                {ph.desc}
-              </div>
-            </div>
+            </article>
           ))}
+        </div>
+
+        {/* Clean 4-Column Secondary Core Apps Strip */}
+        <div className="ov-eco-more-grid">
+          {MORE_ECOSYSTEM_APPS.map((item) => (
+            <article
+              key={item.brandId}
+              className="ov-eco-more-card"
+              onClick={() => navigate(`/product/${item.brandId}`)}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span className="m3-logo-tile" style={{ width: 38, height: 38, borderRadius: 11 }}>
+                  <OfficialAppGlyph brandId={item.brandId} size={24} />
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: 15.5, fontWeight: 700, color: 'var(--text-strong)' }}>
+                    {item.name}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>{item.category}</div>
+                </div>
+              </div>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--text-secondary)', flex: 1 }}>
+                {item.desc}
+              </p>
+              <span className="gprod-link-open" style={{ fontSize: 13 }}>
+                Chi tiết <ArrowRight size={13} />
+              </span>
+            </article>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <Link to="/apps" className="gp-btn-outline">
+            Khám phá toàn bộ Ứng dụng &amp; App Hub <ArrowRight size={15} />
+          </Link>
         </div>
       </section>
 
-      {/* 6. Support Center Topics ("Tìm câu trả lời bạn cần") */}
-      <section>
-        <div className="gw-section-head">
-          <h2 className="gw-section-title">Tìm câu trả lời bạn cần</h2>
-          <p className="gw-section-sub">
-            Hướng dẫn nhanh theo từng chủ đề trong Trung tâm hỗ trợ My iKame.
-          </p>
+      {/* 6. Guide Topics + 2-Column Google FAQ & Support Rail */}
+      <section id="ov-faq" className="ov-section ov-lazy-section gp-anchor-target">
+        <div className="ov-section-head">
+          <span className="ov-kicker">Trung tâm hướng dẫn &amp; Hỗ trợ</span>
+          <h2 className="ov-heading">Tìm câu trả lời bạn cần trong vài giây</h2>
         </div>
 
-        <div className="grid-3">
+        <div className="gprod-directory-rows">
           {SUPPORT_TOPICS.map((item) => {
             const Icon = item.icon;
             return (
-              <Link
-                key={item.slug}
-                to={`/support/${item.slug}`}
-                className="card"
-                style={{ display: 'flex', flexDirection: 'column', gap: 10, transition: 'border-color 150ms, transform 150ms' }}
-              >
+              <Link key={item.slug} to={`/support/${item.slug}`} className="gprod-dir-item">
                 <span
                   style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: 'var(--r-10)',
+                    width: 42,
+                    height: 42,
+                    borderRadius: 12,
                     background: item.toneBg,
                     color: item.toneFg,
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    flexShrink: 0,
                   }}
                 >
-                  <Icon size={18} />
+                  <Icon size={20} />
                 </span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-strong)', marginBottom: 4 }}>
-                    {item.title}
-                  </div>
-                  <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                    {item.tagline}
-                  </p>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <h3 className="gprod-dir-name">{item.title}</h3>
+                  <p className="gprod-dir-desc">{item.tagline}</p>
+                  <span className="gprod-link-open" style={{ fontSize: 12.5 }}>
+                    Xem hướng dẫn <ArrowRight size={12.5} />
+                  </span>
                 </div>
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--brand-primary-fg)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  Xem hướng dẫn <ArrowRight size={13} />
-                </span>
               </Link>
             );
           })}
         </div>
-      </section>
 
-      {/* 7. Google Workspace 2-Column FAQ + Support Rail */}
-      <section>
-        <div className="gw-section-head" style={{ marginBottom: 28 }}>
-          <h2 className="gw-section-title">Bạn muốn tìm hiểu về My iKame?</h2>
-          <p className="gw-section-sub">Hãy xem phần Câu hỏi thường gặp để tìm hiểu thêm.</p>
-        </div>
-
-        <div className="gp-faq-layout">
+        <div className="gp-faq-layout" style={{ marginTop: 12 }}>
           <div className="gp-faq-col">
             <div className="gp-faq-toolbar">
               <button
@@ -1116,10 +1246,10 @@ export const SupportCenterPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. Google-Style Closing CTA Banner */}
-      <section className="gw-closing-cta">
-        <div className="mascot-bob" style={{ width: 52, height: 52 }}>
-          <img src={ikameMascot} alt="" className="mascot-img" style={{ width: 52, height: 52 }} />
+      {/* 7. Serene Closing Inspiration Banner */}
+      <section className="gp-closing-clean">
+        <div className="mascot-bob" style={{ width: 56, height: 56 }}>
+          <img src={ikameMascot} alt="" className="mascot-img" style={{ width: 56, height: 56 }} />
           {noelMode && (
             <svg className="mascot-santa-hat" viewBox="0 0 42 28" aria-hidden="true">
               <path d="M7 21 C10 7, 23 1, 35 11 C31 12, 29 16, 31 20 Z" fill="#C41E3A" />
@@ -1128,22 +1258,53 @@ export const SupportCenterPage: React.FC = () => {
             </svg>
           )}
         </div>
-        <h2 className="gw-section-title" style={{ maxWidth: 480 }}>
-          Sẵn sàng bắt đầu ngày làm việc gọn gàng hơn?
+        <h2 className="gp-heading-center" style={{ maxWidth: 580 }}>
+          Bắt đầu một ngày làm việc thông minh và trọn vẹn hơn cùng My iKame.
         </h2>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 4 }}>
-          <Link to="/home" className="btn btn-primary btn-lg">
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
+          <Link to="/home" className="gp-btn-primary">
             Mở Trang chủ <ArrowRight size={15} />
+          </Link>
+          <Link to="/apps" className="gp-btn-outline">
+            Xem tất cả ứng dụng
           </Link>
           <button
             type="button"
-            className="btn btn-secondary btn-lg"
+            className="gp-btn-outline"
             onClick={() => openAiWithPrompt('Hôm nay tôi cần làm gì?')}
           >
-            <Sparkles size={15} /> Hỏi Trợ lý AI
+            <Sparkles size={15} style={{ color: 'var(--ikame-orange)' }} /> Hỏi Trợ lý AI
           </button>
         </div>
       </section>
+
+      {/* Crisp Full-Resolution Lightbox */}
+      {zoomedShot && (
+        <div
+          className="ov-lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomedShot.title}
+          onClick={() => setZoomedShot(null)}
+        >
+          <div className="ov-lightbox-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="ov-lightbox-bar">
+              <span>{zoomedShot.title}</span>
+              <button
+                type="button"
+                className="btn-icon"
+                aria-label="Đóng ảnh phóng to"
+                onClick={() => setZoomedShot(null)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="ov-lightbox-body">
+              <img src={zoomedShot.src} alt={zoomedShot.title} className="ov-lightbox-img" />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

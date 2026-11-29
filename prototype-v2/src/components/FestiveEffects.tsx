@@ -1035,9 +1035,21 @@ export const NoelEffectsLayer: React.FC<{ active: boolean; dark?: boolean }> = (
 
     let rafId = 0;
     let lastDraw = 0;
+    let scrollPauseUntil = 0;
+
+    const onScrollThrottle = () => {
+      scrollPauseUntil = performance.now() + 160;
+    };
 
     const draw = (now: number) => {
       rafId = requestAnimationFrame(draw);
+
+      // Pause snow canvas redraws while the user is actively scrolling so the GPU
+      // dedicates full compositor bandwidth to 60/120fps scrolling (zero jank).
+      if (now < scrollPauseUntil) {
+        lastDraw = now;
+        return;
+      }
 
       if (lastDraw !== 0 && now - lastDraw < SNOW_TARGET_FPS_MS) return;
       const elapsed = lastDraw === 0 ? 16.667 : now - lastDraw;
@@ -1108,12 +1120,16 @@ export const NoelEffectsLayer: React.FC<{ active: boolean; dark?: boolean }> = (
     };
 
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('scroll', onScrollThrottle, { passive: true });
+    window.addEventListener('wheel', onScrollThrottle, { passive: true });
     startLoop();
 
     return () => {
       stopLoop();
       window.clearTimeout(resizeTimer);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('scroll', onScrollThrottle);
+      window.removeEventListener('wheel', onScrollThrottle);
       ro.disconnect();
     };
   }, [active, dark]);

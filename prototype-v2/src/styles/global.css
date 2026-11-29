@@ -1375,6 +1375,7 @@ button {
   max-height: 100%;
   overflow: hidden;
   pointer-events: none;
+  transform: translate3d(0, 0, 0);
 }
 
 .noel-snow-canvas {
@@ -2213,6 +2214,9 @@ button {
   z-index: 1;
   transform: translate3d(0, 0, 0);
   transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.gw-dock-list:hover .gw-dock-slot {
   will-change: transform;
 }
 
@@ -2250,6 +2254,9 @@ button {
   transition:
     transform 280ms cubic-bezier(0.2, 0, 0, 1),
     opacity 180ms ease;
+}
+
+.gw-dock-list:hover .gw-dock-card-bg {
   will-change: transform, opacity;
 }
 
@@ -2278,7 +2285,6 @@ button {
   flex-shrink: 0;
   transform: scale3d(1, 1, 1);
   transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
-  will-change: transform;
 }
 
 .gw-dock-slot.is-active .gw-dock-icon-box {
@@ -2299,7 +2305,6 @@ button {
   transition:
     transform 260ms cubic-bezier(0.2, 0, 0, 1),
     color 180ms ease;
-  will-change: transform;
 }
 
 .gw-dock-slot.is-active .gw-dock-label {
@@ -2324,7 +2329,6 @@ button {
   transition:
     opacity 180ms ease,
     transform 260ms cubic-bezier(0.2, 0, 0, 1);
-  will-change: transform, opacity;
 }
 
 .gw-dock-slot.is-active .gw-dock-extra {
@@ -11213,4 +11217,762 @@ button {
   .gcal-grid-body {
     min-width: 640px;
   }
+}
+
+/* ==========================================================================
+   My iKame Workspace Overview (/support) — about.google/products/ Editorial Craft
+   ========================================================================== */
+.ov-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  padding: 16px 0 64px;
+  animation: uxPageIn 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 720px) {
+  .ov-page {
+    gap: 52px;
+    padding: 8px 0 44px;
+  }
+}
+
+/* 1. Centered Mission Hero + Real Product Showcase Stage */
+.ov-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.ov-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px 0 8px;
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ov-hero-title {
+  margin: 0;
+  max-width: 820px;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.4vw, 54px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.034em;
+  color: var(--text-strong);
+}
+
+.ov-hero-sub {
+  margin: 0;
+  max-width: 640px;
+  font-size: clamp(15px, 1.5vw, 17px);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.ov-hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.ov-metrics-bar {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding: 24px 12px 0;
+  border-top: 1px solid var(--border-subtle);
+  text-align: left;
+}
+
+@media (max-width: 760px) {
+  .ov-metrics-bar {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    text-align: center;
+  }
+}
+
+.ov-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ov-metric-value {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.ov-metric-label {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Section Rhythm & Scroll Compositor Containment */
+.ov-section {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  contain: layout style;
+}
+
+.ov-lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 580px;
+}
+
+.ov-hero-stage {
+  width: 100%;
+  max-width: 1080px;
+  margin-top: 12px;
+  padding: 18px 18px 0;
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .ov-hero-stage {
+    padding: 12px 12px 0;
+    border-radius: 20px;
+  }
+}
+
+.ov-browser-frame {
+  position: relative;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-bottom: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.ov-browser-frame.compact {
+  border-radius: 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+.ov-shot-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: #ffffff;
+  cursor: zoom-in;
+  text-align: left;
+}
+
+.ov-shot-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2320 / 1480;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.ov-zoom-pill {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-full);
+  background: rgba(15, 23, 42, 0.76);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+}
+
+.ov-shot-trigger:hover .ov-zoom-pill,
+.ov-shot-trigger:focus-visible .ov-zoom-pill {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Wider visual stage for Daily Moments accordion */
+.ov-day-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: 28px;
+  align-items: center;
+}
+
+@media (max-width: 920px) {
+  .ov-day-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.ov-shot-pad {
+  padding: 16px;
+  border-radius: 24px;
+}
+
+/* Wider Bento Visual */
+.ov-bento-asymmetric {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.88fr);
+  gap: 22px;
+}
+
+@media (max-width: 880px) {
+  .ov-bento-asymmetric {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-bento-shot-wrap {
+  width: 100%;
+  padding: 16px 16px 0;
+  overflow: hidden;
+}
+
+.ov-bento-shot-wrap .ov-shot-img {
+  border-radius: 14px 14px 0 0;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-bottom: none;
+}
+
+/* Crisp Lightbox Modal */
+.ov-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(15, 23, 42, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fadeIn 140ms ease;
+}
+
+.ov-lightbox-dialog {
+  width: min(1160px, 96vw);
+  max-height: 92vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
+}
+
+.ov-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.ov-lightbox-body {
+  overflow: auto;
+  background: #ffffff;
+}
+
+.ov-lightbox-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.ov-section-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ov-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--brand-primary-fg);
+}
+
+.ov-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+  color: var(--text-strong);
+}
+
+.ov-sub {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+/* 2. Visual-First Minimal AI & MCP Showcase (Gemini / about.google/products/ craft) */
+.ov-ai-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 36px 32px 30px;
+  border-radius: 32px;
+}
+
+@media (max-width: 720px) {
+  .ov-ai-shell {
+    padding: 24px 16px 22px;
+    border-radius: 24px;
+    gap: 18px;
+  }
+}
+
+.ov-ai-chips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ov-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 160ms ease;
+}
+
+.ov-ai-chip:hover {
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+}
+
+.ov-ai-chip.active {
+  background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--bg-surface);
+}
+
+.ov-ai-card {
+  width: 100%;
+  max-width: 820px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: 24px;
+  padding: 24px 26px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeIn 160ms ease;
+}
+
+[data-theme="dark"] .ov-ai-card,
+[data-theme="noel"] .ov-ai-card {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+}
+
+.ov-ai-omni {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 10px 10px 18px;
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 640px) {
+  .ov-ai-omni {
+    border-radius: 18px;
+    padding: 12px 14px;
+  }
+}
+
+.ov-ai-omni-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+  min-width: 0;
+}
+
+.ov-ai-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 700px) {
+  .ov-ai-visual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-ai-stat-tile {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ov-ai-stat-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.ov-ai-stat-val {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.ov-ai-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.ov-ai-prog-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .ov-ai-prog-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-ai-mcp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ov-mcp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* 3. Lifecycle Moments That Matter Explorer */
+.ov-journey-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ov-journey-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.ov-journey-tab:hover {
+  background: var(--bg-subtle);
+  color: var(--text-strong);
+}
+
+.ov-journey-tab.active {
+  background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--bg-surface);
+}
+
+.ov-journey-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: 28px;
+  align-items: center;
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--bg-subtle);
+  animation: fadeIn 180ms ease;
+}
+
+@media (max-width: 920px) {
+  .ov-journey-panel {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 22px 18px;
+    border-radius: 22px;
+  }
+}
+
+.ov-journey-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ov-journey-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.ov-journey-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ov-journey-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* 4. Large 2-Up Crisp Ecosystem Showcase + Compact 4-Col Secondary Directory */
+.ov-eco-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 820px) {
+  .ov-eco-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-eco-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), border-color 160ms ease;
+}
+
+.ov-eco-card:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: var(--border-primary);
+}
+
+.ov-eco-thumb {
+  width: 100%;
+  padding: 16px 16px 0;
+  overflow: hidden;
+}
+
+.ov-eco-thumb .ov-shot-img {
+  border-radius: 14px 14px 0 0;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: none;
+}
+
+.ov-eco-more-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 960px) {
+  .ov-eco-more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .ov-eco-more-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-eco-more-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms ease, background 150ms ease;
+}
+
+.ov-eco-more-card:hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: var(--brand-primary-border);
+  background: var(--bg-subtle);
+}
+
+/* 5. Clean Tonal 4-Role Grid */
+.ov-role-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1020px) {
+  .ov-role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ov-role-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 22px;
+  border-radius: 24px;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), border-color 160ms ease, background 160ms ease;
+}
+
+.ov-role-card:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: var(--border-primary);
+  background: var(--bg-surface);
+}
+
+/* 6. Clean Architectural Roadmap Timeline */
+.ov-roadmap-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 980px) {
+  .ov-roadmap-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .ov-roadmap-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-roadmap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+}
+
+.ov-roadmap-card.current {
+  background: var(--bg-subtle);
+  border-color: var(--brand-primary-border);
 }
