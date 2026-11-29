@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Check,
@@ -8,8 +8,10 @@ import {
   ImagePlus,
   LayoutGrid,
   Lock,
+  Pause,
   Pencil,
   Pin,
+  Play,
   Plus,
   Search,
   Sparkles,
@@ -39,14 +41,14 @@ import {
   WorkspaceAppCategory,
   toLaunchableInternalApp,
 } from '../lib/workspaceApps';
-import { CoreAppsDock } from '../components/CoreAppsDock';
 import { Avatar, Modal } from '../components/UI';
 
-type AppsViewMode = 'explore' | 'hub';
+type DirectoryScope = 'all' | 'official' | 'community' | 'mine' | 'leaderboard';
 type CategoryFilter = 'Tất cả' | WorkspaceAppCategory;
 type MyAppsTab = 'all' | 'favorites' | 'shared' | 'mine';
 
 const FIXED_TOPBAR_APP_IDS = new Set(['app-icheck', 'app-igoal', 'app-icom', 'app-iwiki']);
+const FEATURED_BRAND_IDS: OfficialWorkspaceApp['brandId'][] = ['icheck', 'igoal', 'iwiki'];
 
 type UnifiedApp =
   | {
@@ -101,11 +103,13 @@ export const AppsPage: React.FC = () => {
 
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const directoryRef = useRef<HTMLElement>(null);
 
-  const [viewMode, setViewMode] = useState<AppsViewMode>('explore');
+  const [scope, setScope] = useState<DirectoryScope>('all');
   const [category, setCategory] = useState<CategoryFilter>('Tất cả');
   const [myAppsTab, setMyAppsTab] = useState<MyAppsTab>('all');
   const [query, setQuery] = useState('');
+  const [isMarqueePaused, setIsMarqueePaused] = useState(false);
 
   // Create / Edit Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -193,22 +197,32 @@ export const AppsPage: React.FC = () => {
     return true;
   };
 
-  const officialApps = useMemo<UnifiedApp[]>(() => {
+  const accessibleOfficialApps = useMemo<UnifiedApp[]>(() => {
     return OFFICIAL_WORKSPACE_APPS.filter((a) =>
       a.allowedRoles.some((r) => currentPerson.roleKeys.includes(r))
-    )
-      .filter((a) => matchesFilter({ name: a.name, shortDesc: a.shortDesc, category: a.category }))
-      .map((a) => ({
-        kind: 'official' as const,
-        id: a.id,
-        name: a.name,
-        shortDesc: a.shortDesc,
-        category: a.category,
-        starCount: getLiveStarCount(a.id, a.baseStars),
-        isStarred: pinnedAppIds.includes(a.id),
-        raw: a,
-      }));
-  }, [currentPerson.roleKeys, category, query, pinnedAppIds, pinnedAppsByPerson]);
+    ).map((a) => ({
+      kind: 'official' as const,
+      id: a.id,
+      name: a.name,
+      shortDesc: a.shortDesc,
+      category: a.category,
+      starCount: getLiveStarCount(a.id, a.baseStars),
+      isStarred: pinnedAppIds.includes(a.id),
+      raw: a,
+    }));
+  }, [currentPerson.roleKeys, pinnedAppIds, pinnedAppsByPerson]);
+
+  const officialApps = useMemo<UnifiedApp[]>(() => {
+    return accessibleOfficialApps.filter((a) =>
+      matchesFilter({ name: a.name, shortDesc: a.shortDesc, category: a.category })
+    );
+  }, [accessibleOfficialApps, category, query]);
+
+  const featuredOfficialApps = useMemo<UnifiedApp[]>(() => {
+    return FEATURED_BRAND_IDS.map((brandId) =>
+      accessibleOfficialApps.find((a) => a.kind === 'official' && a.raw.brandId === brandId)
+    ).filter((x): x is UnifiedApp => Boolean(x));
+  }, [accessibleOfficialApps]);
 
   const myCreatedApps = useMemo<UnifiedApp[]>(() => {
     return customApps
@@ -282,7 +296,7 @@ export const AppsPage: React.FC = () => {
     return myAllApps;
   }, [myAppsTab, myFavoriteApps, sharedWithMeApps, myCreatedApps, myAllApps]);
 
-  // Public Community, AI Maker & Optional Ecosystem Apps (drives both Community Grid & App Hub Leaderboard!)
+  // Public Community, AI Maker & Optional Ecosystem Apps
   const communityPublicApps = useMemo<UnifiedApp[]>(() => {
     return customApps
       .filter((c) => c.visibility === 'public')
@@ -299,6 +313,31 @@ export const AppsPage: React.FC = () => {
       }))
       .sort((a, b) => b.starCount - a.starCount);
   }, [customApps, category, query, pinnedAppIds, pinnedAppsByPerson]);
+
+  // Interleaved marquee strip: official products + top public AI/community apps
+  const marqueeItems = useMemo<UnifiedApp[]>(() => {
+    const publicSorted = customApps
+      .filter((c) => c.visibility === 'public')
+      .map((c) => ({
+        kind: 'custom' as const,
+        id: c.id,
+        name: c.name,
+        shortDesc: c.shortDesc,
+        category: c.category,
+        starCount: getLiveStarCount(c.id, c.baseStars),
+        isStarred: pinnedAppIds.includes(c.id),
+        raw: c,
+      }))
+      .sort((a, b) => b.starCount - a.starCount);
+
+    const mixed: UnifiedApp[] = [];
+    const maxLen = Math.max(accessibleOfficialApps.length, publicSorted.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (i < accessibleOfficialApps.length) mixed.push(accessibleOfficialApps[i]);
+      if (i < publicSorted.length) mixed.push(publicSorted[i]);
+    }
+    return mixed;
+  }, [accessibleOfficialApps, customApps, pinnedAppIds, pinnedAppsByPerson]);
 
   const openCreateModal = (preset?: Partial<AiStarterBlueprint>) => {
     setEditingAppId(null);
@@ -381,11 +420,11 @@ export const AppsPage: React.FC = () => {
     setModalOpen(false);
   };
 
-  const renderAppIcon = (item: UnifiedApp, size = 42) => {
+  const renderAppIcon = (item: UnifiedApp, size = 48) => {
     if (item.kind === 'official') {
       return (
         <span className="m3-logo-tile" style={{ width: size, height: size, borderRadius: Math.round(size * 0.28) }}>
-          <OfficialAppGlyph brandId={item.raw.brandId} size={Math.round(size * 0.7)} />
+          <OfficialAppGlyph brandId={item.raw.brandId} size={Math.round(size * 0.68)} />
         </span>
       );
     }
@@ -416,7 +455,7 @@ export const AppsPage: React.FC = () => {
     );
   };
 
-  const renderCleanCard = (item: UnifiedApp, showOwnerControls = false) => {
+  const renderProductCard = (item: UnifiedApp, showOwnerControls = false) => {
     const isCreator = item.kind === 'custom' && item.raw.createdBy === currentPerson.id;
     const maker = item.kind === 'custom' ? peopleMap.get(item.raw.createdBy) : undefined;
     const visText =
@@ -429,21 +468,39 @@ export const AppsPage: React.FC = () => {
         : 'Sản phẩm lõi';
 
     return (
-      <article key={item.id} className="gapp-card" onClick={() => openAppItem(item)}>
-        <div className="gapp-card-head">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-            {renderAppIcon(item, 42)}
-            <div style={{ minWidth: 0 }}>
-              <div className="gapp-card-name">{item.name}</div>
-              <div className="gapp-card-meta">
-                <span>{item.category}</span>
-                {item.kind === 'custom' && item.raw.builtWithAI && <span className="gapp-ai-tag">AI</span>}
-                {showOwnerControls && <span>· {visText}</span>}
-              </div>
-            </div>
-          </div>
+      <article key={item.id} className="gprod-card" onClick={() => openAppItem(item)}>
+        <div className="gprod-card-top">
+          {renderAppIcon(item, 48)}
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+          <div className="gprod-card-actions">
+            {showOwnerControls && isCreator && (
+              <>
+                <button
+                  type="button"
+                  className="btn-icon"
+                  style={{ width: 28, height: 28 }}
+                  title="Chỉnh sửa"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openEditModal(item.raw);
+                  }}
+                >
+                  <Pencil size={12.5} />
+                </button>
+                <button
+                  type="button"
+                  className="btn-icon"
+                  style={{ width: 28, height: 28, color: 'var(--error-fg)' }}
+                  title="Xoá"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteCustomApp(item.id);
+                  }}
+                >
+                  <Trash2 size={12.5} />
+                </button>
+              </>
+            )}
             {renderPinControl(item)}
             <button
               type="button"
@@ -460,121 +517,220 @@ export const AppsPage: React.FC = () => {
           </div>
         </div>
 
-        <p className="gapp-card-desc">{item.shortDesc}</p>
+        <div className="gprod-card-body">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+            <h3 className="gprod-card-title">{item.name}</h3>
+            {item.kind === 'custom' && item.raw.builtWithAI && <span className="gapp-ai-tag">AI</span>}
+          </div>
+          <div className="gapp-card-meta">
+            <span>{item.category}</span>
+            {showOwnerControls && <span>· {visText}</span>}
+          </div>
+          <p className="gprod-card-desc">{item.shortDesc}</p>
+        </div>
 
-        <div className="gapp-card-foot">
-          {showOwnerControls && isCreator ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <button
-                type="button"
-                className="btn-icon"
-                style={{ width: 26, height: 26 }}
-                title="Chỉnh sửa"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openEditModal(item.raw);
-                }}
-              >
-                <Pencil size={12.5} />
-              </button>
-              <button
-                type="button"
-                className="btn-icon"
-                style={{ width: 26, height: 26, color: 'var(--error-fg)' }}
-                title="Xoá"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  deleteCustomApp(item.id);
-                }}
-              >
-                <Trash2 size={12.5} />
-              </button>
-            </div>
+        <div className="gprod-card-foot">
+          {item.kind === 'official' ? (
+            <Link
+              to={`/product/${item.raw.brandId}`}
+              className="gprod-link-subtle"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Tìm hiểu
+            </Link>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
               {maker && <Avatar person={maker} size={20} />}
-              <span className="gapp-creator">
-                {item.kind === 'custom' ? item.raw.createdByName : 'My iKame'}
-              </span>
+              <span className="gapp-creator">{item.raw.createdByName}</span>
             </div>
           )}
 
-          <span className="gapp-open-link">
-            Mở {item.kind === 'official' && item.raw.internalRoute ? <ArrowRight size={12} /> : <ExternalLink size={11} />}
+          <span className="gprod-link-open">
+            {item.kind === 'official' ? 'Mở ứng dụng' : 'Mở'}{' '}
+            {item.kind === 'official' && item.raw.internalRoute ? <ArrowRight size={13} /> : <ExternalLink size={12} />}
           </span>
         </div>
       </article>
     );
   };
 
+  const scrollToDirectory = () => {
+    directoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const colleagues = people.filter((p) => p.id !== currentPerson.id);
+  const showFeaturedTrio = scope === 'all' && category === 'Tất cả' && !query.trim();
+  const isDefaultExplore = scope === 'all' && category === 'Tất cả' && !query.trim();
 
   return (
-    <div className="gapp-page">
-      {/* 1. Ultra-Clean Google Header (Zero Giant Gradient Boxes) */}
-      <header className="gapp-header">
-        <div>
-          <h1 className="gapp-title">
-            {viewMode === 'hub' ? 'App Hub' : 'Tất cả ứng dụng'}
-          </h1>
-          <p className="gapp-sub">
-            {viewMode === 'hub'
-              ? 'Bảng xếp hạng ứng dụng sáng tạo & tiện ích cộng đồng được iKamers yêu thích nhất'
-              : 'Khám phá hệ sinh thái My iKame, ghim Quick Link lên Topbar và tự tạo ứng dụng AI cho team'}
-          </p>
-        </div>
+    <div className="gprod-page">
+      {/* 1. Centered Editorial Hero (about.google/products/ aesthetic) */}
+      <header className="gprod-hero">
+        <span className="gprod-eyebrow">
+          <Sparkles size={13} style={{ color: 'var(--ikame-orange)' }} />
+          <span>Hệ sinh thái My iKame</span>
+        </span>
+        <h1 className="gprod-hero-title">
+          Mọi công cụ làm việc &amp; sáng tạo AI tại một nơi.
+        </h1>
+        <p className="gprod-hero-sub">
+          Khám phá các sản phẩm lõi của iKame, tiện ích AI do đồng đội xây dựng và ghim nhanh những ứng dụng hay dùng lên thanh điều hướng.
+        </p>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <div className="m3-segmented" role="tablist" aria-label="Chế độ xem">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'explore'}
-              className={`m3-seg-btn ${viewMode === 'explore' ? 'active' : ''}`}
-              onClick={() => setViewMode('explore')}
-            >
-              <LayoutGrid size={14} /> Khám phá
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'hub'}
-              className={`m3-seg-btn ${viewMode === 'hub' ? 'active' : ''}`}
-              onClick={() => setViewMode('hub')}
-            >
-              <Trophy size={14} /> App Hub
-            </button>
-          </div>
-
-          <button type="button" className="gp-btn-primary" style={{ height: 38, padding: '0 16px', fontSize: 13 }} onClick={() => openCreateModal()}>
+        <div className="gprod-hero-actions">
+          <button type="button" className="gp-btn-primary" onClick={scrollToDirectory}>
+            Khám phá danh mục <ArrowRight size={15} />
+          </button>
+          <button type="button" className="gp-btn-outline" onClick={() => openCreateModal()}>
             <Plus size={15} /> Tạo ứng dụng
           </button>
         </div>
       </header>
 
-      {/* 2. EXPLORE MODE */}
-      {viewMode === 'explore' ? (
-        <>
-          {/* 2A. Core Ecosystem Apps — Identical Silky Pure-GPU Expanding Dock as /support! */}
-          <section className="gapp-core-section">
-            <div className="gapp-sec-head" style={{ justifyContent: 'center', textAlign: 'center', marginBottom: 4 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-tertiary)', letterSpacing: '0.03em', textTransform: 'uppercase' }}>
-                Hệ sinh thái lõi My iKame
-              </span>
-            </div>
-            <CoreAppsDock />
-          </section>
+      {/* 2. Signature Horizontal Running App Logo Marquee */}
+      <section className="gprod-marquee-section" aria-label="Dải biểu tượng các ứng dụng nổi bật">
+        <div className="gprod-marquee-stage">
+          <div className={`gprod-marquee-track ${isMarqueePaused ? 'is-paused' : ''}`}>
+            {[0, 1].map((copyIdx) => (
+              <div key={copyIdx} className="gprod-marquee-group" aria-hidden={copyIdx === 1}>
+                {marqueeItems.map((item) => (
+                  <button
+                    key={`${copyIdx}-${item.id}`}
+                    type="button"
+                    tabIndex={copyIdx === 1 ? -1 : 0}
+                    className="gprod-marquee-item"
+                    title={
+                      item.kind === 'official'
+                        ? `${item.name} — Xem chi tiết sản phẩm`
+                        : `${item.name} — Mở ứng dụng`
+                    }
+                    onClick={() => {
+                      if (item.kind === 'official') navigate(`/product/${item.raw.brandId}`);
+                      else openAppItem(item);
+                    }}
+                  >
+                    <span className="gprod-marquee-tile">
+                      {item.kind === 'official' ? (
+                        <OfficialAppGlyph brandId={item.raw.brandId} size={42} />
+                      ) : (
+                        <CustomAppGlyph app={item.raw} size={46} />
+                      )}
+                    </span>
+                    <span className="gprod-marquee-label">{item.name}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
 
-          {/* 2B. Clean Search & Category Filter Row */}
-          <div className="m3-toolbar">
-            <div className="m3-chips" role="tablist" aria-label="Lọc danh mục">
+        <div className="gprod-marquee-foot">
+          <button
+            type="button"
+            className="gprod-marquee-ctrl"
+            aria-label={isMarqueePaused ? 'Tiếp tục chạy dải logo' : 'Tạm dừng dải logo'}
+            title={isMarqueePaused ? 'Tiếp tục chạy' : 'Tạm dừng'}
+            onClick={() => setIsMarqueePaused((p) => !p)}
+          >
+            {isMarqueePaused ? <Play size={13} /> : <Pause size={13} />}
+          </button>
+        </div>
+      </section>
+
+      {/* 3. Featured Ecosystem Trio (shown on default unfiltered view) */}
+      {showFeaturedTrio && featuredOfficialApps.length > 0 && (
+        <section className="gprod-group" aria-label="Tiêu điểm hệ sinh thái">
+          <div className="gprod-group-head">
+            <h2 className="gprod-group-title">Tiêu điểm hệ sinh thái</h2>
+            <span className="gprod-group-sub">Bộ công cụ dùng hằng ngày của mọi iKamer</span>
+          </div>
+
+          <div className="gprod-featured-grid">
+            {featuredOfficialApps.map((item) => {
+              if (item.kind !== 'official') return null;
+              return (
+                <article
+                  key={item.id}
+                  className="gprod-featured-card"
+                  onClick={() => navigate(`/product/${item.raw.brandId}`)}
+                >
+                  <div className="gprod-featured-top">
+                    {renderAppIcon(item, 52)}
+                    {item.raw.statusNote && <span className="gprod-featured-badge">{item.raw.statusNote}</span>}
+                  </div>
+
+                  <div>
+                    <h3 className="gprod-featured-title">{item.name}</h3>
+                    <p className="gprod-featured-desc" style={{ marginTop: 6 }}>
+                      {item.shortDesc}
+                    </p>
+                  </div>
+
+                  <div className="gprod-featured-links">
+                    <button
+                      type="button"
+                      className="gprod-link-subtle"
+                      style={{ border: 'none', background: 'transparent', padding: 0 }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openAppItem(item);
+                      }}
+                    >
+                      Mở ngay
+                    </button>
+                    <Link
+                      to={`/product/${item.raw.brandId}`}
+                      className="gprod-link-open"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      Tìm hiểu thêm <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 4. Unified Airy Directory */}
+      <section ref={directoryRef} id="gprod-directory" className="gprod-dir-section">
+        <div className="gprod-dir-top">
+          <div className="gprod-scope-bar">
+            <div className="gprod-scope-tabs" role="tablist" aria-label="Phạm vi ứng dụng">
+              {(
+                [
+                  { id: 'all', label: 'Tất cả', icon: <LayoutGrid size={14} /> },
+                  { id: 'official', label: `Sản phẩm lõi (${officialApps.length})` },
+                  { id: 'community', label: `Cộng đồng & AI (${communityPublicApps.length})` },
+                  { id: 'mine', label: `Của tôi (${myAllApps.length})` },
+                  { id: 'leaderboard', label: 'Bảng xếp hạng', icon: <Trophy size={14} /> },
+                ] as { id: DirectoryScope; label: string; icon?: React.ReactNode }[]
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={scope === tab.id}
+                  className={`gprod-scope-tab ${scope === tab.id ? 'active' : ''}`}
+                  onClick={() => setScope(tab.id)}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="gprod-filter-row">
+            <div className="gprod-cat-pills" role="tablist" aria-label="Lọc danh mục">
               {(['Tất cả', ...WORKSPACE_APP_CATEGORIES] as CategoryFilter[]).map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   role="tab"
                   aria-selected={category === cat}
-                  className={`m3-chip ${category === cat ? 'active' : ''}`}
+                  className={`gprod-cat-pill ${category === cat ? 'active' : ''}`}
                   onClick={() => setCategory(cat)}
                 >
                   {category === cat && <Check size={12} />}
@@ -583,12 +739,12 @@ export const AppsPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="m3-search-wrap">
+            <div className="gprod-search-wrap">
               <Search
                 size={15}
                 style={{
                   position: 'absolute',
-                  left: 14,
+                  left: 15,
                   top: '50%',
                   transform: 'translateY(-50%)',
                   color: 'var(--text-tertiary)',
@@ -596,7 +752,7 @@ export const AppsPage: React.FC = () => {
                 }}
               />
               <input
-                className="m3-search-input"
+                className="gprod-search-input"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Tìm ứng dụng, tác giả..."
@@ -608,7 +764,7 @@ export const AppsPage: React.FC = () => {
                   aria-label="Xoá tìm kiếm"
                   style={{
                     position: 'absolute',
-                    right: 10,
+                    right: 12,
                     top: '50%',
                     transform: 'translateY(-50%)',
                     border: 'none',
@@ -622,35 +778,93 @@ export const AppsPage: React.FC = () => {
               )}
             </div>
           </div>
+        </div>
 
-          {/* 2C. Ứng dụng của tôi (3 Clean Filters: Được yêu thích · Được chia sẻ · Của tôi) */}
-          <section className="gapp-section">
-            <div className="gapp-sec-head">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <h2 className="gapp-sec-title">Ứng dụng của tôi</h2>
-                <div className="gapp-mini-tabs" role="tablist" aria-label="Bộ lọc Ứng dụng của tôi">
-                  {(
-                    [
-                      { id: 'all', label: `Tất cả (${myAllApps.length})` },
-                      { id: 'favorites', label: `Yêu thích (${myFavoriteApps.length})`, icon: <Star size={11.5} /> },
-                      { id: 'shared', label: `Được chia sẻ (${sharedWithMeApps.length})`, icon: <Users size={11.5} /> },
-                      { id: 'mine', label: `Của tôi (${myCreatedApps.length})`, icon: <User size={11.5} /> },
-                    ] as { id: MyAppsTab; label: string; icon?: React.ReactNode }[]
-                  ).map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={myAppsTab === t.id}
-                      className={`gapp-mini-tab ${myAppsTab === t.id ? 'active' : ''}`}
-                      onClick={() => setMyAppsTab(t.id)}
-                    >
-                      {t.icon}
-                      <span>{t.label}</span>
-                    </button>
-                  ))}
+        {/* Scope Views */}
+        {scope === 'all' && (
+          <div className="gprod-groups">
+            {officialApps.length === 0 && communityPublicApps.length === 0 ? (
+              <div className="gapp-empty">Không tìm thấy ứng dụng phù hợp với bộ lọc hiện tại.</div>
+            ) : isDefaultExplore ? (
+              <>
+                <div className="gprod-group">
+                  <div className="gprod-group-head">
+                    <h2 className="gprod-group-title">Sản phẩm lõi My iKame</h2>
+                    <span className="gprod-group-sub">
+                      {officialApps.length} nền tảng chính thức · Đồng bộ SSO toàn công ty
+                    </span>
+                  </div>
+                  <div className="gprod-grid">{officialApps.map((item) => renderProductCard(item, false))}</div>
                 </div>
+
+                <div className="gprod-group">
+                  <div className="gprod-group-head">
+                    <h2 className="gprod-group-title">Sáng tạo từ iKamers &amp; AI</h2>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ color: 'var(--brand-primary-fg)' }}
+                      onClick={() => setScope('leaderboard')}
+                    >
+                      Xem Bảng xếp hạng <ArrowRight size={13} />
+                    </button>
+                  </div>
+                  <div className="gprod-grid">
+                    {communityPublicApps.map((item) => renderProductCard(item, false))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="gprod-grid">
+                {[...officialApps, ...communityPublicApps].map((item) => renderProductCard(item, false))}
               </div>
+            )}
+          </div>
+        )}
+
+        {scope === 'official' && (
+          <div className="gprod-group">
+            {officialApps.length === 0 ? (
+              <div className="gapp-empty">Không có sản phẩm lõi nào khớp với bộ lọc hiện tại.</div>
+            ) : (
+              <div className="gprod-grid">{officialApps.map((item) => renderProductCard(item, false))}</div>
+            )}
+          </div>
+        )}
+
+        {scope === 'community' && (
+          <div className="gprod-group">
+            {communityPublicApps.length === 0 ? (
+              <div className="gapp-empty">Chưa có ứng dụng cộng đồng nào khớp với bộ lọc hiện tại.</div>
+            ) : (
+              <div className="gprod-grid">{communityPublicApps.map((item) => renderProductCard(item, false))}</div>
+            )}
+          </div>
+        )}
+
+        {scope === 'mine' && (
+          <div className="gprod-group">
+            <div className="gapp-mini-tabs" role="tablist" aria-label="Bộ lọc Ứng dụng của tôi">
+              {(
+                [
+                  { id: 'all', label: `Tất cả (${myAllApps.length})` },
+                  { id: 'favorites', label: `Yêu thích (${myFavoriteApps.length})`, icon: <Star size={11.5} /> },
+                  { id: 'shared', label: `Được chia sẻ (${sharedWithMeApps.length})`, icon: <Users size={11.5} /> },
+                  { id: 'mine', label: `Tôi tạo (${myCreatedApps.length})`, icon: <User size={11.5} /> },
+                ] as { id: MyAppsTab; label: string; icon?: React.ReactNode }[]
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={myAppsTab === t.id}
+                  className={`gapp-mini-tab ${myAppsTab === t.id ? 'active' : ''}`}
+                  onClick={() => setMyAppsTab(t.id)}
+                >
+                  {t.icon}
+                  <span>{t.label}</span>
+                </button>
+              ))}
             </div>
 
             {displayedMyApps.length === 0 ? (
@@ -662,190 +876,163 @@ export const AppsPage: React.FC = () => {
                     : 'Bạn chưa tạo ứng dụng nào — bấm "+ Tạo ứng dụng" để thêm ngay.'}
               </div>
             ) : (
-              <div className="gapp-grid">
+              <div className="gprod-grid">
                 {displayedMyApps.map((item) =>
-                  renderCleanCard(item, item.kind === 'custom' && item.raw.createdBy === currentPerson.id)
+                  renderProductCard(item, item.kind === 'custom' && item.raw.createdBy === currentPerson.id)
                 )}
               </div>
             )}
-          </section>
+          </div>
+        )}
 
-          {/* 2D. Sáng tạo từ iKamers & Ứng dụng mở rộng */}
-          <section className="gapp-section">
-            <div className="gapp-sec-head">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <h2 className="gapp-sec-title">Khám phá từ iKamers & Mở rộng</h2>
-                <span className="tab-count">{communityPublicApps.length}</span>
-              </div>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                style={{ color: 'var(--brand-primary-fg)' }}
-                onClick={() => setViewMode('hub')}
-              >
-                Xem Bảng xếp hạng <ArrowRight size={13} />
-              </button>
+        {scope === 'leaderboard' && (
+          <div className="gprod-group" style={{ gap: 22 }}>
+            <div className="gprod-group-head">
+              <h2 className="gprod-group-title">Bảng xếp hạng cộng đồng &amp; AI</h2>
+              <span className="gprod-group-sub">
+                Xếp hạng theo lượt đánh sao của iKamers (không tính sản phẩm lõi)
+              </span>
             </div>
 
             {communityPublicApps.length === 0 ? (
-              <div className="gapp-empty">Không tìm thấy ứng dụng phù hợp với "{query}".</div>
+              <div className="gapp-empty">Chưa có ứng dụng cộng đồng nào trong danh mục này.</div>
             ) : (
-              <div className="gapp-grid">
-                {communityPublicApps.map((item) => renderCleanCard(item, false))}
-              </div>
-            )}
-          </section>
-
-          {/* 2E. Whisper-Clean Minimal AI Creation Strip (Zero Gradient!) */}
-          <section className="gapp-maker-strip">
-            <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 700, color: 'var(--text-strong)' }}>
-                Tạo ứng dụng AI của riêng bạn cho đồng đội
-              </div>
-              <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
-                Đóng gói Gemini Gem, Dashboard hay mini-app Vibe Coding và xuất bản lên App Hub.
-              </div>
-            </div>
-            <button type="button" className="gp-btn-outline" onClick={() => openCreateModal()}>
-              <Sparkles size={14} style={{ color: 'var(--ikame-orange)' }} /> Bắt đầu từ mẫu AI
-            </button>
-          </section>
-        </>
-      ) : (
-        /* 3. APP HUB LEADERBOARD MODE — Pure Google Play Top Charts Cleanliness (Zero Gradients!) */
-        <section className="gapp-section" style={{ gap: 22 }}>
-          <div className="m3-toolbar">
-            <div className="m3-chips" role="tablist" aria-label="Danh mục xếp hạng">
-              {(['Tất cả', ...WORKSPACE_APP_CATEGORIES] as CategoryFilter[]).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={category === cat}
-                  className={`m3-chip ${category === cat ? 'active' : ''}`}
-                  onClick={() => setCategory(cat)}
-                >
-                  {category === cat && <Check size={12} />}
-                  <span>{cat}</span>
-                </button>
-              ))}
-            </div>
-
-            <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-              Xếp hạng ứng dụng cộng đồng & AI (không tính app lõi bắt buộc)
-            </span>
-          </div>
-
-          {communityPublicApps.length === 0 ? (
-            <div className="gapp-empty">Chưa có ứng dụng cộng đồng nào trong danh mục này.</div>
-          ) : (
-            <>
-              {/* Clean Minimalist Top 3 Row — Pure White, Zero Gaudy Gold/Bronze Gradients */}
-              <div className="ghub-top3">
-                {communityPublicApps.slice(0, 3).map((item, idx) => {
-                  const rank = idx + 1;
-                  const maker = item.kind === 'custom' ? peopleMap.get(item.raw.createdBy) : undefined;
-                  return (
-                    <article
-                      key={item.id}
-                      className={`ghub-top-card ${rank === 1 ? 'is-first' : ''}`}
-                      onClick={() => openAppItem(item)}
-                    >
-                      <div className="ghub-top-head">
-                        <span className={`ghub-rank-pill ${rank === 1 ? 'first' : ''}`}>#{rank}</span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                          {renderPinControl(item)}
-                          <button
-                            type="button"
-                            className={`m3-star-pill ${item.isStarred ? 'starred' : ''}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              togglePinApp(item.id, item.name);
-                            }}
-                          >
-                            <Star size={12} fill={item.isStarred ? 'currentColor' : 'none'} />
-                            <span>{item.starCount}</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-                        {renderAppIcon(item, 48)}
-                        <div style={{ minWidth: 0 }}>
-                          <div className="gapp-card-name" style={{ fontSize: 16 }}>{item.name}</div>
-                          <div className="gapp-card-meta">
-                            <span>{item.category}</span>
-                            {item.kind === 'custom' && item.raw.builtWithAI && <span className="gapp-ai-tag">AI</span>}
-                          </div>
-                        </div>
-                      </div>
-
-                      <p className="gapp-card-desc">{item.shortDesc}</p>
-
-                      <div className="gapp-card-foot">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                          {maker && <Avatar person={maker} size={20} />}
-                          <span className="gapp-creator">
-                            {item.kind === 'custom' ? item.raw.createdByName : 'My iKame'}
-                          </span>
-                        </div>
-                        <span className="gapp-open-link">
-                          Mở <ExternalLink size={11} />
-                        </span>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-
-              {/* Clean Google Play Style Ranked Table (#4+) */}
-              {communityPublicApps.length > 3 && (
-                <div className="ghub-list">
-                  {communityPublicApps.slice(3).map((item, i) => {
-                    const rank = i + 4;
+              <>
+                <div className="ghub-top3">
+                  {communityPublicApps.slice(0, 3).map((item, idx) => {
+                    const rank = idx + 1;
                     const maker = item.kind === 'custom' ? peopleMap.get(item.raw.createdBy) : undefined;
                     return (
-                      <div key={item.id} className="ghub-row" onClick={() => openAppItem(item)}>
-                        <span className="ghub-row-rank tabular">{rank}</span>
-                        {renderAppIcon(item, 40)}
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
-                            <span className="gapp-card-name">{item.name}</span>
-                            <span className="gapp-card-meta">· {item.category}</span>
-                            {item.kind === 'custom' && item.raw.builtWithAI && <span className="gapp-ai-tag">AI</span>}
-                          </div>
-                          <div className="ghub-row-sub">
-                            {item.shortDesc}
-                            {maker ? ` · ${maker.name}` : ''}
+                      <article
+                        key={item.id}
+                        className={`ghub-top-card ${rank === 1 ? 'is-first' : ''}`}
+                        onClick={() => openAppItem(item)}
+                      >
+                        <div className="ghub-top-head">
+                          <span className={`ghub-rank-pill ${rank === 1 ? 'first' : ''}`}>#{rank}</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                            {renderPinControl(item)}
+                            <button
+                              type="button"
+                              className={`m3-star-pill ${item.isStarred ? 'starred' : ''}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                togglePinApp(item.id, item.name);
+                              }}
+                            >
+                              <Star size={12} fill={item.isStarred ? 'currentColor' : 'none'} />
+                              <span>{item.starCount}</span>
+                            </button>
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                          {renderPinControl(item)}
-                          <button
-                            type="button"
-                            className={`m3-star-pill ${item.isStarred ? 'starred' : ''}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              togglePinApp(item.id, item.name);
-                            }}
-                          >
-                            <Star size={12} fill={item.isStarred ? 'currentColor' : 'none'} />
-                            <span>{item.starCount}</span>
-                          </button>
-                          <span className="gapp-open-link" style={{ marginLeft: 4 }}>Mở</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
+                          {renderAppIcon(item, 48)}
+                          <div style={{ minWidth: 0 }}>
+                            <div className="gapp-card-name" style={{ fontSize: 16 }}>{item.name}</div>
+                            <div className="gapp-card-meta">
+                              <span>{item.category}</span>
+                              {item.kind === 'custom' && item.raw.builtWithAI && <span className="gapp-ai-tag">AI</span>}
+                            </div>
+                          </div>
                         </div>
-                      </div>
+
+                        <p className="gapp-card-desc">{item.shortDesc}</p>
+
+                        <div className="gapp-card-foot" style={{ borderTop: 'none', paddingTop: 4 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                            {maker && <Avatar person={maker} size={20} />}
+                            <span className="gapp-creator">
+                              {item.kind === 'custom' ? item.raw.createdByName : 'My iKame'}
+                            </span>
+                          </div>
+                          <span className="gapp-open-link">
+                            Mở <ExternalLink size={11} />
+                          </span>
+                        </div>
+                      </article>
                     );
                   })}
                 </div>
-              )}
-            </>
-          )}
-        </section>
-      )}
 
-      {/* 4. Create / Edit Custom App Modal (includes clean 1-click AI Starter Templates inside!) */}
+                {communityPublicApps.length > 3 && (
+                  <div className="ghub-list">
+                    {communityPublicApps.slice(3).map((item, i) => {
+                      const rank = i + 4;
+                      const maker = item.kind === 'custom' ? peopleMap.get(item.raw.createdBy) : undefined;
+                      return (
+                        <div key={item.id} className="ghub-row" onClick={() => openAppItem(item)}>
+                          <span className="ghub-row-rank tabular">{rank}</span>
+                          {renderAppIcon(item, 40)}
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+                              <span className="gapp-card-name">{item.name}</span>
+                              <span className="gapp-card-meta">· {item.category}</span>
+                              {item.kind === 'custom' && item.raw.builtWithAI && <span className="gapp-ai-tag">AI</span>}
+                            </div>
+                            <div className="ghub-row-sub">
+                              {item.shortDesc}
+                              {maker ? ` · ${maker.name}` : ''}
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                            {renderPinControl(item)}
+                            <button
+                              type="button"
+                              className={`m3-star-pill ${item.isStarred ? 'starred' : ''}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                togglePinApp(item.id, item.name);
+                              }}
+                            >
+                              <Star size={12} fill={item.isStarred ? 'currentColor' : 'none'} />
+                              <span>{item.starCount}</span>
+                            </button>
+                            <span className="gapp-open-link" style={{ marginLeft: 4 }}>Mở</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* 5. Serene Closing AI Maker Studio Banner */}
+      <section className="gprod-maker-banner">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 620 }}>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-strong)' }}>
+            Biến ý tưởng Vibe Coding &amp; Gemini Gem thành ứng dụng cho cả team
+          </h2>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+            Chọn nhanh một mẫu khởi tạo dưới đây hoặc gắn liên kết công cụ bạn vừa xây để chia sẻ lên hệ sinh thái My iKame.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+            {AI_STARTER_BLUEPRINTS.map((bp) => (
+              <button
+                key={bp.id}
+                type="button"
+                className="gprod-cat-pill"
+                style={{ height: 32, fontSize: 12.5 }}
+                onClick={() => openCreateModal(bp)}
+              >
+                <Sparkles size={12} style={{ color: 'var(--ikame-orange)' }} />
+                <span>{bp.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button type="button" className="gp-btn-primary" onClick={() => openCreateModal()}>
+          <Plus size={15} /> Tạo ứng dụng mới
+        </button>
+      </section>
+
+      {/* 6. Create / Edit Custom App Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -869,7 +1056,6 @@ export const AppsPage: React.FC = () => {
         }
       >
         <form id="custom-app-form" onSubmit={handleSaveCustomApp} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {/* Quick 1-click AI Starter Chips (only when creating new) */}
           {!editingAppId && (
             <div>
               <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: 6 }}>
@@ -900,7 +1086,6 @@ export const AppsPage: React.FC = () => {
             </div>
           )}
 
-          {/* Clean Live Preview */}
           <div
             style={{
               padding: '12px 14px',
@@ -970,7 +1155,6 @@ export const AppsPage: React.FC = () => {
             />
           </div>
 
-          {/* Icon Selector: Preset OR Upload */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <label className="field-label" style={{ marginBottom: 0 }}>Biểu tượng (Icon)</label>
@@ -1104,7 +1288,6 @@ export const AppsPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Visibility */}
           <div>
             <label className="field-label">Chế độ hiển thị</label>
             <div className="m3-vis-grid">
