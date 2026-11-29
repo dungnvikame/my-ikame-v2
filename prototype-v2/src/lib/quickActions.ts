@@ -149,7 +149,7 @@ export const QUICK_ACTIONS_CATALOG: QuickActionDef[] = [
   },
   {
     id: 'qa-irequest',
-    label: 'Tạo iRequest',
+    label: 'Tạo ticket IT',
     category: 'Công việc & AI',
     iconKey: 'ticket',
     accentBg: 'var(--violet-bg)',

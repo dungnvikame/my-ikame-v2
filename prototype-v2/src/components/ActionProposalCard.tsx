@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import {
   CheckCircle2,
-  ExternalLink,
+  Send,
   ShieldCheck,
-  Sparkles,
   XCircle,
 } from 'lucide-react';
 import { AiActionProposal } from '../types';
@@ -25,8 +24,8 @@ export const ActionProposalCard: React.FC<{
   return (
     <div
       style={{
-        marginTop: 10,
-        borderRadius: 'var(--r-10)',
+        marginTop: 14,
+        borderRadius: 16,
         border: `1px solid ${
           isApproved
             ? 'var(--success-border)'
@@ -35,33 +34,33 @@ export const ActionProposalCard: React.FC<{
               : 'var(--border-strong)'
         }`,
         background: isApproved ? 'var(--success-bg)' : 'var(--bg-surface)',
-        padding: 14,
+        padding: '16px 18px',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 14.5, color: 'var(--text-strong)' }}>
           {isApproved ? (
-            <CheckCircle2 size={16} style={{ color: 'var(--success-fg)' }} />
+            <CheckCircle2 size={17} style={{ color: 'var(--success-fg)', flexShrink: 0 }} />
           ) : proposal.status === 'cancelled' ? (
-            <XCircle size={16} style={{ color: 'var(--text-tertiary)' }} />
+            <XCircle size={17} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
           ) : (
-            <ShieldCheck size={16} style={{ color: 'var(--brand-primary-fg)' }} />
+            <ShieldCheck size={17} style={{ color: '#1a73e8', flexShrink: 0 }} />
           )}
-          {proposal.title}
+          <span>{proposal.title}</span>
         </div>
-        <span className="source-chip">
-          via MCP · {proposal.server}.{proposal.tool}
+        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-tertiary)' }}>
+          {proposal.server}
         </span>
       </div>
 
-      <p style={{ margin: '0 0 10px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+      <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
         {proposal.description}
       </p>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {proposal.fields.map((field) => (
           <div key={field.key}>
-            <label className="field-label" style={{ fontSize: 11.5, marginBottom: 3 }}>
+            <label className="field-label" style={{ fontSize: 12, marginBottom: 4 }}>
               {field.label}
             </label>
             {isPending ? (
@@ -70,7 +69,7 @@ export const ActionProposalCard: React.FC<{
                   className="select"
                   value={values[field.key]}
                   onChange={(e) => setValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                  style={{ padding: '6px 9px', fontSize: 13 }}
+                  style={{ padding: '7px 10px', fontSize: 13.5 }}
                 >
                   {field.options.map((opt) => (
                     <option key={opt} value={opt}>
@@ -83,17 +82,17 @@ export const ActionProposalCard: React.FC<{
                   className="input"
                   value={values[field.key]}
                   onChange={(e) => setValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                  style={{ padding: '6px 9px', fontSize: 13 }}
+                  style={{ padding: '7px 10px', fontSize: 13.5 }}
                 />
               )
             ) : (
               <div
                 style={{
-                  fontSize: 13,
+                  fontSize: 13.5,
                   color: 'var(--text-strong)',
-                  padding: '5px 8px',
-                  borderRadius: 'var(--r-6)',
-                  background: 'var(--bg-canvas)',
+                  padding: '6px 10px',
+                  borderRadius: 10,
+                  background: 'var(--bg-subtle)',
                 }}
               >
                 {values[field.key]}
@@ -106,28 +105,29 @@ export const ActionProposalCard: React.FC<{
       {isPending && (
         <div
           style={{
-            marginTop: 12,
-            paddingTop: 10,
+            marginTop: 14,
+            paddingTop: 12,
             borderTop: '1px solid var(--border-subtle)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 8,
+            gap: 10,
+            flexWrap: 'wrap',
           }}
         >
-          <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>
-            approval = human · Lưu vết audit
+          <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
+            Chỉ gửi sang {proposal.server} khi bạn xác nhận
           </span>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button type="button" className="btn btn-dim btn-sm" onClick={onCancel}>
-              Huỷ
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
+              Huỷ bỏ
             </button>
             <button
               type="button"
               className="btn btn-primary btn-sm"
               onClick={() => onApprove(values)}
             >
-              <Sparkles size={13} /> Duyệt & gửi
+              <Send size={13} /> Xác nhận gửi
             </button>
           </div>
         </div>
@@ -144,22 +144,19 @@ export const ActionProposalCard: React.FC<{
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 6,
-            fontSize: 12,
+            fontSize: 12.5,
             color: 'var(--success-fg)',
           }}
         >
           <span className="tabular" style={{ fontWeight: 600 }}>
-            Biên nhận {proposal.receiptId} · {proposal.executedAt} ({proposal.durationSec}s)
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            Đã ghi audit log <ExternalLink size={12} />
+            Đã gửi thành công sang {proposal.server} lúc {proposal.executedAt} · Mã {proposal.receiptId}
           </span>
         </div>
       )}
 
       {proposal.status === 'cancelled' && (
-        <div style={{ marginTop: 10, fontSize: 12, color: 'var(--text-tertiary)' }}>
-          Đã huỷ đề xuất — chưa ghi dữ liệu sang {proposal.server}.
+        <div style={{ marginTop: 10, fontSize: 12.5, color: 'var(--text-tertiary)' }}>
+          Đã huỷ bản nháp — chưa có thay đổi nào được gửi sang {proposal.server}.
         </div>
       )}
     </div>

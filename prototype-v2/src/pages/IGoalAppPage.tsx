@@ -89,7 +89,7 @@ const INITIAL_EKS: ExpectationItem[] = [
       },
       {
         code: 'KS4',
-        title: 'Launch iWiki 4.0 toàn công ty; đạt MAU >60%, AI Answer Accuracy >75% và giải quyết ít nhất 2 bài toán P&OD/COM',
+        title: 'Launch iWiki toàn công ty; đạt MAU >60%, AI Answer Accuracy >75% và giải quyết ít nhất 2 bài toán P&OD/COM',
         progress: 65,
         weight: 25,
         unit: 'Phần trăm',
@@ -172,7 +172,7 @@ const INITIAL_REPORTS: ReportEntry[] = [
         heading: 'E1 · Hệ sinh thái My iKame, iGoal & iWiki (48% → 62%)',
         bullets: [
           'KS1 (My iKame): Hoàn tất luồng chấm công 1 chạm, Quick Actions và App Hub cộng đồng.',
-          'KS4 (iWiki 4.0): Tích hợp tìm kiếm AI trích nguồn đạt 94% độ liên quan trên tập câu hỏi P&OD.',
+          'KS4 (iWiki): Tích hợp tìm kiếm AI trích nguồn đạt 94% độ liên quan trên tập câu hỏi P&OD.',
         ],
       },
       {
@@ -207,7 +207,7 @@ const INITIAL_REPORTS: ReportEntry[] = [
   },
 ];
 
-// Authentic 5-Step Checkpoint from iGoal V2 production!
+// Authentic 5-Step Checkpoint from iGoal production!
 const CHECKPOINT_STEPS = [
   {
     step: 1,
@@ -340,7 +340,7 @@ const PROJECTS_LIST = [
     goalTitle: 'Xây dựng iWiki trở thành nền tảng tri thức chính thống, được tin dùng và hỏi đáp AI chuẩn nguồn',
     progress: 68,
     krs: [
-      { code: 'KR1', title: 'Launch iWiki 4.0 tích hợp AI Overview trích nguồn chính xác ≥75%', pct: 75 },
+      { code: 'KR1', title: 'Launch iWiki tích hợp AI Overview trích nguồn chính xác ≥75%', pct: 75 },
       { code: 'KR2', title: 'Chuẩn hoá 6 thư mục Space cốt lõi cho P&OD, COM, Technology và Finance', pct: 60 },
     ],
   },
@@ -394,7 +394,7 @@ export const IGoalAppPage: React.FC = () => {
   const [projectQuery, setProjectQuery] = useState('');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
-  // Modals & Drawers (Authentic iGoal V2 Flows!)
+  // Modals & Drawers (Authentic iGoal Flows!)
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [draftProgress, setDraftProgress] = useState<Record<string, number>>({});
   const [editingEksIdx, setEditingEksIdx] = useState<number | null>(null);
@@ -538,7 +538,7 @@ export const IGoalAppPage: React.FC = () => {
   };
 
   /* ========================================================================
-     VIEW 1: CHECKPOINT 5 BƯỚC (Authentic iGoal V2 Horizontal Stepper!)
+     VIEW 1: CHECKPOINT 5 BƯỚC (Authentic iGoal Horizontal Stepper!)
      ======================================================================== */
   if (section === 'checkpoint') {
     const activeSt = CHECKPOINT_STEPS.find((s) => s.step === activeCheckpointStep) || CHECKPOINT_STEPS[2];
@@ -793,7 +793,7 @@ export const IGoalAppPage: React.FC = () => {
                     {selectedAnimal.alias}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-                    Gửi ngày {selectedAnimal.date} · Danh tính được bảo mật bởi iGoal V2
+                    Gửi ngày {selectedAnimal.date} · Danh tính được bảo mật bởi iGoal
                   </div>
                 </div>
               </div>
@@ -1002,7 +1002,7 @@ export const IGoalAppPage: React.FC = () => {
         subtitle: `Mục tiêu chung của đội ngũ BM ${period}`,
         items: [
           { code: 'BM1', name: 'Đưa My iKame đạt WAU ≥80% và mức hài lòng ≥4.2/5 trong H2/2026', owner: 'Nguyễn Việt Dũng', pct: 68 },
-          { code: 'BM2', name: 'Triển khai iGoal V2 và iWiki 4.0 vận hành mượt toàn công ty', owner: 'Trần Thanh Mai', pct: 72 },
+          { code: 'BM2', name: 'Triển khai iGoal và iWiki vận hành mượt toàn công ty', owner: 'Nguyễn Đức Long', pct: 72 },
         ],
       },
     };
@@ -1299,7 +1299,7 @@ export const IGoalAppPage: React.FC = () => {
             </section>
           </div>
 
-          {/* Right Profile Card (Familiar Compact iGoal V2 Sidebar Card) */}
+          {/* Right Profile Card (Familiar Compact iGoal Sidebar Card) */}
           <aside style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="ux-card" style={{ gap: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

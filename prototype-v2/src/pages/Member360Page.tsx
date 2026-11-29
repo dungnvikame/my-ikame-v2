@@ -162,7 +162,7 @@ export const Member360Page: React.FC = () => {
         <section className="card">
           <div className="card-header">
             <h2 className="card-title">Mục tiêu & EKS kỳ Q4/2026</h2>
-            <span className="source-chip">Nguồn: iGoal V2</span>
+            <span className="source-chip">Nguồn: iGoal</span>
           </div>
           {memberObjectives.length === 0 ? (
             <div className="card-sunk">EKS hiện tại đạt <strong>{member.pulse?.eksScore}/100</strong> · Tuân thủ báo cáo {member.pulse?.reportCompliance}%.</div>

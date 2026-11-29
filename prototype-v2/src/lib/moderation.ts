@@ -26,7 +26,7 @@ const MODERATION_RULES: ModerationRule[] = [
     categoryLabel: 'Thông tin bảo mật tài khoản',
     terms: ['mật khẩu', 'mat khau', 'password', 'mã otp', 'otp', 'api key', 'access token', 'secret key', 'private key'],
     reason: 'Bài viết chứa từ khoá liên quan đến mật khẩu hoặc khoá bảo mật nội bộ.',
-    suggestion: 'Xoá thông tin đăng nhập/token khỏi bài đăng. Nếu cần hỗ trợ tài khoản, hãy gửi ticket qua iRequest (IT Support).',
+    suggestion: 'Xoá thông tin đăng nhập/token khỏi bài đăng. Nếu cần hỗ trợ tài khoản, hãy gửi ticket qua ITPlatform.',
   },
   {
     category: 'cb_pii',

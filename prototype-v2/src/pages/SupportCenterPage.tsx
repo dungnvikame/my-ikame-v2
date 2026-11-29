@@ -3,143 +3,35 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
-  Building2,
   Calendar,
   Check,
-  CheckCircle2,
   ChevronDown,
+  ChevronUp,
   ChevronsUpDown,
-  GraduationCap,
-  HeartHandshake,
-  Home,
   Maximize2,
-  MessageSquare,
-  ShieldCheck,
+  Play,
   Sparkles,
-  Sun,
-  Target,
-  Ticket,
   X,
-  type LucideIcon,
 } from 'lucide-react';
 import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
 import { LensKey } from '../types';
-import { OfficialAppGlyph, OfficialWorkspaceApp, toLaunchableInternalApp } from '../lib/workspaceApps';
+import { OfficialAppGlyph } from '../lib/workspaceApps';
 import { HOME_OVERVIEW_SHOT, PRODUCT_MEDIA } from '../lib/productScreenshots';
 import { ProductBrandId } from '../lib/productCatalog';
 import { CoreAppsDock } from '../components/CoreAppsDock';
-
-interface SupportTopic {
-  slug: string;
-  title: string;
-  tagline: string;
-  icon: LucideIcon;
-  toneBg: string;
-  toneFg: string;
-  highlights: { title: string; desc: string }[];
-  actions: { label: string; to?: string; aiPrompt?: string; primary?: boolean }[];
-}
-
-const SUPPORT_TOPICS: SupportTopic[] = [
-  {
-    slug: 'about',
-    title: 'Về iKame',
-    tagline: 'Định vị My iKame, hệ sinh thái sản phẩm nội bộ và hành trình dành cho New iKamer.',
-    icon: Building2,
-    toneBg: 'var(--info-bg)',
-    toneFg: 'var(--info-fg)',
-    highlights: [
-      { title: 'My iKame — Điểm bắt đầu ngày làm việc', desc: 'Kết nối Web & Mobile App để iKamer nắm thông tin liên quan, xử lý các việc thường xuyên và đi đúng tới hệ thống chuyên sâu.' },
-      { title: 'Hệ sinh thái công cụ nội bộ', desc: 'Gồm iCheck, iGoal V2, iWiki, Bản tin COM, IT Platform, HRIS, iHiring, iRefer cùng các nền tảng chuyên môn (BI Platform, MGIS, NMS, iSupport, iQA).' },
-      { title: 'Hành trình hội nhập cho New iKamer', desc: 'Tài liệu hướng dẫn trên iWiki, kỳ EKS Onboarding riêng trên iGoal và lộ trình hội nhập đồng hành cùng Buddy & P&OD.' },
-    ],
-    actions: [
-      { label: 'Xem tài liệu trên iWiki', to: '/iwiki/space/my-ikame', primary: true },
-      { label: 'Khám phá Bản tin nội bộ', to: '/icom/feed' },
-      { label: 'Tìm danh bạ đồng nghiệp', to: '/search?tab=people' },
-    ],
-  },
-  {
-    slug: 'goals',
-    title: 'Mục tiêu (iGoal V2)',
-    tagline: 'Thiết lập OKR/EKS theo 3 hướng, Báo cáo 4 hạng mục, Checkpoint 5 bước và Feedback 360.',
-    icon: Target,
-    toneBg: 'var(--ikame-orange-subtle)',
-    toneFg: 'var(--ikame-orange)',
-    highlights: [
-      { title: 'Thiết lập OKR & EKS theo kỳ (H1, H2, Onboarding)', desc: 'Mỗi iKamer đặt EKS theo 3 hướng (Bản thân, Team, Công ty); nhân sự thử việc có kỳ EKS Onboarding riêng.' },
-      { title: 'Báo cáo & Check-in có căn cứ', desc: 'Hỗ trợ 4 hạng mục báo cáo (Tuần, Tức thời, Cuộc họp, Check-in), lưu nháp riêng, gửi nhiều nơi và chia sẻ ngoài phạm vi.' },
-      { title: 'Checkpoint minh bạch & Feedback 360 ẩn danh', desc: 'Quy trình rõ ràng từ tự đánh giá → họp 1:1 → hiệu chỉnh công bằng → xác nhận; Feedback 360 ẩn danh với người nhận.' },
-    ],
-    actions: [
-      { label: 'Mở iGoal · My EKS', to: '/igoal/my-eks', primary: true },
-      { label: 'Check-in OKR nhanh với AI', aiPrompt: 'Check-in OKR tuần này' },
-      { label: 'Xem tài liệu Checkpoint trên iWiki', to: '/iwiki' },
-    ],
-  },
-  {
-    slug: 'knowledge',
-    title: 'Tri thức (iWiki)',
-    tagline: 'Bộ não tri thức chung của iKame — tìm kiếm toàn văn, iWiki AI 3 chế độ và duyệt bài chuẩn.',
-    icon: BookOpen,
-    toneBg: 'var(--warning-bg)',
-    toneFg: 'var(--warning-fg)',
-    highlights: [
-      { title: 'Tìm kiếm thông minh & Tóm tắt AI', desc: 'Tìm toàn văn theo Space đơn vị, tác giả, thời gian; iWiki tự tóm tắt nội dung kèm danh sách nguồn tham khảo và tỷ lệ liên quan.' },
-      { title: 'iWiki AI đa chế độ', desc: 'Hỏi đáp tri thức nội bộ, tải tài liệu cho AI đọc và chọn chế độ Nhanh, Tư duy hoặc Pro.' },
-      { title: 'Đọc, soạn & duyệt bài chuẩn hoá', desc: 'Hỗ trợ giao diện đọc Sáng/Tối/Sepia/Paper/Dawn, lưu nháp tự động và quy trình gửi phê duyệt chặt chẽ theo quyền.' },
-    ],
-    actions: [
-      { label: 'Mở iWiki Home', to: '/iwiki', primary: true },
-      { label: 'Hỏi iWiki AI', to: '/iwiki/ai' },
-      { label: 'Soạn nháp bài viết mới', aiPrompt: 'Soạn nháp tài liệu iWiki mới' },
-    ],
-  },
-  {
-    slug: 'learning',
-    title: 'Học tập & phát triển',
-    tagline: 'Phát triển năng lực, chuỗi Workshop nội bộ và tích luỹ tri thức trên iWiki.',
-    icon: GraduationCap,
-    toneBg: 'var(--violet-bg)',
-    toneFg: 'var(--violet-fg)',
-    highlights: [
-      { title: 'Phát triển theo 3 hướng EKS', desc: 'Gắn mục tiêu phát triển bản thân song song mục tiêu Team và Công ty ngay trong kỳ EKS trên iGoal V2.' },
-      { title: 'Nhật ký đóng góp & Phản hồi 360', desc: 'Ghi nhận đóng góp xuyên suốt kỳ và lắng nghe góc nhìn đa chiều qua Feedback 360 để nâng cấp năng lực.' },
-      { title: 'Workshop & Chia sẻ chuyên môn', desc: 'Các buổi chia sẻ Product, Engineering, AI & Data được truyền thông tập trung tại mục Sự kiện của iCom.' },
-    ],
-    actions: [
-      { label: 'Xem sự kiện & Workshop', to: '/icom/events', primary: true },
-      { label: 'Mở kho tri thức iWiki', to: '/iwiki' },
-      { label: 'Xem Hồ sơ cá nhân', to: '/profile' },
-    ],
-  },
-  {
-    slug: 'policies',
-    title: 'Chấm công, IT & Quy trình',
-    tagline: 'Chấm công & đề xuất qua iCheck, yêu cầu thiết bị qua IT Platform và quản lý hồ sơ HRIS.',
-    icon: HeartHandshake,
-    toneBg: 'var(--success-bg)',
-    toneFg: 'var(--success-fg)',
-    highlights: [
-      { title: 'Chấm công & Đề xuất (iCheck)', desc: 'Chấm công theo thời gian thực ngay từ My iKame; tạo và theo dõi đề xuất nghỉ phép, WFH, đi muộn/về sớm; quản lý duyệt nhanh qua Slack.' },
-      { title: 'Yêu cầu hỗ trợ IT (IT Platform)', desc: 'Cổng tập trung thay thế Form Asana cũ để gửi yêu cầu thiết bị, tài khoản và phối hợp minh bạch cùng IT, Accounting, TA.' },
-      { title: 'Hồ sơ cá nhân & Quyền dữ liệu (HRIS)', desc: 'Xem thông tin nhân sự đồng bộ từ HRIS, chỉ chỉnh sửa các trường trong allowlist P&OD duyệt và kiểm soát chặt quyền truy cập.' },
-    ],
-    actions: [
-      { label: 'Mở iCheck chấm công & phép', to: '/icheck', primary: true },
-      { label: 'Theo dõi Đề xuất của tôi', to: '/my-requests' },
-      { label: 'Hỏi AI về quy trình nội bộ', aiPrompt: 'Quy trình chấm công và tạo đề xuất trên iCheck như thế nào?' },
-    ],
-  },
-];
+import {
+  AI_SHOWCASE_CARDS,
+  AiShowcaseCard,
+  SUPPORT_TOPICS_DATA,
+} from '../data/supportTopicsData';
 
 const OVERVIEW_ANCHORS = [
   { id: 'ov-day', label: 'Một ngày cùng My iKame' },
-  { id: 'ov-ai', label: 'AI & MCP' },
+  { id: 'ov-ai', label: 'Trợ lý AI' },
   { id: 'ov-journey', label: 'Hành trình iKamer' },
   { id: 'ov-ecosystem', label: 'Hệ sinh thái' },
-  { id: 'ov-faq', label: 'Hỏi đáp & Hỗ trợ' },
+  { id: 'ov-faq', label: 'Câu hỏi thường gặp' },
 ];
 
 const DAILY_MOMENTS = [
@@ -169,9 +61,9 @@ const DAILY_MOMENTS = [
     id: 'goals',
     time: '14:00 · Đồng bộ mục tiêu & nhịp team',
     title: 'Bám sát My EKS, báo cáo gọn và rõ căn cứ',
-    desc: 'Cập nhật tiến độ mục tiêu 3 hướng trên iGoal V2, lưu nhật ký đóng góp xuyên suốt kỳ và theo dõi lịch làm việc đồng bộ.',
+    desc: 'Cập nhật tiến độ mục tiêu 3 hướng trên iGoal, lưu nhật ký đóng góp xuyên suốt kỳ và theo dõi lịch làm việc đồng bộ.',
     image: PRODUCT_MEDIA.igoal.heroImage,
-    caption: 'iGoal V2 · My EKS & tiến trình Checkpoint minh bạch',
+    caption: 'iGoal · My EKS & tiến trình Checkpoint minh bạch',
     to: '/igoal/my-eks',
     cta: 'Xem My EKS',
     tint: 'tint-green',
@@ -186,45 +78,6 @@ const DAILY_MOMENTS = [
     to: '/icom/feed',
     cta: 'Khám phá iCom',
     tint: 'tint-neutral',
-  },
-];
-
-type AiModeId = 'brief' | 'wfh' | 'wiki' | 'eks';
-
-const AI_QUICK_MODES: {
-  id: AiModeId;
-  label: string;
-  prompt: string;
-  icon: LucideIcon;
-  mcpTag: string;
-}[] = [
-  {
-    id: 'brief',
-    label: 'Việc hôm nay',
-    prompt: 'Hôm nay tôi cần ưu tiên những việc gì?',
-    icon: Sun,
-    mcpTag: 'icheck · igoal · calendar',
-  },
-  {
-    id: 'wfh',
-    label: 'Đăng ký WFH',
-    prompt: 'Đăng ký WFH thứ 2 tuần sau và báo cho Quản lý',
-    icon: Home,
-    mcpTag: 'icheck.create_wfh_request',
-  },
-  {
-    id: 'wiki',
-    label: 'Hỏi iWiki AI',
-    prompt: 'Quy định bảo lưu phép năm & nghỉ phép tại iKame là gì?',
-    icon: BookOpen,
-    mcpTag: 'iwiki.search_rag · 96% khớp',
-  },
-  {
-    id: 'eks',
-    label: 'Check-in OKR',
-    prompt: 'Giúp tôi tóm tắt nháp báo cáo Check-in OKR tuần này',
-    icon: Target,
-    mcpTag: 'igoal.draft_weekly_checkin',
   },
 ];
 
@@ -283,16 +136,16 @@ const JOURNEY_STAGES: {
     num: '03',
     shortLabel: 'Mục tiêu & Phát triển',
     title: 'Minh bạch kỳ vọng, rõ ràng lộ trình trưởng thành',
-    desc: 'Đặt My EKS 3 hướng trên iGoal V2, tích luỹ căn cứ qua từng tuần, nhận Feedback 360 ẩn danh và bước vào Checkpoint công bằng.',
+    desc: 'Đặt My EKS 3 hướng trên iGoal, tích luỹ căn cứ qua từng tuần, nhận Feedback 360 ẩn danh và bước vào Checkpoint công bằng.',
     stat: 'Liên kết mục tiêu 3 tầng: Công ty · Team · Bản thân',
     bullets: [
       'Báo cáo 4 hạng mục tự động gom thành căn cứ Checkpoint',
       'Feedback 360 ẩn danh khuyến khích góp ý xây dựng',
-      'iWiki 4.0 + iWiki AI giúp học nhanh từ tri thức toàn công ty',
+      'iWiki + iWiki AI giúp học nhanh từ tri thức toàn công ty',
     ],
     image: PRODUCT_MEDIA.igoal.bentoImages[1],
-    caption: 'iGoal V2 · Tiến trình Checkpoint minh bạch & Feedback 360',
-    cta: 'Khám phá iGoal V2',
+    caption: 'iGoal · Tiến trình Checkpoint minh bạch & Feedback 360',
+    cta: 'Khám phá iGoal',
     to: '/igoal/my-eks',
     lensTarget: 'ikamer',
   },
@@ -351,14 +204,14 @@ const FLAGSHIP_ECOSYSTEM: {
   },
   {
     brandId: 'igoal',
-    name: 'iGoal V2',
+    name: 'iGoal',
     category: 'Mục tiêu & Hiệu suất',
     desc: 'Quản trị My EKS 3 hướng, báo cáo 4 hạng mục, Feedback 360 ẩn danh và quy trình Checkpoint rõ ràng.',
     shot: PRODUCT_MEDIA.igoal.heroImage,
   },
   {
     brandId: 'iwiki',
-    name: 'iWiki 4.0',
+    name: 'iWiki',
     category: 'Tri thức & AI',
     desc: 'Kho tri thức tổ chức phong cách editorial kết hợp iWiki AI 3 chế độ trả lời có trích nguồn chuẩn.',
     shot: PRODUCT_MEDIA.iwiki.heroImage,
@@ -404,32 +257,30 @@ const MORE_ECOSYSTEM_APPS: {
   },
 ];
 
-const MCP_CONNECTED_SYSTEMS: { id: OfficialWorkspaceApp['brandId'] | 'calendar'; label: string }[] = [
-  { id: 'icheck', label: 'iCheck' },
-  { id: 'igoal', label: 'iGoal' },
-  { id: 'iwiki', label: 'iWiki' },
-  { id: 'icom', label: 'iCom' },
-  { id: 'itplatform', label: 'ITPlatform' },
-  { id: 'hris', label: 'HRIS' },
-  { id: 'calendar', label: 'Calendar' },
-];
-
 const WORKSPACE_FAQS = [
   {
-    q: 'My iKame có thay thế hoàn toàn iCheck, iGoal hay iWiki không?',
-    a: 'Không. My iKame là trang bắt đầu ngày làm việc (Web & Mobile App) giúp xử lý nhanh các tác vụ thường xuyên và dẫn đúng ngữ cảnh sang hệ thống nguồn. Từng hệ thống như iCheck, iGoal, iWiki, HRIS vẫn là nơi quyết định dữ liệu gốc và nghiệp vụ chuyên sâu.',
+    q: 'My iKame dùng để làm gì? Có thay thế iCheck, iGoal hay iWiki không?',
+    a: 'My iKame là điểm bắt đầu ngày làm việc (trên cả Web & Mobile App), giúp bạn nắm trọn việc ưu tiên, tin chính thống và xử lý nhanh các tác vụ hằng ngày như chấm công, tạo đơn hay tra cứu tài liệu. Các ứng dụng chuyên sâu như iCheck, iGoal, iWiki, ITPlatform hay HRIS vẫn hoạt động song song với đầy đủ nghiệp vụ và kết nối liền mạch từ một lần đăng nhập (SSO).',
   },
   {
-    q: 'Mối quan hệ giữa dữ liệu trên My iKame và các hệ thống nguồn như thế nào?',
-    a: 'Mọi trạng thái chấm công, đề xuất, hồ sơ và EKS đều đối chiếu trực tiếp với hệ thống nguồn (iCheck, HRIS, iGoal). Khi một nguồn tạm gián đoạn, chỉ thẻ liên quan bị ảnh hưởng, các phần khác của Home vẫn hoạt động bình thường.',
+    q: 'Nhân sự mới gia nhập iKame nên bắt đầu từ đâu trên My iKame?',
+    a: 'Trong 60 ngày đầu, My iKame tự động bật Hành trình Hội nhập ngay trên Trang chủ với 4 cột mốc rõ ràng: làm quen công cụ & Buddy, đọc sổ tay văn hoá trên iWiki, thiết lập kỳ mục tiêu thử việc (EKS Onboarding) trên iGoal và đánh giá mốc 30 – 60 ngày.',
   },
   {
-    q: 'Quyền truy cập và bảo vệ dữ liệu nhân sự được kiểm soát ra sao?',
-    a: 'Tài khoản doanh nghiệp ánh xạ đúng định danh nhân sự HRIS và kiểm tra quyền ở server trên từng yêu cầu — không hiển thị dữ liệu chéo, bài nháp/thu hồi hay tiêu đề tài liệu iWiki ngoài phạm vi được phép.',
+    q: 'Làm thế nào để chấm công, xin nghỉ phép, WFH hay đặt phòng họp nhanh nhất?',
+    a: 'Bạn có thể chấm công 1 chạm ngay trên Trang chủ, hoặc vào mục "Đề xuất của tôi" để tạo mọi loại đơn từ (nghỉ phép, WFH, đi muộn/về sớm, ticket IT, thanh toán) và tìm phòng họp trống tương tự Google Calendar. Quản lý nhận thông báo duyệt tức thì ngay trên My iKame hoặc Slack.',
   },
   {
-    q: 'Các tính năng AI trong hệ sinh thái iKame hoạt động theo nguyên tắc nào?',
-    a: 'AI trong iWiki AI, Trợ lý My iKame và cổng MCP chung chỉ đọc dữ liệu đúng theo quyền của chính bạn, luôn trích dẫn nguồn rõ ràng và không tự ý thay đổi xếp loại hay gửi thao tác ghi khi chưa có xác nhận.',
+    q: 'Trợ lý AI trên My iKame hỗ trợ được gì và có tự ý gửi đơn hay lộ dữ liệu không?',
+    a: 'Trợ lý AI giúp tổng hợp việc cần làm trong ngày, tra cứu chính sách nội bộ trên iWiki (luôn kèm trích dẫn nguồn) và soạn sẵn nháp đơn từ hoặc báo cáo check-in. AI chỉ đọc đúng dữ liệu thuộc quyền của bạn và luôn hiển thị bản xem trước để bạn tự xác nhận trước khi gửi đi.',
+  },
+  {
+    q: 'Tôi có thể tuỳ chỉnh thanh ứng dụng và các thao tác nhanh theo thói quen cá nhân không?',
+    a: 'Có. Bạn có thể ghim tối đa 4 ứng dụng hay dùng lên thanh Topbar, tuỳ chọn bộ nút Thao tác nhanh trên Trang chủ và Trang Đề xuất, hoặc khám phá & thêm các công cụ nội bộ do đồng nghiệp phát triển trong App Hub.',
+  },
+  {
+    q: 'Thông báo chính thức của công ty, sự kiện và CLB nằm ở đâu để không bị trôi?',
+    a: 'Toàn bộ thông báo chính thống từ COM, tin bắt buộc xác nhận đọc, lời khen Kudos, lịch Sự kiện (đăng ký 1 chạm + album ảnh) và không gian riêng của các Câu lạc bộ đều tập trung gọn gàng trong iCom.',
   },
 ];
 
@@ -485,25 +336,29 @@ const OverviewAnchorBar: React.FC = React.memo(() => {
 
 export const SupportCenterPage: React.FC = () => {
   const { topic } = useParams();
-  const { openAiWithPrompt, switchLens, noelMode, launchApp } = useApp();
+  const { openAiWithPrompt, switchLens, noelMode } = useApp();
   const navigate = useNavigate();
 
   const [activeDayIdx, setActiveDayIdx] = useState<number>(0);
-  const [activeAiMode, setActiveAiMode] = useState<AiModeId>('brief');
+  const [showAllAiCards, setShowAllAiCards] = useState<boolean>(false);
+  const [activeAiPreview, setActiveAiPreview] = useState<AiShowcaseCard | null>(null);
   const [activeJourneyIdx, setActiveJourneyIdx] = useState<number>(0);
   const [expandedFaqs, setExpandedFaqs] = useState<number[]>([0]);
   const [zoomedShot, setZoomedShot] = useState<{ src: string; title: string } | null>(null);
 
   useEffect(() => {
-    if (!zoomedShot) return;
+    if (!zoomedShot && !activeAiPreview) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setZoomedShot(null);
+      if (e.key === 'Escape') {
+        setZoomedShot(null);
+        setActiveAiPreview(null);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [zoomedShot]);
+  }, [zoomedShot, activeAiPreview]);
 
-  const currentTopic = topic ? SUPPORT_TOPICS.find((t) => t.slug === topic) : null;
+  const currentTopic = topic ? SUPPORT_TOPICS_DATA.find((t) => t.slug === topic) : null;
 
   const allFaqsExpanded = expandedFaqs.length === WORKSPACE_FAQS.length;
   const toggleFaq = (idx: number) => {
@@ -515,76 +370,242 @@ export const SupportCenterPage: React.FC = () => {
     setExpandedFaqs(allFaqsExpanded ? [] : WORKSPACE_FAQS.map((_, i) => i));
   };
 
-  // Topic Detail Page (/support/:topic)
+  // =========================================================================
+  // UPGRADED EDITORIAL SUB-PAGES (/support/about, goals, knowledge, learning, policies)
+  // =========================================================================
   if (currentTopic) {
     const Icon = currentTopic.icon;
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 1020, margin: '0 auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-tertiary)' }}>
-          <Link to="/support" style={{ color: 'var(--brand-primary-fg)', fontWeight: 500 }}>
-            Tổng quan My iKame
-          </Link>
-          <span>/</span>
-          <span>{currentTopic.title}</span>
+      <div className="sup-page">
+        {/* Top Breadcrumb + Instant 5-Topic Switcher */}
+        <div className="sup-top-bar">
+          <nav className="sup-breadcrumb" aria-label="Đường dẫn">
+            <Link to="/support">Tổng quan My iKame</Link>
+            <span>/</span>
+            <strong>{currentTopic.navLabel}</strong>
+          </nav>
+
+          <div className="sup-topic-pills" role="navigation" aria-label="Chuyển nhanh chủ đề hỗ trợ">
+            {SUPPORT_TOPICS_DATA.map((item) => (
+              <Link
+                key={item.slug}
+                to={`/support/${item.slug}`}
+                className={`sup-topic-pill ${item.slug === currentTopic.slug ? 'active' : ''}`}
+              >
+                {item.navLabel}
+              </Link>
+            ))}
+          </div>
         </div>
 
-        <section className="card-tonal" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 18, padding: '26px 28px', borderRadius: 24 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, maxWidth: 640 }}>
-            <span
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 'var(--r-12)',
-                background: currentTopic.toneBg,
-                color: currentTopic.toneFg,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <Icon size={24} />
+        {/* 1. Editorial Split Hero */}
+        <section className="sup-hero">
+          <div className="sup-hero-copy">
+            <span className="sup-eyebrow" style={{ background: currentTopic.toneBg, color: currentTopic.toneFg }}>
+              <Icon size={14} />
+              <span>{currentTopic.eyebrow}</span>
             </span>
-            <div>
-              <h1 className="page-title">{currentTopic.title}</h1>
-              <p className="page-desc" style={{ marginTop: 4 }}>{currentTopic.tagline}</p>
+            <h1 className="sup-hero-title">{currentTopic.title}</h1>
+            <p className="sup-hero-desc">{currentTopic.tagline}</p>
+
+            <div className="sup-hero-actions">
+              <Link to={currentTopic.primaryAction.to} className="gp-btn-primary">
+                {currentTopic.primaryAction.label} <ArrowRight size={15} />
+              </Link>
+              <button
+                type="button"
+                className="gp-btn-outline"
+                onClick={() => {
+                  if (currentTopic.secondaryAction.to) {
+                    navigate(currentTopic.secondaryAction.to);
+                  } else if (currentTopic.secondaryAction.aiPrompt) {
+                    navigate(`/assistant?prompt=${encodeURIComponent(currentTopic.secondaryAction.aiPrompt)}`);
+                  }
+                }}
+              >
+                {currentTopic.secondaryAction.aiPrompt && (
+                  <Sparkles size={14} style={{ color: 'var(--ikame-orange)' }} />
+                )}
+                <span>{currentTopic.secondaryAction.label}</span>
+              </button>
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {currentTopic.actions.map((act) => (
+          <div className="sup-hero-media">
+            <div className="ov-browser-frame compact">
+              <div className="gp-browser-chrome" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <div className="gp-browser-url">{currentTopic.heroCaption}</div>
+              </div>
               <button
-                key={act.label}
                 type="button"
-                className={`btn ${act.primary ? 'btn-primary' : 'btn-secondary'} btn-sm`}
-                onClick={() => {
-                  if (act.to) navigate(act.to);
-                  else if (act.aiPrompt) openAiWithPrompt(act.aiPrompt);
-                }}
+                className="ov-shot-trigger"
+                aria-label={`Phóng to ảnh ${currentTopic.heroCaption}`}
+                onClick={() => setZoomedShot({ src: currentTopic.heroImage, title: currentTopic.heroCaption })}
               >
-                {act.label} <ArrowRight size={13} />
+                <img
+                  src={currentTopic.heroImage}
+                  alt={currentTopic.heroCaption}
+                  className="ov-shot-img"
+                />
+                <span className="ov-zoom-pill">
+                  <Maximize2 size={12} /> Phóng to
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. 3 Clean Core Pillars */}
+        <section className="sup-section">
+          <div className="sup-section-head">
+            <h2 className="sup-section-title">{currentTopic.pillarsTitle}</h2>
+          </div>
+          <div className="sup-pillars-grid">
+            {currentTopic.pillars.map((pillar) => {
+              const PIcon = pillar.icon;
+              return (
+                <article key={pillar.title} className="sup-pillar-card">
+                  <span className="sup-pillar-icon" style={{ background: currentTopic.toneBg, color: currentTopic.toneFg }}>
+                    <PIcon size={19} />
+                  </span>
+                  <h3 className="sup-pillar-title">{pillar.title}</h3>
+                  <p className="sup-pillar-desc">{pillar.desc}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 3. Structured Quick-Reference Map / Table */}
+        <section className="sup-section">
+          <div className="sup-section-head">
+            <h2 className="sup-section-title">{currentTopic.referenceTitle}</h2>
+            <p className="sup-section-sub">{currentTopic.referenceSub}</p>
+          </div>
+          <div className="sup-ref-card">
+            {currentTopic.referenceRows.map((row) => {
+              const content = (
+                <>
+                  <div className="sup-ref-label">{row.label}</div>
+                  <div className="sup-ref-main">
+                    <div className="sup-ref-value">{row.value}</div>
+                    <div className="sup-ref-note">{row.note}</div>
+                  </div>
+                  {row.to && <ArrowRight size={15} className="sup-ref-arrow" />}
+                </>
+              );
+              return row.to ? (
+                <Link key={row.label} to={row.to} className="sup-ref-row clickable">
+                  {content}
+                </Link>
+              ) : (
+                <div key={row.label} className="sup-ref-row">
+                  {content}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 4. Curated Deep-Links to iWiki Articles & Operational Guidelines */}
+        <section className="sup-section">
+          <div className="sup-section-head" style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div>
+              <h2 className="sup-section-title">{currentTopic.guidesTitle}</h2>
+              <p className="sup-section-sub">{currentTopic.guidesSub}</p>
+            </div>
+            <Link to="/iwiki" className="gprod-link-open" style={{ fontSize: 13.5 }}>
+              Xem toàn bộ kho iWiki <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="sup-guides-grid">
+            {currentTopic.guides.map((guide) => (
+              <Link key={guide.title} to={guide.to} className="sup-guide-card">
+                <div className="sup-guide-meta">
+                  <span className="sup-guide-source">
+                    <BookOpen size={12} /> {guide.source}
+                  </span>
+                  {guide.tag && <span className="sup-guide-tag">{guide.tag}</span>}
+                </div>
+                <h3 className="sup-guide-title">{guide.title}</h3>
+                <p className="sup-guide-desc">{guide.desc}</p>
+                <div className="sup-guide-foot">
+                  <span>{guide.readTime}</span>
+                  <span className="gprod-link-open" style={{ fontSize: 12.5 }}>
+                    Mở hướng dẫn <ArrowRight size={13} />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. Clean Topic-Specific AI Assistant Banner */}
+        <section className="sup-ai-banner">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <img src={ikameMascot} alt="" style={{ width: 36, height: 36, objectFit: 'contain', flexShrink: 0 }} />
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 700, color: 'var(--text-strong)' }}>
+                Cần hỏi chi tiết hơn về {currentTopic.navLabel.toLowerCase()}?
+              </div>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
+                Chọn nhanh một câu hỏi bên dưới để mở thẳng Trợ lý AI iKame kèm trích dẫn chuẩn từ iWiki.
+              </div>
+            </div>
+          </div>
+
+          <div className="sup-ai-chips">
+            {currentTopic.aiPrompts.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="sup-ai-chip"
+                onClick={() => navigate(`/assistant?prompt=${encodeURIComponent(p)}`)}
+              >
+                <Sparkles size={13} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+                <span>{p}</span>
               </button>
             ))}
           </div>
         </section>
 
-        <section className="card" style={{ borderRadius: 24, padding: '24px 28px' }}>
-          <h2 className="card-title" style={{ marginBottom: 12 }}>Thông tin cốt lõi &amp; hướng dẫn</h2>
-          <div className="clean-list">
-            {currentTopic.highlights.map((h) => (
-              <div key={h.title} className="clean-row" style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 4 }}>
-                <div style={{ fontWeight: 600, fontSize: 14.5, color: 'var(--text-strong)' }}>{h.title}</div>
-                <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.65 }}>{h.desc}</div>
+        {/* Full-Resolution Lightbox for Sub-Page Hero Shot */}
+        {zoomedShot && (
+          <div
+            className="ov-lightbox-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={zoomedShot.title}
+            onClick={() => setZoomedShot(null)}
+          >
+            <div className="ov-lightbox-dialog" onClick={(e) => e.stopPropagation()}>
+              <div className="ov-lightbox-bar">
+                <span>{zoomedShot.title}</span>
+                <button
+                  type="button"
+                  className="btn-icon"
+                  aria-label="Đóng ảnh phóng to"
+                  onClick={() => setZoomedShot(null)}
+                >
+                  <X size={16} />
+                </button>
               </div>
-            ))}
+              <div className="ov-lightbox-body">
+                <img src={zoomedShot.src} alt={zoomedShot.title} className="ov-lightbox-img" />
+              </div>
+            </div>
           </div>
-        </section>
+        )}
       </div>
     );
   }
 
   const activeDay = DAILY_MOMENTS[activeDayIdx] || DAILY_MOMENTS[0];
-  const activeAi = AI_QUICK_MODES.find((m) => m.id === activeAiMode) || AI_QUICK_MODES[0];
+  const visibleAiCards = showAllAiCards ? AI_SHOWCASE_CARDS : AI_SHOWCASE_CARDS.slice(0, 6);
   const activeJourney = JOURNEY_STAGES[activeJourneyIdx] || JOURNEY_STAGES[0];
 
   return (
@@ -645,22 +666,6 @@ export const SupportCenterPage: React.FC = () => {
                 <Maximize2 size={12} /> Phóng to
               </span>
             </button>
-          </div>
-        </div>
-
-        {/* Clean 3-Metric Value Strip */}
-        <div className="ov-metrics-bar">
-          <div className="ov-metric-item">
-            <span className="ov-metric-value">9+ sản phẩm lõi</span>
-            <span className="ov-metric-label">Kết nối liền mạch qua SSO và 7 MCP Server dùng chung.</span>
-          </div>
-          <div className="ov-metric-item">
-            <span className="ov-metric-value">Từ Ngày 0 → Trưởng thành</span>
-            <span className="ov-metric-label">Xuyên suốt hội nhập 60 ngày, làm việc, EKS và gắn kết.</span>
-          </div>
-          <div className="ov-metric-item">
-            <span className="ov-metric-value">AI-Native có trích nguồn</span>
-            <span className="ov-metric-label">Chuẩn quyền HRIS · Gợi ý nhanh · Người dùng xác nhận.</span>
           </div>
         </div>
       </header>
@@ -756,159 +761,75 @@ export const SupportCenterPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Visual-First Minimal AI & MCP Showcase (Ultra-Clean, Zero Text Walls) */}
+      {/* 3. Google Workspace AI Solutions Showcase (3×2 Royal Cobalt Cards + Expandable + Interactive Live Demo) */}
       <section id="ov-ai" className="ov-section gp-anchor-target">
-        <div className="ov-section-head">
-          <span className="ov-kicker">
-            <Sparkles size={14} style={{ color: 'var(--ikame-orange)' }} />
-            <span>AI-Native · 7 MCP Server</span>
-          </span>
-          <h2 className="ov-heading">AI đồng hành trong từng tác vụ.</h2>
-          <p className="ov-sub">
-            Hỏi tự nhiên, nhận kết quả chuẩn quyền HRIS và xử lý nhanh chỉ với 1 chạm.
-          </p>
+        <div className="ov-gai-head">
+          <svg className="ov-gai-sparkle" viewBox="0 0 28 28" aria-hidden="true">
+            <defs>
+              <linearGradient id="ovGaiSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#1a73e8" />
+                <stop offset="55%" stopColor="#4285f4" />
+                <stop offset="100%" stopColor="#34a853" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M14 2C14.8 9.2 18.8 13.2 26 14C18.8 14.8 14.8 18.8 14 26C13.2 18.8 9.2 14.8 2 14C9.2 13.2 13.2 9.2 14 2Z"
+              fill="url(#ovGaiSparkGrad)"
+            />
+          </svg>
+          <h2 className="ov-gai-title">AI được thiết kế để phù hợp với cách bạn làm việc</h2>
         </div>
 
-        <div className="ov-ai-shell tint-blue">
-          {/* 4 Compact Interactive Pill Tabs */}
-          <div className="ov-ai-chips" role="tablist" aria-label="Tác vụ mẫu của Trợ lý AI">
-            {AI_QUICK_MODES.map((m) => {
-              const Icon = m.icon;
-              const active = m.id === activeAiMode;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={`ov-ai-chip ${active ? 'active' : ''}`}
-                  onClick={() => setActiveAiMode(m.id)}
-                >
-                  <Icon size={14} />
-                  <span>{m.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Crisp Visual AI Card */}
-          <div className="ov-ai-card" key={activeAi.id}>
-            <div className="ov-ai-omni">
-              <span className="ov-ai-omni-text">
-                <Sparkles size={16} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
-                <span>“{activeAi.prompt}”</span>
-              </span>
-              <button
-                type="button"
-                className="gp-btn-primary"
-                style={{ height: 36, padding: '0 16px', fontSize: 13 }}
-                onClick={() => openAiWithPrompt(activeAi.prompt)}
-              >
-                Thử ngay <ArrowRight size={14} />
-              </button>
-            </div>
-
-            {activeAi.id === 'brief' && (
-              <div className="ov-ai-visual-grid">
-                <div className="ov-ai-stat-tile">
-                  <span className="ov-ai-stat-label">iCheck · Chấm công</span>
-                  <span className="ov-ai-stat-val" style={{ color: 'var(--success-fg)' }}>08:22 · Đúng giờ</span>
-                </div>
-                <div className="ov-ai-stat-tile">
-                  <span className="ov-ai-stat-label">iCom · Cần xác nhận</span>
-                  <span className="ov-ai-stat-val">Bảo hiểm 2027</span>
-                </div>
-                <div className="ov-ai-stat-tile">
-                  <span className="ov-ai-stat-label">Lịch &amp; iGoal</span>
-                  <span className="ov-ai-stat-val">2 họp · 1 Check-in</span>
-                </div>
-              </div>
-            )}
-
-            {activeAi.id === 'wfh' && (
-              <div className="ov-ai-action-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span className="m3-logo-tile" style={{ width: 40, height: 40, borderRadius: 12 }}>
-                    <OfficialAppGlyph brandId="icheck" size={24} />
-                  </span>
-                  <div>
-                    <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--text-strong)' }}>
-                      Đơn WFH · Thứ 2, 07/12
-                    </div>
-                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                      Duyệt 1 chạm qua Slack · Trần Thanh Mai
-                    </div>
-                  </div>
-                </div>
-                <span className="badge badge-success" style={{ height: 28, fontSize: 12 }}>
-                  <CheckCircle2 size={13} /> Chờ bạn xác nhận
+        <div className="ov-gai-grid">
+          {visibleAiCards.map((card) => (
+            <button
+              key={card.id}
+              type="button"
+              className="ov-gai-card"
+              onClick={() => setActiveAiPreview(card)}
+            >
+              <div className="ov-gai-frame">
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="ov-gai-img"
+                />
+                <span className="ov-gai-play" aria-hidden="true">
+                  <Play size={18} fill="currentColor" style={{ marginLeft: 2 }} />
+                </span>
+                <span className="ov-gai-prompt-pill" aria-hidden="true">
+                  “{card.prompt}”
                 </span>
               </div>
-            )}
 
-            {activeAi.id === 'wiki' && (
-              <div className="ov-ai-action-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span className="m3-logo-tile" style={{ width: 40, height: 40, borderRadius: 12 }}>
-                    <OfficialAppGlyph brandId="iwiki" size={24} />
-                  </span>
-                  <div>
-                    <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--text-strong)' }}>
-                      Bảo lưu tối đa 3 ngày phép dư sang hết Quý 1
-                    </div>
-                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                      Space P&amp;OD · Chính sách Nghỉ phép &amp; Phúc lợi 2026
-                    </div>
-                  </div>
-                </div>
-                <span className="badge badge-success" style={{ height: 28, fontSize: 12 }}>
-                  96% khớp
+              <div className="ov-gai-body">
+                <h3 className="ov-gai-card-title">{card.title}</h3>
+                <span className="ov-gai-app-pill">
+                  {card.brandId === 'assistant' ? (
+                    <img src={ikameMascot} alt="" style={{ width: 16, height: 16, objectFit: 'contain' }} />
+                  ) : card.brandId === 'calendar' ? (
+                    <Calendar size={14} style={{ color: '#1a73e8' }} />
+                  ) : (
+                    <OfficialAppGlyph brandId={card.brandId} size={15} />
+                  )}
+                  <span>{card.appLabel}</span>
                 </span>
               </div>
-            )}
+            </button>
+          ))}
+        </div>
 
-            {activeAi.id === 'eks' && (
-              <div className="ov-ai-prog-list">
-                {[
-                  { code: 'E1 · Công ty', title: 'My iKame & App Hub', pct: 78 },
-                  { code: 'E2 · Team', title: 'Trải nghiệm AI-Native', pct: 64 },
-                ].map((row) => (
-                  <div key={row.code} className="ov-ai-stat-tile">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
-                      <span style={{ fontWeight: 700, color: 'var(--text-strong)' }}>{row.code}</span>
-                      <span className="tabular" style={{ fontWeight: 700, color: 'var(--brand-primary-fg)' }}>{row.pct}%</span>
-                    </div>
-                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{row.title}</div>
-                    <div className="onb-progress-track" style={{ marginTop: 4 }}>
-                      <div className="onb-progress-fill" style={{ width: `${row.pct}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', fontSize: 12, color: 'var(--text-tertiary)' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <ShieldCheck size={14} style={{ color: 'var(--success-fg)' }} />
-                <span>Đọc đúng quyền HRIS · Chỉ thực thi khi bạn duyệt</span>
-              </span>
-              <span style={{ fontWeight: 600 }}>MCP: {activeAi.mcpTag}</span>
-            </div>
-          </div>
-
-          {/* Sleek 7-System MCP Logo Strip */}
-          <div className="ov-ai-mcp-bar" aria-label="7 hệ thống kết nối qua MCP">
-            {MCP_CONNECTED_SYSTEMS.map((sys) => (
-              <span key={sys.id} className="ov-mcp-pill">
-                {sys.id === 'calendar' ? (
-                  <Calendar size={14} style={{ color: 'var(--brand-primary-fg)' }} />
-                ) : (
-                  <OfficialAppGlyph brandId={sys.id} size={15} />
-                )}
-                <span>{sys.label}</span>
-              </span>
-            ))}
-          </div>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
+          <button
+            type="button"
+            className="ov-gai-more-btn"
+            onClick={() => setShowAllAiCards((v) => !v)}
+          >
+            <span>{showAllAiCards ? 'Thu gọn' : 'Hiện thêm'}</span>
+            {showAllAiCards ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+          </button>
         </div>
       </section>
 
@@ -1122,7 +1043,7 @@ export const SupportCenterPage: React.FC = () => {
         </div>
 
         <div className="gprod-directory-rows">
-          {SUPPORT_TOPICS.map((item) => {
+          {SUPPORT_TOPICS_DATA.map((item) => {
             const Icon = item.icon;
             return (
               <Link key={item.slug} to={`/support/${item.slug}`} className="gprod-dir-item">
@@ -1142,7 +1063,7 @@ export const SupportCenterPage: React.FC = () => {
                   <Icon size={20} />
                 </span>
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <h3 className="gprod-dir-name">{item.title}</h3>
+                  <h3 className="gprod-dir-name">{item.navLabel}</h3>
                   <p className="gprod-dir-desc">{item.tagline}</p>
                   <span className="gprod-link-open" style={{ fontSize: 12.5 }}>
                     Xem hướng dẫn <ArrowRight size={12.5} />
@@ -1153,96 +1074,37 @@ export const SupportCenterPage: React.FC = () => {
           })}
         </div>
 
-        <div className="gp-faq-layout" style={{ marginTop: 12 }}>
-          <div className="gp-faq-col">
-            <div className="gp-faq-toolbar">
-              <button
-                type="button"
-                className="gp-faq-expand-all"
-                onClick={toggleAllFaqs}
-              >
-                <span>{allFaqsExpanded ? 'Thu gọn tất cả' : 'Mở rộng tất cả'}</span>
-                <ChevronsUpDown size={14} />
-              </button>
-            </div>
-
-            <div className="gp-faq-clean">
-              {WORKSPACE_FAQS.map((faq, idx) => {
-                const open = expandedFaqs.includes(idx);
-                return (
-                  <div key={faq.q} className="gp-faq-item">
-                    <button
-                      type="button"
-                      className="gp-faq-trigger"
-                      onClick={() => toggleFaq(idx)}
-                      aria-expanded={open}
-                    >
-                      <span>{faq.q}</span>
-                      <ChevronDown size={18} className={`gp-faq-chevron ${open ? 'open' : ''}`} />
-                    </button>
-                    {open && <div className="gp-faq-answer">{faq.a}</div>}
-                  </div>
-                );
-              })}
-            </div>
+        <div className="gp-faq-col" style={{ maxWidth: 820, width: '100%', margin: '12px auto 0' }}>
+          <div className="gp-faq-toolbar">
+            <button
+              type="button"
+              className="gp-faq-expand-all"
+              onClick={toggleAllFaqs}
+            >
+              <span>{allFaqsExpanded ? 'Thu gọn tất cả' : 'Mở rộng tất cả'}</span>
+              <ChevronsUpDown size={14} />
+            </button>
           </div>
 
-          <aside className="gp-help-rail" aria-label="Hỗ trợ My iKame">
-            <div className="gp-help-card">
-              <h3 className="gp-help-title">Bạn cần được trợ giúp thêm?</h3>
-              <p className="gp-help-desc">
-                Duyệt xem hướng dẫn sử dụng chi tiết, mẹo làm việc nhanh và sổ tay hệ sinh thái My iKame.
-              </p>
-              <Link to="/iwiki/space/my-ikame" className="gp-help-btn">
-                Guideline My iKame
-              </Link>
-            </div>
-
-            <div className="gp-help-card">
-              <h3 className="gp-help-title">Gửi yêu cầu hỗ trợ</h3>
-              <p className="gp-help-desc">
-                Trao đổi trực tiếp với đội ngũ vận hành My iKame trên Slack hoặc mở ticket hỗ trợ kỹ thuật.
-              </p>
-              <div className="gp-help-actions">
-                <button
-                  type="button"
-                  className="gp-help-btn"
-                  onClick={() =>
-                    launchApp(
-                      toLaunchableInternalApp({
-                        id: 'slack-support-my-ikame',
-                        name: 'Slack #support-my-ikame',
-                        shortDesc: 'Kênh hỗ trợ trực tiếp cho hệ sinh thái My iKame',
-                        url: 'https://ikame.slack.com/archives/support-my-ikame',
-                        category: 'Vận hành',
-                      })
-                    )
-                  }
-                >
-                  <MessageSquare size={13.5} />
-                  <span>Slack #support-my-ikame</span>
-                </button>
-                <button
-                  type="button"
-                  className="gp-help-btn"
-                  onClick={() =>
-                    launchApp(
-                      toLaunchableInternalApp({
-                        id: 'ticket-my-ikame',
-                        name: 'Tạo ticket hỗ trợ My iKame',
-                        shortDesc: 'Gửi yêu cầu xử lý kỹ thuật / phân quyền trên ITPlatform',
-                        url: 'https://it.ikame.vn/tickets/new?product=my-ikame',
-                        category: 'Vận hành',
-                      })
-                    )
-                  }
-                >
-                  <Ticket size={13.5} />
-                  <span>Tạo ticket hỗ trợ</span>
-                </button>
-              </div>
-            </div>
-          </aside>
+          <div className="gp-faq-clean">
+            {WORKSPACE_FAQS.map((faq, idx) => {
+              const open = expandedFaqs.includes(idx);
+              return (
+                <div key={faq.q} className="gp-faq-item">
+                  <button
+                    type="button"
+                    className="gp-faq-trigger"
+                    onClick={() => toggleFaq(idx)}
+                    aria-expanded={open}
+                  >
+                    <span>{faq.q}</span>
+                    <ChevronDown size={18} className={`gp-faq-chevron ${open ? 'open' : ''}`} />
+                  </button>
+                  {open && <div className="gp-faq-answer">{faq.a}</div>}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -1277,6 +1139,96 @@ export const SupportCenterPage: React.FC = () => {
           </button>
         </div>
       </section>
+
+      {/* Interactive AI Scenario Demo Modal (Launch directly into Live AI Canvas!) */}
+      {activeAiPreview && (
+        <div
+          className="ov-lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeAiPreview.title}
+          onClick={() => setActiveAiPreview(null)}
+        >
+          <div className="ov-gai-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ov-gai-modal-head">
+              <span className="ov-gai-app-pill light-border">
+                {activeAiPreview.brandId === 'assistant' ? (
+                  <img src={ikameMascot} alt="" style={{ width: 16, height: 16, objectFit: 'contain' }} />
+                ) : activeAiPreview.brandId === 'calendar' ? (
+                  <Calendar size={14} style={{ color: '#1a73e8' }} />
+                ) : (
+                  <OfficialAppGlyph brandId={activeAiPreview.brandId} size={15} />
+                )}
+                <span>{activeAiPreview.appLabel}</span>
+              </span>
+              <button
+                type="button"
+                className="btn-icon"
+                aria-label="Đóng xem trước"
+                onClick={() => setActiveAiPreview(null)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="ov-gai-modal-body">
+              <div className="ov-gai-modal-media">
+                <img src={activeAiPreview.image} alt={activeAiPreview.title} className="ov-shot-img" />
+              </div>
+
+              <div className="ov-gai-modal-info">
+                <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1.25 }}>
+                  {activeAiPreview.title}
+                </h3>
+                <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                  {activeAiPreview.summary}
+                </p>
+
+                <div className="ov-gai-prompt-box">
+                  <Sparkles size={14} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+                  <span>Câu lệnh mẫu: <strong>“{activeAiPreview.prompt}”</strong></span>
+                </div>
+
+                <ul className="ov-journey-list" style={{ marginTop: 2 }}>
+                  {activeAiPreview.steps.map((step) => (
+                    <li key={step}>
+                      <Check size={15} style={{ color: 'var(--success-fg)', flexShrink: 0, marginTop: 3 }} />
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
+                  <button
+                    type="button"
+                    className="gp-btn-primary"
+                    onClick={() => {
+                      const prompt = activeAiPreview.prompt;
+                      setActiveAiPreview(null);
+                      navigate(`/assistant?prompt=${encodeURIComponent(prompt)}`);
+                    }}
+                  >
+                    <Sparkles size={15} /> Trải nghiệm ngay trên AI Canvas <ArrowRight size={15} />
+                  </button>
+                  {activeAiPreview.wikiRoute && (
+                    <button
+                      type="button"
+                      className="gp-btn-outline"
+                      onClick={() => {
+                        const route = activeAiPreview.wikiRoute!;
+                        setActiveAiPreview(null);
+                        navigate(route);
+                      }}
+                    >
+                      <BookOpen size={14} /> Xem hướng dẫn chi tiết
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Crisp Full-Resolution Lightbox */}
       {zoomedShot && (

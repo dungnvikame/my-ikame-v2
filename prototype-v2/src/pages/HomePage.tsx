@@ -2,8 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  Award,
   BookOpen,
+  Cake,
   Calendar,
+  Check,
   CheckCircle2,
   Clock,
   Compass,
@@ -28,7 +31,7 @@ import { QUICK_ACTIONS_CATALOG } from '../lib/quickActions';
 import { rankFeedPostsForUser } from '../lib/ranking';
 import { QuickActionsBar } from '../components/QuickActionsBar';
 import { FullPageCheckInCelebration } from '../components/FestiveEffects';
-import { Modal } from '../components/UI';
+import { Avatar, Modal } from '../components/UI';
 
 const MASCOT_TAPS = [
   'Hôm nay làm gọn từng việc một nhé! 🔥',
@@ -36,10 +39,43 @@ const MASCOT_TAPS = [
   'Đừng quên uống nước và nghỉ mắt 5 phút!',
 ];
 
-const WISH_STARTERS = [
-  'Chúc mừng Khoa tròn 2 năm rực rỡ tại iKame! 🎉',
-  'Cảm ơn Khoa luôn hết mình và đồng hành cùng team! 🔥',
-  'Chúc Khoa thêm nhiều dự án bùng nổ trong năm mới nhé!',
+interface CelebrationItem {
+  id: string;
+  personId: string;
+  kind: 'birthday' | 'anniversary';
+  tag: string;
+  subtitle: string;
+  placeholder: string;
+  starters: string[];
+}
+
+const TODAY_CELEBRATIONS: CelebrationItem[] = [
+  {
+    id: 'cel-linh-bday',
+    personId: 'u-linh',
+    kind: 'birthday',
+    tag: 'Sinh nhật',
+    subtitle: 'Chúc mừng sinh nhật · 27/11/2026',
+    placeholder: 'Viết vài dòng chúc mừng sinh nhật gửi tới Linh...',
+    starters: [
+      'Chúc mừng sinh nhật Linh! Tuổi mới thật nhiều sức khoẻ và niềm vui nhé!',
+      'Happy Birthday Linh! Chúc bạn luôn rạng rỡ và bứt phá cùng team BM!',
+      'Chúc Linh tuổi mới vạn sự như ý, luôn giữ năng lượng tích cực mỗi ngày!',
+    ],
+  },
+  {
+    id: 'cel-khoa-2y',
+    personId: 'u-khoa',
+    kind: 'anniversary',
+    tag: 'Tròn 2 năm',
+    subtitle: 'Kỷ niệm 2 năm đồng hành tại iKame · 27/11/2026',
+    placeholder: 'Viết vài dòng chúc mừng kỷ niệm 2 năm gửi tới Khoa...',
+    starters: [
+      'Chúc mừng Khoa tròn 2 năm rực rỡ tại iKame!',
+      'Cảm ơn Khoa luôn hết mình và đồng hành cùng anh chị em trong team!',
+      'Chúc Khoa thêm nhiều dấu ấn bùng nổ trong chặng đường sắp tới nhé!',
+    ],
+  },
 ];
 
 const WEEK_ON_TIME_LOG = [
@@ -190,10 +226,11 @@ export const HomePage: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  // Wish Pop-up Form state
-  const [wishModalOpen, setWishModalOpen] = useState(false);
+  // Wish Pop-up Form state (supports both Birthdays & Work Anniversaries)
+  const [wishTarget, setWishTarget] = useState<(CelebrationItem & { personName: string }) | null>(null);
   const [wishMessage, setWishMessage] = useState('');
-  const [wishedKhoa, setWishedKhoa] = useState(false);
+  const [wishedIds, setWishedIds] = useState<Record<string, boolean>>({});
+  const wishModalOpen = wishTarget !== null;
 
   // Global "/" keyboard shortcut on Home -> focus Hero AI Omni-Bar & open dropdown
   useEffect(() => {
@@ -305,7 +342,7 @@ export const HomePage: React.FC = () => {
         agenda: 'Điểm nhanh tiến độ Sprint 24 và các blocker giao diện Mobile.',
         attendees: [
           { initials: 'VD', name: 'Việt Dũng', bg: '#D3E3FD', fg: '#0842A0' },
-          { initials: 'TM', name: 'Thanh Mai', bg: '#E6F4EA', fg: '#137333' },
+          { initials: 'DL', name: 'Đức Long', bg: '#E6F4EA', fg: '#137333' },
           { initials: 'GH', name: 'Gia Huy', bg: '#FEF7E0', fg: '#B06000' },
         ],
       },
@@ -320,7 +357,7 @@ export const HomePage: React.FC = () => {
         countdown: `Sau ${minutesLeft}p`,
         agenda: 'Chốt phạm vi pilot My iKame v2 và kế hoạch truyền thông tuần tới.',
         attendees: [
-          { initials: 'TM', name: 'Thanh Mai', bg: '#E6F4EA', fg: '#137333' },
+          { initials: 'DL', name: 'Đức Long', bg: '#E6F4EA', fg: '#137333' },
           { initials: 'VD', name: 'Việt Dũng', bg: '#D3E3FD', fg: '#0842A0' },
           { initials: 'BN', name: 'Bảo Ngọc', bg: '#F3E8FD', fg: '#7627BB' },
           { initials: 'MK', name: 'Minh Khoa', bg: '#FCE8E6', fg: '#C5221F' },
@@ -338,7 +375,7 @@ export const HomePage: React.FC = () => {
         agenda: 'Demo trang chủ mới, điều hướng đa ứng dụng và kiểm thử hiệu năng.',
         attendees: [
           { initials: 'VD', name: 'Việt Dũng', bg: '#D3E3FD', fg: '#0842A0' },
-          { initials: 'TM', name: 'Thanh Mai', bg: '#E6F4EA', fg: '#137333' },
+          { initials: 'DL', name: 'Đức Long', bg: '#E6F4EA', fg: '#137333' },
           { initials: 'KL', name: 'Khánh Linh', bg: '#FEF7E0', fg: '#B06000' },
         ],
       },
@@ -588,10 +625,10 @@ export const HomePage: React.FC = () => {
   const handleSubmitWish = (e: React.FormEvent) => {
     e.preventDefault();
     const text = wishMessage.trim();
-    if (!text) return;
-    wishBirthday('Ngô Minh Khoa', text);
-    setWishedKhoa(true);
-    setWishModalOpen(false);
+    if (!text || !wishTarget) return;
+    wishBirthday(wishTarget.personName, text);
+    setWishedIds((prev) => ({ ...prev, [wishTarget.id]: true }));
+    setWishTarget(null);
     setWishMessage('');
   };
 
@@ -1214,11 +1251,11 @@ export const HomePage: React.FC = () => {
             </div>
           </section>
 
-          {/* Events with Date Badges + Warm Celebration with Wish Pop-up Form */}
+          {/* Upcoming Events */}
           <section className="card" style={{ padding: '16px 18px' }}>
             <div className="card-header" style={{ marginBottom: 10 }}>
               <h2 className="card-title" style={{ fontSize: 14 }}>
-                <Calendar size={15} style={{ color: 'var(--ikame-orange)' }} /> Sự kiện & Khoảnh khắc
+                <Calendar size={15} style={{ color: 'var(--ikame-orange)' }} /> Sự kiện sắp tới
               </h2>
               <Link to="/icom/events" className="btn btn-ghost btn-sm" style={{ height: 26, fontSize: 12 }}>
                 Tất cả
@@ -1251,32 +1288,73 @@ export const HomePage: React.FC = () => {
                   </Link>
                 );
               })}
+            </div>
+          </section>
 
-              <div
-                style={{
-                  paddingTop: 10,
-                  borderTop: '1px solid var(--border-subtle)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)' }}>
-                    🎉 Ngô Minh Khoa · Tròn 2 năm
+          {/* Dedicated Celebrations Card: Today's Birthdays + Work Anniversaries */}
+          <section className="card" style={{ padding: '16px 18px' }}>
+            <div className="card-header" style={{ marginBottom: 12 }}>
+              <h2 className="card-title" style={{ fontSize: 14 }}>
+                <Cake size={15} style={{ color: 'var(--ikame-orange)' }} /> Sinh nhật & Kỷ niệm
+              </h2>
+              <span className="ghome-cel-date">27/11</span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {TODAY_CELEBRATIONS.map((cel) => {
+                const person = people.find((p) => p.id === cel.personId);
+                if (!person) return null;
+                const isBday = cel.kind === 'birthday';
+                const hasWished = Boolean(wishedIds[cel.id]);
+                return (
+                  <div key={cel.id} className="ghome-cel-row">
+                    <div className="ghome-cel-avatar-wrap">
+                      <Avatar person={person} size={36} />
+                      <span className={`ghome-cel-dot ${isBday ? 'bday' : 'anniv'}`} aria-hidden="true">
+                        {isBday ? <Cake size={10} /> : <Award size={10} />}
+                      </span>
+                    </div>
+
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                        <span
+                          style={{
+                            fontWeight: 600,
+                            fontSize: 13,
+                            color: 'var(--text-strong)',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {person.name}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
+                        <span className={`ghome-cel-pill ${isBday ? 'bday' : 'anniv'}`}>
+                          {cel.tag}
+                        </span>
+                        <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {person.title}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      className={`ghome-cel-btn ${hasWished ? 'wished' : ''}`}
+                      onClick={() => {
+                        setWishTarget({ ...cel, personName: person.name });
+                        setWishMessage('');
+                      }}
+                      title={`Gửi lời chúc tới ${person.name}`}
+                    >
+                      {hasWished ? <Check size={12} /> : <Heart size={12} />}
+                      <span>{hasWished ? 'Đã chúc' : 'Chúc'}</span>
+                    </button>
                   </div>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>Kỷ niệm hôm nay</div>
-                </div>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${wishedKhoa ? 'btn-dim' : 'btn-secondary'}`}
-                  style={{ height: 28, fontSize: 12, color: wishedKhoa ? 'var(--ikame-orange)' : undefined }}
-                  onClick={() => setWishModalOpen(true)}
-                >
-                  <Heart size={12} fill={wishedKhoa ? 'currentColor' : 'none'} /> {wishedKhoa ? 'Chúc thêm' : 'Chúc mừng'}
-                </button>
-              </div>
+                );
+              })}
             </div>
           </section>
         </aside>
@@ -1285,13 +1363,13 @@ export const HomePage: React.FC = () => {
       {/* Pop-up Form to Write a Personal Celebration Message */}
       <Modal
         open={wishModalOpen}
-        onClose={() => setWishModalOpen(false)}
-        title="Gửi lời chúc tới Ngô Minh Khoa 🎉"
-        subtitle="Kỷ niệm tròn 2 năm đồng hành tại iKame · 27/11/2026"
+        onClose={() => setWishTarget(null)}
+        title={wishTarget ? `Gửi lời chúc tới ${wishTarget.personName}` : 'Gửi lời chúc'}
+        subtitle={wishTarget?.subtitle}
         maxWidth={480}
         footer={
           <>
-            <button type="button" className="btn btn-secondary" onClick={() => setWishModalOpen(false)}>
+            <button type="button" className="btn btn-secondary" onClick={() => setWishTarget(null)}>
               Huỷ
             </button>
             <button
@@ -1307,15 +1385,15 @@ export const HomePage: React.FC = () => {
       >
         <form id="wish-compose-form" onSubmit={handleSubmitWish} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {WISH_STARTERS.map((starter) => (
+            {(wishTarget?.starters || []).map((starter) => (
               <button
                 key={starter}
                 type="button"
                 className="btn btn-dim btn-sm"
-                style={{ height: 26, fontSize: 11.5 }}
+                style={{ height: 28, fontSize: 12 }}
                 onClick={() => setWishMessage(starter)}
               >
-                {starter.slice(0, 32)}...
+                {starter.slice(0, 36)}…
               </button>
             ))}
           </div>
@@ -1329,7 +1407,7 @@ export const HomePage: React.FC = () => {
               autoFocus
               value={wishMessage}
               onChange={(e) => setWishMessage(e.target.value)}
-              placeholder="Viết vài dòng chúc mừng kỷ niệm 2 năm gửi tới Khoa..."
+              placeholder={wishTarget?.placeholder || 'Viết vài dòng chúc mừng...'}
             />
           </div>
         </form>

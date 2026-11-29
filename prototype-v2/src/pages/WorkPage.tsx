@@ -166,7 +166,7 @@ export const WorkPage: React.FC = () => {
               <h2 className="card-title">
                 <Target size={16} /> Mục tiêu của tôi
               </h2>
-              <p className="card-subtitle">Tóm tắt từ iGoal V2 · Check-in nhanh qua MCP</p>
+              <p className="card-subtitle">Tóm tắt từ iGoal · Check-in nhanh qua MCP</p>
             </div>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => launchApp(igoalApp)}>
               Mở iGoal <ExternalLink size={13} />

@@ -36,7 +36,7 @@ export const PRODUCT_MEDIA: Record<ProductBrandId, ProductMediaSet> = {
   },
   igoal: {
     heroImage: igoalEksShot,
-    heroCaption: 'Thiết lập My EKS 3 hướng & theo dõi tiến độ trên iGoal V2',
+    heroCaption: 'Thiết lập My EKS 3 hướng & theo dõi tiến độ trên iGoal',
     bentoImages: [igoalFeedbackShot, igoalCheckpointShot],
     tabImages: [igoalEksShot, igoalCheckpointShot, igoalFeedbackShot],
   },

@@ -263,12 +263,12 @@ export const INITIAL_CLUBS: ClubItem[] = [
       {
         id: 'cp-ai-2',
         authorId: 'u-mai',
-        authorName: 'Trần Thanh Mai',
+        authorName: 'Nguyễn Đức Long',
         authorRole: 'Core Mentor · Product AI',
         timeLabel: 'Hôm qua · 16:05',
         title: 'Tổng hợp 5 nguyên tắc viết System Prompt sắc gọn cho báo cáo Checkpoint',
         content:
-          'Mình vừa đúc kết lại checklist ngắn trên iWiki để mọi người nhờ AI tổng hợp báo cáo tuần/Checkpoint trên iGoal V2 mà không bị văn phong chung chung. Điểm quan trọng nhất: luôn cung cấp ngữ cảnh mục tiêu EKS + số liệu thật trước khi yêu cầu viết.',
+          'Mình vừa đúc kết lại checklist ngắn trên iWiki để mọi người nhờ AI tổng hợp báo cáo tuần/Checkpoint trên iGoal mà không bị văn phong chung chung. Điểm quan trọng nhất: luôn cung cấp ngữ cảnh mục tiêu EKS + số liệu thật trước khi yêu cầu viết.',
         imageUrl: FEED_MEDIA.videoPoster,
         imageCaption: 'Góc trao đổi nhanh giữa team Product & Engineering sau buổi Coffee Talk.',
         likedBy: ['u-an', 'u-huy'],
@@ -323,7 +323,7 @@ export const INITIAL_CLUBS: ClubItem[] = [
         dayTile: { month: 'TH12', day: '03' },
         timeLabel: 'Thứ 5 · 18:00 – 20:00',
         location: 'Nhà thi đấu Cầu Giấy (Sân 2, 3, 4)',
-        hostName: 'Trần Thanh Mai',
+        hostName: 'Nguyễn Đức Long',
         goingCount: 15,
         status: 'upcoming',
       },
@@ -332,7 +332,7 @@ export const INITIAL_CLUBS: ClubItem[] = [
       {
         id: 'cp-bad-1',
         authorId: 'u-mai',
-        authorName: 'Trần Thanh Mai',
+        authorName: 'Nguyễn Đức Long',
         authorRole: 'Điều phối nữ',
         timeLabel: 'Hôm qua · 17:30',
         pinned: true,

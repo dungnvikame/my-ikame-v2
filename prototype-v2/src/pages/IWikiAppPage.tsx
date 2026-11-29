@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Bookmark,
@@ -125,11 +125,11 @@ const WIKI_ARTICLES: WikiArticle[] = [
       '5 tiêu chí rà soát giúp Manager đồng bộ kỳ vọng 3 hướng ngay đầu kỳ H2, duy trì nhịp CFRs và chấm Checkpoint 6 bước minh bạch, công bằng.',
     takeaways: [
       'Mỗi thành viên có 2–3 Kỳ vọng (E) theo 3 hướng: Bản thân, Team và Công ty.',
-      'Báo cáo 4 hạng mục trên iGoal V2 (Tuần, Tức thời, Cuộc họp, Check-in) giúp lưu dấu căn cứ rõ ràng.',
+      'Báo cáo 4 hạng mục trên iGoal (Tuần, Tức thời, Cuộc họp, Check-in) giúp lưu dấu căn cứ rõ ràng.',
       'Checkpoint 6 bước khép kín từ Tự đánh giá → Quản lý chấm 8 tiêu chí → Nhân viên xác nhận.',
     ],
     body: [
-      'Trên iGoal V2, EKS (Expectations & Key Standards) không chỉ là bảng giao chỉ tiêu cuối kỳ mà là ngôn ngữ chung để Quản lý và iKamer cùng tháo gỡ vướng mắc hàng tuần.',
+      'Trên iGoal, EKS (Expectations & Key Standards) không chỉ là bảng giao chỉ tiêu cuối kỳ mà là ngôn ngữ chung để Quản lý và iKamer cùng tháo gỡ vướng mắc hàng tuần.',
       'Trước khi bước vào kỳ Checkpoint 6 bước, Manager nên dành 25 phút đối thoại 1:1 đối chiếu Nhật ký đóng góp và Feedback 360 ẩn danh để đánh giá toàn diện trên 8 tiêu chí năng lực.',
       'Các nhân sự mới gia nhập sẽ được mở kỳ EKS Onboarding riêng, bám sát mốc 30 ngày và 60 ngày thử việc.',
     ],
@@ -378,7 +378,7 @@ const EditorialCoverArt: React.FC<{ variant: CoverVariant; large?: boolean }> = 
     return (
       <div className={`iw-cover-art v-blue ${large ? 'large' : ''}`}>
         <div className="iw-art-card-stack">
-          <div className="iw-art-code" style={{ color: '#1967D2' }}>iGoal V2 · Checkpoint 6 bước</div>
+          <div className="iw-art-code" style={{ color: '#1967D2' }}>iGoal · Checkpoint 6 bước</div>
           <div className="iw-art-bars">
             <span style={{ width: '88%', background: '#4285F4' }} />
             <span style={{ width: '74%', background: '#34A853' }} />
@@ -484,6 +484,7 @@ const EditorialCoverArt: React.FC<{ variant: CoverVariant; large?: boolean }> = 
 
 export const IWikiAppPage: React.FC = () => {
   const { section, space } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { currentPerson, lens, openAiWithPrompt, pushToast } = useApp();
 
@@ -492,6 +493,20 @@ export const IWikiAppPage: React.FC = () => {
   const [selectedTopic, setSelectedTopic] = useState<'Tất cả' | 'Đề xuất cho bạn' | WikiTopic>('Tất cả');
   const [readingDoc, setReadingDoc] = useState<WikiArticle | null>(null);
   const [readingTheme, setReadingTheme] = useState<ReadingTheme>('light');
+
+  // Support deep-links like /iwiki?article=w-leave-policy from Support Center sub-pages
+  useEffect(() => {
+    const articleId = searchParams.get('article');
+    if (!articleId) return;
+    const found = articles.find((a) => a.id === articleId);
+    if (found) {
+      setReadingDoc(found);
+      setRecentIds((prev) => [found.id, ...prev.filter((id) => id !== found.id)].slice(0, 6));
+      const next = new URLSearchParams(searchParams);
+      next.delete('article');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, articles, setSearchParams]);
 
   // Persisted Bookmarks & Recently Read History
   const [savedIds, setSavedIds] = useState<string[]>(() => {
@@ -653,7 +668,7 @@ export const IWikiAppPage: React.FC = () => {
   if (section === 'ai') {
     const quickPrompts = [
       'Quy định nghỉ phép năm & WFH Hybrid?',
-      'Quy trình Checkpoint 6 bước trên iGoal V2?',
+      'Quy trình Checkpoint 6 bước trên iGoal?',
       'Kiến trúc 7 MCP Server của My iKame?',
       'Lộ trình 60 ngày hội nhập cho New iKamer?',
     ];

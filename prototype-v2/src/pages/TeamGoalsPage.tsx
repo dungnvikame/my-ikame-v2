@@ -16,11 +16,11 @@ export const TeamGoalsPage: React.FC = () => {
         <div>
           <h1 className="page-title">Mục tiêu team (OKR & EKS)</h1>
           <p className="page-desc">
-            Tổng quan tiến độ mục tiêu đội ngũ từ iGoal V2 · Chỉnh sửa sâu mở trực tiếp hệ thống gốc
+            Tổng quan tiến độ mục tiêu đội ngũ từ iGoal · Chỉnh sửa sâu mở trực tiếp hệ thống gốc
           </p>
         </div>
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => launchApp(igoalApp)}>
-          Mở iGoal V2 đầy đủ <ExternalLink size={13} />
+          Mở iGoal đầy đủ <ExternalLink size={13} />
         </button>
       </div>
 

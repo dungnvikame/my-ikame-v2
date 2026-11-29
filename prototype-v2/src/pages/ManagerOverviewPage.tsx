@@ -43,7 +43,7 @@ export const ManagerOverviewPage: React.FC = () => {
     {
       id: 'att-1',
       title: 'Đặng Quốc Minh trễ check-in OKR tuần 48 (hơn 10 ngày chưa tương tác)',
-      source: 'iGoal V2 + Engagement',
+      source: 'iGoal + Engagement',
       actionLabel: 'Mở 360°',
       route: '/manager/team/u-minh',
     },
@@ -124,7 +124,7 @@ export const ManagerOverviewPage: React.FC = () => {
         <div className="ux-card" style={{ gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>Check-in OKR đúng hạn</span>
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-tertiary)' }}>iGoal V2</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-tertiary)' }}>iGoal</span>
           </div>
           <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1.1 }}>
             {okrOnTime}/{teamMembers.length}

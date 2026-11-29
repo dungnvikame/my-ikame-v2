@@ -1,19 +1,82 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  ArrowRight,
   Bell,
+  BookOpen,
+  Calendar,
   CheckCheck,
+  Copy,
   ExternalLink,
+  FileCheck2,
   Maximize2,
+  RotateCcw,
   Send,
   Settings,
   ShieldCheck,
   Sparkles,
+  Sun,
+  X,
 } from 'lucide-react';
+import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
 import { AppIconGlyph, Drawer, Modal, RichInlineText } from './UI';
 import { ActionProposalCard } from './ActionProposalCard';
 import { OFFICIAL_WORKSPACE_APPS, OfficialAppGlyph } from '../lib/workspaceApps';
+
+function getPageContextLabel(pathname: string): { label: string; prompts: string[] } {
+  if (pathname.startsWith('/icheck') || pathname.startsWith('/my-requests')) {
+    return {
+      label: 'Đề xuất & iCheck',
+      prompts: ['Số dư phép năm của tôi', 'Xin nghỉ phép ngày thứ 6', 'Đăng ký WFH tuần sau', 'Chính sách nghỉ phép thế nào?'],
+    };
+  }
+  if (pathname.startsWith('/igoal')) {
+    return {
+      label: 'Mục tiêu iGoal',
+      prompts: ['Viết nháp báo cáo tuần 48', 'Check-in OKR tuần 48', 'Quy trình Checkpoint trên iGoal thế nào?'],
+    };
+  }
+  if (pathname.startsWith('/iwiki')) {
+    return {
+      label: 'Tri thức iWiki',
+      prompts: ['Chính sách bảo hiểm iKame 2027', 'Quy định nghỉ phép và bảo lưu phép', 'Soạn nháp bài viết iWiki mới'],
+    };
+  }
+  if (pathname.startsWith('/calendar')) {
+    return {
+      label: 'Lịch & Phòng họp',
+      prompts: ['Đặt phòng họp chiều nay', 'Hôm nay tôi cần làm gì?', 'Sự kiện sắp tới tại iKame'],
+    };
+  }
+  if (pathname.startsWith('/icom')) {
+    return {
+      label: 'Truyền thông iCom',
+      prompts: ['Thông báo nào tôi chưa xác nhận?', 'Sự kiện sắp tới tại iKame', 'Chính sách bảo hiểm iKame 2027'],
+    };
+  }
+  return {
+    label: 'Trang chủ My iKame',
+    prompts: ['Hôm nay tôi cần làm gì?', 'Xin nghỉ phép ngày thứ 6', 'Chính sách bảo hiểm iKame 2027', 'Viết nháp báo cáo tuần 48'],
+  };
+}
+
+function getFollowUps(lastText: string): string[] {
+  const lower = lastText.toLowerCase();
+  if (lower.includes('quỹ phép') || lower.includes('phép năm')) {
+    return ['Xin nghỉ phép ngày thứ 6', 'Quy định bảo lưu phép năm thế nào?'];
+  }
+  if (lower.includes('bảo hiểm') || lower.includes('chính sách')) {
+    return ['Thông báo nào tôi chưa xác nhận?', 'Hôm nay tôi cần làm gì?'];
+  }
+  if (lower.includes('báo cáo tuần') || lower.includes('eks')) {
+    return ['Check-in OKR tuần 48', 'Quy trình Checkpoint trên iGoal thế nào?'];
+  }
+  if (lower.includes('ưu tiên')) {
+    return ['Đặt phòng họp chiều nay', 'Số dư phép năm của tôi', 'Viết nháp báo cáo tuần 48'];
+  }
+  return ['Hôm nay tôi cần làm gì?', 'Đặt phòng họp chiều nay', 'Tạo ticket ITPlatform'];
+}
 
 export const NotificationDrawer: React.FC = () => {
   const { notifDrawerOpen, setNotifDrawerOpen, notifications, unreadCount, markNotificationRead, markAllNotificationsRead } =
@@ -125,161 +188,320 @@ export const NotificationDrawer: React.FC = () => {
   );
 };
 
+/**
+ * Centered Floating AI Spotlight Dialog (replaces cramped right sidebar drawer!)
+ * Seamless handoff to full-page Gemini Workspace (/assistant) keeping exact conversation state.
+ */
 export const QuickAskDrawer: React.FC = () => {
-  const { quickAskOpen, setQuickAskOpen, aiMessages, sendAiMessage, approveAiProposal, cancelAiProposal, lens } =
-    useApp();
-  const [draft, setDraft] = useState('');
-  const navigate = useNavigate();
+  const {
+    quickAskOpen,
+    setQuickAskOpen,
+    aiMessages,
+    sendAiMessage,
+    approveAiProposal,
+    cancelAiProposal,
+    resetAiChat,
+    currentPerson,
+    lens,
+    pushToast,
+  } = useApp();
 
-  const suggestions =
-    lens === 'manager'
-      ? ['Hôm nay tôi cần làm gì?', 'Tình hình team tuần này', 'Đơn chờ duyệt', 'Soạn tin nhắc check-in']
-      : ['Hôm nay tôi cần làm gì?', 'Xin nghỉ phép ngày thứ 6', 'Chính sách nghỉ phép thế nào?', 'Số dư phép năm của tôi'];
+  const [draft, setDraft] = useState('');
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const pageCtx = getPageContextLabel(location.pathname);
+  const firstName = currentPerson.name.split(' ').slice(-1)[0];
+
+  // Auto-focus input when Spotlight opens & close on Escape
+  useEffect(() => {
+    if (!quickAskOpen) return;
+    const t = window.setTimeout(() => inputRef.current?.focus(), 60);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setQuickAskOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [quickAskOpen, setQuickAskOpen]);
+
+  // Smooth scroll to bottom on new messages
+  useEffect(() => {
+    if (quickAskOpen && scrollRef.current) {
+      scrollRef.current.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+    }
+  }, [aiMessages.length, quickAskOpen]);
+
+  if (!quickAskOpen) return null;
+
+  const isFresh = aiMessages.length <= 1;
+  const lastAiMsg = [...aiMessages].reverse().find((m) => m.role === 'assistant');
+  const followUps = lastAiMsg ? getFollowUps(lastAiMsg.text) : pageCtx.prompts;
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!draft.trim()) return;
-    sendAiMessage(draft);
+    sendAiMessage(draft.trim());
     setDraft('');
   };
 
-  return (
-    <Drawer
-      open={quickAskOpen}
-      onClose={() => setQuickAskOpen(false)}
-      title="Trợ lý AI My iKame"
-      subtitle="Hỏi đáp tri thức iWiki & thực thi công việc có xác nhận"
-      headerActions={
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
-          title="Mở toàn màn hình"
-          onClick={() => {
-            setQuickAskOpen(false);
-            navigate('/assistant');
-          }}
-        >
-          <Maximize2 size={15} />
-        </button>
-      }
-    >
-      <div style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {aiMessages.map((m) => (
-          <div
-            key={m.id}
-            style={{
-              alignSelf: m.role === 'user' ? 'flex-end' : 'stretch',
-              maxWidth: m.role === 'user' ? '85%' : '100%',
-              background: m.role === 'user' ? 'var(--bg-inverse)' : 'var(--bg-subtle)',
-              color: m.role === 'user' ? 'var(--text-inverse)' : 'var(--text-primary)',
-              padding: '10px 13px',
-              borderRadius: 'var(--r-12)',
-              fontSize: 13,
-              lineHeight: 1.55,
-            }}
-          >
-            <RichInlineText text={m.text} />
+  const quickCards =
+    lens === 'manager'
+      ? [
+          { icon: Sun, title: 'Tình hình team tuần này', desc: 'Tóm tắt nhịp làm việc, báo cáo iGoal & nhân sự mới', prompt: 'Tình hình team tuần này' },
+          { icon: FileCheck2, title: 'Xem đơn đang chờ duyệt', desc: 'Tổng hợp đề xuất iCheck & ITPlatform cần xử lý', prompt: 'Đơn chờ duyệt' },
+          { icon: Calendar, title: 'Đặt phòng họp nhanh', desc: 'Tìm phòng trống theo lịch Google Calendar', prompt: 'Đặt phòng họp chiều nay' },
+          { icon: BookOpen, title: 'Tra cứu chính sách P&OD', desc: 'Hỏi quy định bảo hiểm, nghỉ phép trích nguồn iWiki', prompt: 'Chính sách bảo hiểm iKame 2027' },
+        ]
+      : [
+          { icon: Sun, title: 'Tổng hợp việc hôm nay', desc: 'Gom việc ưu tiên, chấm công, lịch họp & tin COM', prompt: 'Hôm nay tôi cần làm gì?' },
+          { icon: FileCheck2, title: 'Tạo đơn iCheck / ITPlatform', desc: 'Xin nghỉ phép, WFH, đi muộn hoặc gửi ticket IT', prompt: 'Xin nghỉ phép ngày thứ 6' },
+          { icon: BookOpen, title: 'Hỏi đáp tri thức iWiki', desc: 'Tra cứu chính sách phúc lợi, Checkpoint, quy trình', prompt: 'Chính sách bảo hiểm iKame 2027' },
+          { icon: Calendar, title: 'Viết nháp báo cáo tuần', desc: 'Tự tổng hợp tiến độ mục tiêu EKS từ iGoal', prompt: 'Viết nháp báo cáo tuần 48' },
+        ];
 
-            {m.todayItems && m.todayItems.length > 0 && (
-              <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {m.todayItems.map((it) => (
-                  <div
-                    key={it.id}
-                    style={{
-                      padding: '8px 10px',
-                      borderRadius: 'var(--r-8)',
-                      background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-primary)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-strong)' }}>{it.title}</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>{it.source} · {it.urgencyLabel}</div>
-                    </div>
-                    {it.actionRoute && (
+  return (
+    <div
+      className="gai-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Trợ lý AI My iKame"
+      onClick={() => setQuickAskOpen(false)}
+    >
+      <div className="gai-spotlight" onClick={(e) => e.stopPropagation()}>
+        {/* Clean Single-Row Spotlight Header */}
+        <header className="gai-spotlight-head">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
+            <span className="gai-brand-mark">
+              <img src={ikameMascot} alt="" style={{ width: 20, height: 20, objectFit: 'contain' }} />
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 15.5, color: 'var(--text-strong)' }}>
+                Trợ lý AI My iKame
+              </span>
+              <span className="gai-context-chip">
+                Đang xem: {pageCtx.label}
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            {!isFresh && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={resetAiChat}
+                title="Cuộc trò chuyện mới"
+              >
+                <RotateCcw size={14} /> Mới
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              title="Mở không gian AI toàn màn hình"
+              onClick={() => {
+                setQuickAskOpen(false);
+                navigate('/assistant');
+              }}
+            >
+              <Maximize2 size={14} /> Toàn màn hình
+            </button>
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label="Đóng Trợ lý AI"
+              onClick={() => setQuickAskOpen(false)}
+            >
+              <X size={18} />
+            </button>
+          </div>
+        </header>
+
+        {/* Airy Conversation Canvas */}
+        <div className="gai-scroll" ref={scrollRef}>
+          {isFresh ? (
+            <div style={{ margin: 'auto 0', padding: '12px 6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                <Sparkles size={20} style={{ color: 'var(--brand-primary-fg)' }} />
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--brand-primary-fg)' }}>
+                  Kết nối iCheck · iGoal · iWiki · ITPlatform · Google Calendar
+                </span>
+              </div>
+              <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--font-display)', fontSize: 25, fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-strong)' }}>
+                Chào {firstName}, mình giúp gì cho bạn lúc này?
+              </h2>
+              <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                Hỏi tự nhiên bằng tiếng Việt — mình trả lời kèm nguồn iWiki và luôn chờ bạn xác nhận trước khi gửi đơn.
+              </p>
+
+              <div className="gai-starter-grid">
+                {quickCards.map((c) => {
+                  const Icon = c.icon;
+                  return (
+                    <button
+                      key={c.title}
+                      type="button"
+                      className="gai-starter-card"
+                      onClick={() => sendAiMessage(c.prompt)}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                        <Icon size={17} style={{ color: 'var(--brand-primary-fg)' }} />
+                        <ArrowRight size={14} style={{ color: 'var(--text-tertiary)' }} />
+                      </div>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-strong)' }}>{c.title}</div>
+                      <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.45 }}>{c.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            aiMessages.map((m, idx) => {
+              const isLast = idx === aiMessages.length - 1;
+              if (m.role === 'user') {
+                return (
+                  <div key={m.id} className="gai-msg-user">
+                    {m.text}
+                  </div>
+                );
+              }
+              return (
+                <div key={m.id} className="gai-msg-ai">
+                  <span className="gai-ai-avatar">
+                    <Sparkles size={15} />
+                  </span>
+                  <div className="gai-ai-content">
+                    <RichInlineText text={m.text} />
+
+                    {m.todayItems && m.todayItems.length > 0 && (
+                      <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {m.todayItems.map((it) => (
+                          <div
+                            key={it.id}
+                            style={{
+                              padding: '10px 14px',
+                              borderRadius: 14,
+                              background: 'var(--bg-subtle)',
+                              border: '1px solid var(--border-primary)',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: 12,
+                            }}
+                          >
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)' }}>{it.title}</div>
+                              <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>
+                                {it.source} · {it.urgencyLabel}
+                              </div>
+                            </div>
+                            {it.actionRoute && (
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => {
+                                  setQuickAskOpen(false);
+                                  navigate(it.actionRoute!);
+                                }}
+                              >
+                                {it.actionLabel}
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {m.actionProposal && (
+                      <ActionProposalCard
+                        proposal={m.actionProposal}
+                        onApprove={(fields) => approveAiProposal(m.id, fields)}
+                        onCancel={() => cancelAiProposal(m.id)}
+                      />
+                    )}
+
+                    <div className="gai-sources">
+                      {m.sources?.map((src) => (
+                        <span key={src} className="gai-source-link">
+                          {src}
+                        </span>
+                      ))}
                       <button
                         type="button"
-                        className="btn btn-dim btn-sm"
+                        className="btn-icon"
+                        style={{ width: 28, height: 28 }}
+                        title="Sao chép câu trả lời"
                         onClick={() => {
-                          setQuickAskOpen(false);
-                          navigate(it.actionRoute!);
+                          navigator.clipboard?.writeText(m.text.replace(/\*\*/g, ''));
+                          pushToast({ title: 'Đã sao chép nội dung', tone: 'info' });
                         }}
                       >
-                        Mở
+                        <Copy size={13} />
                       </button>
+                    </div>
+
+                    {isLast && (
+                      <div className="gai-followups">
+                        {followUps.map((f) => (
+                          <button
+                            key={f}
+                            type="button"
+                            className="gai-followup-btn"
+                            onClick={() => sendAiMessage(f)}
+                          >
+                            <Sparkles size={12} style={{ color: 'var(--brand-primary-fg)' }} />
+                            <span>{f}</span>
+                          </button>
+                        ))}
+                      </div>
                     )}
                   </div>
-                ))}
-              </div>
-            )}
-
-            {m.actionProposal && (
-              <ActionProposalCard
-                proposal={m.actionProposal}
-                onApprove={(fields) => approveAiProposal(m.id, fields)}
-                onCancel={() => cancelAiProposal(m.id)}
-              />
-            )}
-
-            {m.sources && m.sources.length > 0 && (
-              <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                {m.sources.map((src) => (
-                  <span key={src} className="source-chip">
-                    {src}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div style={{ padding: '10px 14px', borderTop: '1px solid var(--border-primary)', background: 'var(--bg-surface)' }}>
-        <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 8 }}>
-          {suggestions.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className="btn btn-dim btn-sm"
-              style={{ fontSize: 11.5, height: 26 }}
-              onClick={() => sendAiMessage(s)}
-            >
-              <Sparkles size={11} /> {s}
-            </button>
-          ))}
+                </div>
+              );
+            })
+          )}
         </div>
-        <form onSubmit={handleSend} style={{ display: 'flex', gap: 8 }}>
-          <input
-            className="input"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Hỏi chính sách, xem việc hôm nay, tạo đơn iCheck..."
-          />
-          <button type="submit" className="btn btn-primary" aria-label="Gửi tin nhắn">
-            <Send size={15} />
-          </button>
-        </form>
+
+        {/* Clean Gemini Pill Composer */}
+        <div className="gai-composer-wrap">
+          <form onSubmit={handleSend} className="gai-composer-shell">
+            <input
+              ref={inputRef}
+              className="gai-composer-input"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Hỏi chính sách trên iWiki, tổng hợp việc hôm nay hoặc tạo đơn iCheck..."
+            />
+            <button
+              type="submit"
+              className="gai-send-btn"
+              disabled={!draft.trim()}
+              aria-label="Gửi câu hỏi"
+            >
+              <Send size={16} />
+            </button>
+          </form>
+        </div>
       </div>
-    </Drawer>
+    </div>
   );
 };
 
 export const SsoHandoffModal: React.FC = () => {
-  const { handoffApp, closeHandoff, currentPerson, appLaunchCount, pushToast } = useApp();
+  const { handoffApp, closeHandoff, currentPerson, pushToast } = useApp();
   if (!handoffApp) return null;
-
-  const count = appLaunchCount[handoffApp.id] || 1;
 
   return (
     <Modal
       open={Boolean(handoffApp)}
       onClose={closeHandoff}
-      title={`Chuyển tiếp SSO sang ${handoffApp.name}`}
-      subtitle="My iKame là cửa vào — nghiệp vụ chuyên sâu mở trực tiếp trên hệ thống gốc"
+      title={`Mở ${handoffApp.name} bằng tài khoản iKame`}
+      subtitle="Đăng nhập một lần (SSO) — chuyển trực tiếp sang hệ thống chuyên sâu"
       maxWidth={460}
       footer={
         <>
@@ -291,8 +513,7 @@ export const SsoHandoffModal: React.FC = () => {
             className="btn btn-primary"
             onClick={() => {
               pushToast({
-                title: `Đã mở ${handoffApp.name} qua SSO (${currentPerson.email})`,
-                description: `Event app_launch đã ghi nhận (lần mở #${count}).`,
+                title: `Đang mở ${handoffApp.name} với tài khoản ${currentPerson.email}`,
                 tone: 'success',
               });
               closeHandoff();
@@ -337,20 +558,16 @@ export const SsoHandoffModal: React.FC = () => {
         </div>
       </div>
 
-      <div className="card-sunk" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12.5 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: 'var(--text-secondary)' }}>Phiên SSO iKame</span>
+      <div className="card-sunk" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ color: 'var(--text-secondary)' }}>Tài khoản đăng nhập</span>
           <span style={{ fontWeight: 600, color: 'var(--success-fg)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <ShieldCheck size={14} /> Hợp lệ · {currentPerson.email}
+            <ShieldCheck size={14} /> {currentPerson.email}
           </span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: 'var(--text-secondary)' }}>Đích chuyển tiếp</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ color: 'var(--text-secondary)' }}>Địa chỉ hệ thống</span>
           <code style={{ fontSize: 12 }}>{handoffApp.ssoUrl}</code>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: 'var(--text-secondary)' }}>Đo lường KR3 (app_launch)</span>
-          <span className="tabular" style={{ fontWeight: 600 }}>Lượt mở #{count}</span>
         </div>
       </div>
     </Modal>

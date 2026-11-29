@@ -126,6 +126,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     unreadCount,
     setSearchOpen,
     setNotifDrawerOpen,
+    quickAskOpen,
     setQuickAskOpen,
     launchApp,
     pinnedAppIds,
@@ -148,10 +149,28 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [topbarQuery, setTopbarQuery] = useState('');
   const topbarMenusRef = useRef<HTMLDivElement>(null);
   const topbarDockRef = useRef<HTMLDivElement>(null);
+  const prevSidebarBeforeAiRef = useRef<boolean | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
   const activeApp = detectSubApp(location.pathname);
+  const isAssistantFull = location.pathname.startsWith('/assistant');
+
+  // Auto-collapse left navigation sidebar when entering full-screen AI Workspace (/assistant)
+  useEffect(() => {
+    if (isAssistantFull) {
+      if (prevSidebarBeforeAiRef.current === null) {
+        prevSidebarBeforeAiRef.current = sidebarCollapsed;
+      }
+      if (!sidebarCollapsed) {
+        setSidebarCollapsed(true);
+      }
+    } else if (prevSidebarBeforeAiRef.current !== null) {
+      setSidebarCollapsed(prevSidebarBeforeAiRef.current);
+      prevSidebarBeforeAiRef.current = null;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAssistantFull]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -175,9 +194,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
 
-  // Fast Alt+1..Alt+5 keyboard switching across the 5 fixed in-app experiences!
+  // Fast Alt+1..Alt+5 switching + Ctrl/Cmd+J for Centered AI Spotlight!
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        setQuickAskOpen(true);
+        return;
+      }
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < SUITE_APPS.length) {
@@ -187,7 +211,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate]);
+  }, [navigate, setQuickAskOpen]);
 
   // All pinnable Quick Link apps (non-fixed Official apps + accessible Custom apps)
   const FIXED_INAPP_IDS = ['app-icheck', 'app-igoal', 'app-icom', 'app-iwiki'];
@@ -349,6 +373,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         title: 'Cá nhân',
         items: [
           { to: '/home', label: 'Trang chủ', icon: Home },
+          { to: '/assistant', label: 'Trợ lý AI iKame', icon: Sparkles },
           { to: '/my-requests', label: 'Đề xuất của tôi', icon: Inbox },
           {
             to: '/my-tasks',
@@ -395,9 +420,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   })();
 
   const lensChoices: { key: LensKey; label: string; sub: string; initials: string; bg: string; fg: string }[] = [
-    { key: 'ikamer', label: 'Nguyễn Việt Dũng', sub: 'PM · Cá nhân + Quản lý', initials: 'VD', bg: '#D3E3FD', fg: '#0842A0' },
+    { key: 'ikamer', label: 'Nguyễn Việt Dũng', sub: 'iKamer · Product', initials: 'VD', bg: '#D3E3FD', fg: '#0842A0' },
     { key: 'ikamer_new', label: 'Phạm Gia Huy', sub: 'Người mới · Ngày 32/60', initials: 'GH', bg: '#E6F4EA', fg: '#137333' },
-    { key: 'manager', label: 'Trần Thanh Mai', sub: 'Manager · Product', initials: 'TM', bg: '#FEF7E0', fg: '#B06000' },
+    { key: 'manager', label: 'Nguyễn Đức Long', sub: 'Manager · Product', initials: 'DL', bg: '#FEF7E0', fg: '#B06000' },
     { key: 'com_admin', label: 'Lê Bảo Ngọc', sub: 'COM Admin · Comms', initials: 'BN', bg: '#F3E8FD', fg: '#7627BB' },
   ];
 
@@ -750,17 +775,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           >
             <Search size={15} />
             <span className="kbd hide-mobile">⌘K</span>
-          </button>
-
-          <button
-            type="button"
-            className="btn-icon"
-            onClick={() => setQuickAskOpen(true)}
-            title="Hỏi Trợ lý AI iKame"
-            aria-label="Mở Trợ lý AI"
-            style={{ color: 'var(--brand-primary-fg)' }}
-          >
-            <Sparkles size={18} />
           </button>
 
           <button
@@ -1191,8 +1205,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* Main Floating White Material 3 Sheet */}
         <div className="g-workspace-wrap">
-          <main id="main-content" className="g-workspace-sheet">
-            <div className="g-workspace-inner">{children}</div>
+          <main
+            id="main-content"
+            className={`g-workspace-sheet ${isAssistantFull ? 'is-ai-full' : ''}`}
+          >
+            <div className={`g-workspace-inner ${isAssistantFull ? 'is-ai-full' : ''}`}>
+              {children}
+            </div>
             <NoelEffectsLayer active={noelMode} dark={theme !== 'light'} />
           </main>
         </div>
@@ -1220,6 +1239,27 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           );
         })}
       </nav>
+
+      {/* Floating Bottom-Right iKame AI Launcher FAB (replaces topbar AI icon) */}
+      {!isAssistantFull && !quickAskOpen && (
+        <button
+          type="button"
+          className="gai-fab"
+          onClick={() => setQuickAskOpen(true)}
+          aria-label="Mở Trợ lý AI iKame (Ctrl+J)"
+        >
+          <span className="gai-fab-tip" aria-hidden="true">
+            <span>Trợ lý AI iKame</span>
+            <kbd>⌘J</kbd>
+          </span>
+          <span className="gai-fab-circle">
+            <img src={ikameMascot} alt="Trợ lý AI iKame" className="gai-fab-logo" />
+            <span className="gai-fab-spark" aria-hidden="true">
+              <Sparkles size={10} />
+            </span>
+          </span>
+        </button>
+      )}
 
       <CommandSearchModal />
       <NotificationDrawer />

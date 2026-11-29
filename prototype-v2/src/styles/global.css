@@ -11220,6 +11220,647 @@ button {
 }
 
 /* ==========================================================================
+   Seamless Google Gemini-Style AI Spotlight & Full-Page AI Workspace (.gai-*)
+   ========================================================================== */
+.gai-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(15, 23, 42, 0.44);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: gaiFadeIn 160ms ease-out;
+}
+
+@keyframes gaiFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gaiSlideUp {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.gai-spotlight {
+  width: min(820px, 100%);
+  height: min(80vh, 720px);
+  border-radius: 26px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  box-shadow: 0 24px 72px rgba(15, 23, 42, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: gaiSlideUp 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.gai-spotlight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.gai-brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gai-context-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.gai-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Open Editorial Gemini Messages */
+.gai-msg-user {
+  align-self: flex-end;
+  max-width: 76%;
+  padding: 12px 18px;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-primary);
+  color: var(--text-strong);
+  font-size: 14.5px;
+  line-height: 1.58;
+}
+
+.gai-msg-ai {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 100%;
+}
+
+.gai-ai-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.gai-ai-content {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.gai-sources {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.gai-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-primary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.gai-source-link:hover {
+  border-color: var(--border-strong);
+  color: var(--text-strong);
+}
+
+.gai-followups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.gai-followup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.gai-followup-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+/* Gemini Pill Composer */
+.gai-composer-wrap {
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.gai-composer-shell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 18px;
+  border-radius: 26px;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-primary);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.gai-composer-shell:focus-within {
+  background: var(--bg-surface);
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+}
+
+.gai-composer-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 14.5px;
+  color: var(--text-strong);
+  outline: none;
+  min-width: 0;
+}
+
+.gai-composer-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.gai-send-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: none;
+  background: #1a73e8;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: opacity 140ms ease, transform 120ms ease;
+}
+
+.gai-send-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.gai-send-btn:not(:disabled):hover {
+  transform: scale(1.04);
+}
+
+/* Full-Page Google Gemini Workspace (/assistant) */
+.gai-page {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  min-height: calc(100vh - 132px);
+  align-items: stretch;
+}
+
+.gai-history-rail {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gai-thread-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.gai-thread-btn:hover {
+  background: var(--bg-subtle);
+}
+
+.gai-thread-btn.active {
+  background: var(--brand-primary-subtle);
+  border-color: var(--brand-primary-border);
+}
+
+.gai-canvas {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 132px);
+  max-height: calc(100vh - 110px);
+  overflow: hidden;
+}
+
+.gai-canvas-inner {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.gai-starter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.gai-starter-card {
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.gai-starter-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 960px) {
+  .gai-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gai-history-rail {
+    display: none;
+  }
+  .gai-starter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gai-spotlight {
+    height: 88vh;
+    border-radius: 20px;
+  }
+  .gai-scroll {
+    padding: 18px 16px;
+  }
+}
+
+/* ==========================================================================
+   Full-Bleed Claude / ChatGPT / Gemini Split AI Canvas Workspace
+   ========================================================================== */
+.g-workspace-sheet.is-ai-full {
+  padding: 0;
+  height: calc(100vh - var(--topbar-h) - 12px);
+  max-height: calc(100vh - var(--topbar-h) - 12px);
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.g-workspace-inner.is-ai-full {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gcanvas-shell {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+/* Collapsible Left History Rail inside AI Workspace */
+.gcanvas-history {
+  width: 256px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px;
+  gap: 14px;
+  transition: width 220ms cubic-bezier(0.2, 0, 0, 1), padding 220ms ease;
+  overflow: hidden;
+}
+
+.gcanvas-history.collapsed {
+  width: 56px;
+  padding: 16px 8px;
+  align-items: center;
+}
+
+/* Center Chat Pane (Expands full width when no Canvas, smoothly splits ~44% when Canvas open) */
+.gcanvas-chat {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: flex 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.gcanvas-shell.has-canvas .gcanvas-chat {
+  flex: 0 0 44%;
+  min-width: 390px;
+  max-width: 560px;
+  border-right: 1px solid var(--border-primary);
+}
+
+.gcanvas-chat-topbar {
+  height: 54px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.gcanvas-chat-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 28px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.gcanvas-chat-col {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.gcanvas-shell.has-canvas .gcanvas-chat-col {
+  max-width: 100%;
+}
+
+/* Compact Interactive Artifact Pill inside Chat (Claude / ChatGPT Canvas style) */
+.gcanvas-artifact-pill {
+  margin-top: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 140ms ease;
+}
+
+.gcanvas-artifact-pill:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  transform: translateY(-1px);
+}
+
+.gcanvas-artifact-pill.active {
+  border-color: #1a73e8;
+  background: rgba(26, 115, 232, 0.06);
+}
+
+.gcanvas-artifact-pill.done {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+}
+
+/* Right Interactive Live Canvas Workbench (~56% width!) */
+.gcanvas-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-canvas);
+  animation: gcanvasSlideIn 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes gcanvasSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.gcanvas-pane-head {
+  height: 54px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.gcanvas-pane-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 26px 32px 32px;
+}
+
+.gcanvas-pane-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.gcanvas-pane-foot {
+  padding: 14px 28px;
+  border-top: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.gcanvas-doc-sheet {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: 20px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gcanvas-doc-title {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  outline: none;
+}
+
+.gcanvas-doc-editor {
+  width: 100%;
+  min-height: 320px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--text-primary);
+  outline: none;
+  resize: vertical;
+}
+
+.gcanvas-refine-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gcanvas-refine-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.gcanvas-refine-chip:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.gcanvas-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gcanvas-kpi-tile {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 1080px) {
+  .gcanvas-shell.has-canvas {
+    flex-direction: column;
+  }
+  .gcanvas-shell.has-canvas .gcanvas-chat {
+    flex: 0 0 48%;
+    max-width: none;
+    min-width: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--border-primary);
+  }
+  .gcanvas-history {
+    display: none;
+  }
+  .gcanvas-pane-body {
+    padding: 18px 18px 24px;
+  }
+}
+
+/* ==========================================================================
    My iKame Workspace Overview (/support) — about.google/products/ Editorial Craft
    ========================================================================== */
 .ov-page {
@@ -11975,4 +12616,901 @@ button {
 .ov-roadmap-card.current {
   background: var(--bg-subtle);
   border-color: var(--brand-primary-border);
+}
+
+/* ==========================================================================
+   Floating Bottom-Right iKame Logo AI FAB
+   ========================================================================== */
+.gai-fab {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 48;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.gai-fab-circle {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  border: 1.5px solid rgba(247, 98, 38, 0.34);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(247, 98, 38, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms ease, border-color 180ms ease;
+}
+
+[data-theme="dark"] .gai-fab-circle,
+[data-theme="noel"] .gai-fab-circle {
+  background: var(--bg-surface);
+  border-color: rgba(247, 98, 38, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.gai-fab:hover .gai-fab-circle {
+  transform: translateY(-2px) scale(1.05);
+  border-color: var(--ikame-orange, #f76226);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(247, 98, 38, 0.28);
+}
+
+.gai-fab:active .gai-fab-circle {
+  transform: scale(0.97);
+}
+
+.gai-fab-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+
+.gai-fab-spark {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-full);
+  background: linear-gradient(135deg, #f76226 0%, #ea4335 100%);
+  color: #ffffff;
+  border: 2px solid var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(234, 67, 53, 0.35);
+}
+
+.gai-fab-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 14px;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(8px);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.gai-fab-tip kbd {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+}
+
+.gai-fab:hover .gai-fab-tip,
+.gai-fab:focus-visible .gai-fab-tip {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (max-width: 820px) {
+  .gai-fab {
+    right: 16px;
+    bottom: 76px;
+  }
+  .gai-fab-circle {
+    width: 50px;
+    height: 50px;
+  }
+  .gai-fab-logo {
+    width: 30px;
+    height: 30px;
+  }
+  .gai-fab-tip {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   HomePage Celebrations Card (Birthdays & Work Anniversaries — Clean M3)
+   ========================================================================== */
+.ghome-cel-date {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  padding: 2px 9px;
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.ghome-cel-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.ghome-cel-row:hover {
+  border-color: var(--border-primary);
+  background: var(--bg-surface);
+}
+
+.ghome-cel-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ghome-cel-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-surface);
+}
+
+.ghome-cel-dot.bday {
+  background: #e11d48;
+  color: #ffffff;
+}
+
+.ghome-cel-dot.anniv {
+  background: #1a73e8;
+  color: #ffffff;
+}
+
+.ghome-cel-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: var(--r-full);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+
+.ghome-cel-pill.bday {
+  background: rgba(225, 29, 72, 0.12);
+  color: #e11d48;
+}
+
+.ghome-cel-pill.anniv {
+  background: rgba(26, 115, 232, 0.12);
+  color: #1a73e8;
+}
+
+[data-theme="dark"] .ghome-cel-pill.bday,
+[data-theme="noel"] .ghome-cel-pill.bday {
+  background: rgba(251, 113, 133, 0.16);
+  color: #fda4af;
+}
+
+[data-theme="dark"] .ghome-cel-pill.anniv,
+[data-theme="noel"] .ghome-cel-pill.anniv {
+  background: rgba(138, 180, 248, 0.16);
+  color: #93c5fd;
+}
+
+.ghome-cel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 11px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.ghome-cel-btn:hover {
+  border-color: var(--brand-primary-border);
+  color: var(--brand-primary-fg);
+  background: var(--brand-primary-subtle);
+}
+
+.ghome-cel-btn.wished {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-fg);
+}
+
+/* ==========================================================================
+   Google Workspace AI Solutions Showcase (Overview Page #ov-ai)
+   ========================================================================== */
+.ov-gai-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-start;
+  margin-bottom: 4px;
+}
+
+.ov-gai-sparkle {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.ov-gai-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-strong);
+}
+
+.ov-gai-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 980px) {
+  .ov-gai-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ov-gai-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-gai-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 14px 14px 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(155deg, #2b6be6 0%, #1d57cf 100%);
+  box-shadow: 0 12px 28px rgba(26, 115, 232, 0.18);
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms ease, filter 180ms ease;
+}
+
+[data-theme="dark"] .ov-gai-card,
+[data-theme="noel"] .ov-gai-card {
+  background: linear-gradient(155deg, #255fd4 0%, #1744a6 100%);
+  border-color: rgba(147, 197, 253, 0.24);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+}
+
+.ov-gai-card:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 20px 38px rgba(26, 115, 232, 0.3);
+}
+
+.ov-gai-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9.8;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.ov-gai-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ov-gai-card:hover .ov-gai-img {
+  transform: scale(1.03);
+}
+
+.ov-gai-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, 0.86);
+  color: #1d57cf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
+  backdrop-filter: blur(6px);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), background 180ms ease;
+}
+
+.ov-gai-card:hover .ov-gai-play {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: #ffffff;
+}
+
+.ov-gai-prompt-pill {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.ov-gai-card:hover .ov-gai-prompt-pill {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ov-gai-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex: 1;
+  gap: 14px;
+  padding: 16px 4px 0;
+}
+
+.ov-gai-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.32;
+  color: #ffffff;
+}
+
+.ov-gai-app-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px 0 7px;
+  border-radius: var(--r-full);
+  background: #ffffff;
+  color: #1f1f1f;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+
+.ov-gai-app-pill.light-border {
+  border: 1px solid var(--border-primary);
+  box-shadow: none;
+}
+
+.ov-gai-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 22px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  color: var(--brand-primary-fg);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.ov-gai-more-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--brand-primary-border);
+  transform: translateY(-1px);
+}
+
+/* Interactive AI Scenario Preview Modal */
+.ov-gai-modal {
+  width: min(920px, 94vw);
+  max-height: 90vh;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.34);
+  display: flex;
+  flex-direction: column;
+}
+
+.ov-gai-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ov-gai-modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 26px;
+  padding: 24px;
+  overflow-y: auto;
+  align-items: center;
+}
+
+@media (max-width: 780px) {
+  .ov-gai-modal-body {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.ov-gai-modal-media {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-subtle);
+}
+
+.ov-gai-modal-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ov-gai-prompt-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Editorial Support Center Sub-Pages (/support/:topic)
+   ========================================================================== */
+.sup-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-bottom: 32px;
+}
+
+.sup-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sup-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.sup-breadcrumb a {
+  color: var(--brand-primary-fg);
+  font-weight: 500;
+}
+
+.sup-breadcrumb strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.sup-topic-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sup-topic-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sup-topic-pill:hover {
+  background: var(--bg-subtle);
+  color: var(--text-strong);
+}
+
+.sup-topic-pill.active {
+  background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--bg-surface);
+}
+
+.sup-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 30px;
+  align-items: center;
+  padding: 30px;
+  border-radius: 28px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 880px) {
+  .sup-hero {
+    grid-template-columns: 1fr;
+    padding: 22px 18px;
+    gap: 20px;
+  }
+}
+
+.sup-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.sup-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-full);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sup-hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.7vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-strong);
+}
+
+.sup-hero-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.sup-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.sup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sup-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sup-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.sup-section-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.sup-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 820px) {
+  .sup-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sup-pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+}
+
+.sup-pillar-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sup-pillar-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.sup-pillar-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.sup-ref-card {
+  border-radius: 22px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  overflow: hidden;
+}
+
+.sup-ref-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 140ms ease;
+}
+
+.sup-ref-row:last-child {
+  border-bottom: none;
+}
+
+.sup-ref-row.clickable:hover {
+  background: var(--bg-subtle);
+}
+
+@media (max-width: 680px) {
+  .sup-ref-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .sup-ref-label {
+    grid-column: 1 / -1;
+  }
+}
+
+.sup-ref-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.sup-ref-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-primary-fg);
+}
+
+.sup-ref-note {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.sup-ref-arrow {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.sup-ref-row.clickable:hover .sup-ref-arrow {
+  color: var(--brand-primary-fg);
+  transform: translateX(2px);
+}
+
+.sup-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .sup-guides-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sup-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), border-color 160ms ease, background 160ms ease;
+}
+
+.sup-guide-card:hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: var(--brand-primary-border);
+  background: var(--bg-subtle);
+}
+
+.sup-guide-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sup-guide-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-primary-fg);
+}
+
+.sup-guide-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary-fg);
+}
+
+.sup-guide-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-strong);
+}
+
+.sup-guide-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.sup-guide-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.sup-ai-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-primary);
+}
+
+.sup-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sup-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 140ms ease;
+}
+
+.sup-ai-chip:hover {
+  border-color: var(--brand-primary-border);
+  background: var(--brand-primary-subtle);
+  transform: translateY(-1px);
 }

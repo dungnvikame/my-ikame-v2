@@ -32,7 +32,7 @@ export const ProductStageVisual: React.FC<{ spec: ProductDetailSpec }> = ({ spec
   if (spec.brandId === 'icheck') {
     const members = [
       { name: 'Phạm Gia Huy', role: 'Product Eng · Tầng 5', kind: 'office' as const, label: 'Văn phòng · 08:24' },
-      { name: 'Trần Thanh Mai', role: 'Business Mgmt · Tầng 6', kind: 'office' as const, label: 'Văn phòng · 08:18' },
+      { name: 'Nguyễn Đức Long', role: 'Business Mgmt · Tầng 6', kind: 'office' as const, label: 'Văn phòng · 08:18' },
       { name: 'Đặng Quốc Minh', role: 'Technology · Online Slack', kind: 'wfh' as const, label: 'WFH Hybrid' },
       { name: 'Vũ Khánh Linh', role: 'Design · Tầng 4', kind: 'office' as const, label: 'Văn phòng · 08:27' },
     ];

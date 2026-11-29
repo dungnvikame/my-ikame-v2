@@ -428,8 +428,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       id: 'ai-welcome',
       role: 'assistant',
       timestamp: '08:30',
-      text: 'Xin chào! Tôi là **Trợ lý AI My iKame** (kết nối chuẩn MCP tới HRIS, iCheck, iGoal, iWiki, iRequest, Asana, Google Calendar). Bạn muốn tổng hợp **Việc hôm nay**, tra cứu chính sách hay soạn nhanh đơn từ có duyệt?',
-      sources: ['MCP Gateway · 7/7 connected'],
+      text: 'Chào bạn! Mình là **Trợ lý AI My iKame**, kết nối trực tiếp với iCheck, iGoal, iWiki, ITPlatform và Google Calendar. Bạn muốn tổng hợp **việc cần làm hôm nay**, tra cứu quy định nội bộ hay tạo nhanh một đơn từ?',
+      sources: ['iCheck', 'iGoal', 'iWiki', 'ITPlatform', 'Google Calendar'],
     },
   ]);
   const [agentMetrics, setAgentMetrics] = useState<AgentMetrics>({
@@ -774,7 +774,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCheckedInByPerson((prev) => ({ ...prev, [currentPerson.id]: now }));
     pushToast({
       title: `Đã chấm công thành công lúc ${now}`,
-      description: 'Đã đồng bộ trạng thái về iCheck qua MCP.',
+      description: 'Trạng thái chấm công đã đồng bộ trực tiếp về iCheck.',
       tone: 'success',
     });
   }, [currentPerson.id, pushToast]);
@@ -1838,7 +1838,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const openAiWithPrompt = useCallback(
     (prompt: string) => {
-      setQuickAskOpen(true);
+      if (!window.location.pathname.startsWith('/assistant')) {
+        setQuickAskOpen(true);
+      }
       sendAiMessage(prompt);
     },
     [sendAiMessage]
@@ -1850,7 +1852,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const prop = targetMsg?.actionProposal;
       if (!prop || prop.status !== 'pending') return;
 
-      const receiptId = `RCP-${Math.floor(100000 + Math.random() * 899999)}`;
+      const receiptId = `IKM-${Math.floor(1000 + Math.random() * 8999)}`;
       const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       const dur = 12 + Math.floor(Math.random() * 11);
 
@@ -1874,21 +1876,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         })
       );
 
-      // Mutate real app state so Work/Manager/Objectives reflect the MCP execution!
-      if (prop.server === 'iCheck' || prop.server === 'iRequest' || prop.server === 'Google Calendar') {
+      // Mutate real app state so MyRequests / Manager / Objectives stay in sync
+      if (
+        prop.server === 'iCheck' ||
+        prop.server === 'ITPlatform' ||
+        prop.server === 'iRequest' ||
+        prop.server === 'Google Calendar'
+      ) {
         const reqType: WorkRequest['type'] =
-          prop.tool === 'create_leave_request'
+          prop.tool === 'Đơn nghỉ phép' || prop.tool === 'create_leave_request'
             ? 'Nghỉ phép'
-            : prop.tool === 'create_wfh_request'
+            : prop.tool === 'Đăng ký WFH' || prop.tool === 'create_wfh_request'
               ? 'WFH'
-              : prop.tool === 'report_missing_checkin'
+              : prop.tool === 'Giải trình chấm công' || prop.tool === 'report_missing_checkin'
                 ? 'Quên chấm công'
-                : prop.tool === 'create_late_early_request'
+                : prop.tool === 'Đi muộn / Về sớm' || prop.tool === 'create_late_early_request'
                   ? 'Đi muộn / Về sớm'
-                  : prop.tool === 'book_room'
+                  : prop.tool === 'Đặt phòng họp' || prop.tool === 'book_room'
                     ? 'Đặt phòng họp'
                     : 'Thiết bị / IT';
 
+        const isRoomBooking = reqType === 'Đặt phòng họp';
         const newReq: WorkRequest = {
           id: `req-${Date.now()}`,
           personId: currentPerson.id,
@@ -1896,14 +1904,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           type: reqType,
           summary: prop.title,
           dateRange: updatedFields.dateRange || updatedFields.room || 'Hôm nay',
-          reason: updatedFields.reason || 'Gửi qua Trợ lý AI MCP',
-          status: prop.tool === 'book_room' ? 'Đã duyệt' : 'Chờ duyệt',
+          reason: updatedFields.reason || 'Tạo nhanh qua Trợ lý AI My iKame',
+          status: isRoomBooking ? 'Đã duyệt' : 'Chờ duyệt',
           createdAt: `Hôm nay · ${nowStr}`,
           sourceTool: `${prop.server} · ${prop.tool}`,
+          approverName: isRoomBooking ? 'Google Calendar' : currentPerson.managerName,
         };
         setRequests((prev) => [newReq, ...prev]);
 
-        if (currentPerson.managerId && prop.tool !== 'book_room') {
+        if (currentPerson.managerId && !isRoomBooking) {
           notify({
             recipientId: currentPerson.managerId,
             group: 'manager',
@@ -1911,12 +1920,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             priority: 'required',
             title: `${currentPerson.name} vừa gửi ${reqType}`,
             body: `${newReq.dateRange} — ${newReq.reason}`,
-            actionRoute: '/manager/overview',
+            actionRoute: '/my-requests',
             actionLabel: 'Duyệt ngay',
             source: prop.server,
           });
         }
-      } else if (prop.server === 'iGoal' && prop.tool === 'submit_checkin') {
+      } else if (prop.server === 'iGoal') {
         const numeric = parseInt((updatedFields.progress || '82').replace(/\D/g, ''), 10) || 82;
         setObjectives((prev) =>
           prev.map((o) =>
@@ -1940,16 +1949,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         group: 'work_icheck',
         eventType: 'Đơn đã gửi',
         priority: 'transactional',
-        title: `Biên nhận ${receiptId}: ${prop.title}`,
-        body: `Thực thi thành công via MCP · ${prop.server}.${prop.tool}`,
-        actionRoute: '/work',
+        title: `Đã gửi ${prop.title} (${receiptId})`,
+        body: `Đã chuyển trực tiếp sang ${prop.server} để xử lý.`,
+        actionRoute: '/my-requests',
         actionLabel: 'Xem đề xuất',
         source: prop.server,
       });
 
       pushToast({
-        title: `Thực thi thành công (${receiptId})`,
-        description: `via MCP · ${prop.server}.${prop.tool}`,
+        title: `Đã gửi thành công sang ${prop.server}`,
+        description: `${prop.title} · Mã ${receiptId}`,
         tone: 'success',
       });
     },
@@ -1972,8 +1981,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         id: `ai-reset-${Date.now()}`,
         role: 'assistant',
         timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-        text: 'Đã tạo cuộc hội thoại mới. Bạn cần tôi hỗ trợ việc gì hôm nay?',
-        sources: ['MCP Gateway · Ready'],
+        text: 'Đã mở cuộc trò chuyện mới. Bạn cần mình hỗ trợ việc gì lúc này?',
+        sources: ['Trợ lý AI My iKame'],
       },
     ]);
   }, []);

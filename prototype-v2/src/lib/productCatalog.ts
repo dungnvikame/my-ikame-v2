@@ -80,7 +80,7 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
         previewHeadline: 'Trạng thái làm việc của team',
         previewRows: [
           { label: 'Phạm Gia Huy · Product Eng', meta: 'Tầng 5', status: 'Văn phòng · 08:24' },
-          { label: 'Trần Thanh Mai · BM', meta: 'Tầng 6', status: 'Văn phòng · 08:18' },
+          { label: 'Nguyễn Đức Long · BM', meta: 'Tầng 6', status: 'Văn phòng · 08:18' },
           { label: 'Đặng Quốc Minh · Tech', meta: 'Online Slack', status: 'WFH hôm nay' },
         ],
       },
@@ -135,19 +135,19 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
     appId: 'app-igoal',
     name: 'iGoal',
     category: 'Công việc & Mục tiêu',
-    eyebrow: 'iGoal V2 · My iKame Workspace',
+    eyebrow: 'iGoal · My iKame Workspace',
     heroTitle: 'Biến mục tiêu OKR & EKS thành kết quả thực.',
     heroSubtitle:
       'Thiết lập My EKS & trọng số 100/100, viết báo cáo 4 hạng mục đối chiếu song song báo cáo cũ, Feedback 360 linh vật ẩn danh và Checkpoint 5 bước minh bạch.',
     internalRoute: '/igoal/my-eks',
     ssoUrl: 'https://igoal.ikame.vn/sso',
-    aiPrompt: 'Hướng dẫn đặt My EKS, chỉnh trọng số và Checkpoint 5 bước trên iGoal V2?',
+    aiPrompt: 'Hướng dẫn đặt My EKS, chỉnh trọng số và Checkpoint 5 bước trên iGoal?',
     heroMetrics: [
       { label: 'Chỉnh trọng số', value: '100 / 100' },
       { label: 'Báo cáo chuẩn', value: '4 hạng mục' },
       { label: 'Checkpoint', value: '5 bước' },
     ],
-    spotlightEyebrow: 'iGoal V2 · Minh bạch xuyên suốt kỳ',
+    spotlightEyebrow: 'iGoal · Minh bạch xuyên suốt kỳ',
     spotlightTitle: 'Từ thiết lập EKS đầu kỳ đến Checkpoint 5 bước cuối kỳ không còn đứt gãy',
     spotlightDesc:
       'Kỳ vọng và Tổng hợp báo cáo đặt chung một màn hình thân thuộc — hỗ trợ chỉnh sửa trọng số KS 100/100, đối chiếu Báo cáo cũ khi viết tuần mới và thu thập Feedback 360 ẩn danh qua linh vật.',
@@ -201,9 +201,9 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
       { title: 'Kỳ EKS Onboarding cho người mới', desc: 'Giúp New iKamer hiểu rõ kỳ vọng đầu ra của mốc 30 ngày & 60 ngày ngay từ tuần đầu tiên.' },
     ],
     faqs: [
-      { q: 'Khác biệt giữa OKR và EKS trên iGoal V2 là gì?', a: 'EKS (Expectations & Key Standards) bổ trợ cho OKR bằng cách làm rõ kỳ vọng chuẩn đầu ra và mục tiêu phát triển cá nhân theo 3 hướng Công ty · Team · Bản thân.' },
+      { q: 'Khác biệt giữa OKR và EKS trên iGoal là gì?', a: 'EKS (Expectations & Key Standards) bổ trợ cho OKR bằng cách làm rõ kỳ vọng chuẩn đầu ra và mục tiêu phát triển cá nhân theo 3 hướng Công ty · Team · Bản thân.' },
       { q: 'Feedback 360 có hiển thị tên người góp ý không?', a: 'Không. Danh tính người gửi được ẩn hoàn toàn với người nhận để đảm bảo góp ý khách quan và thẳng thắn.' },
-      { q: 'Nhân sự thử việc có dùng iGoal ngay không?', a: 'Có, iGoal V2 mở riêng kỳ EKS Onboarding gắn liền với Hành trình 60 ngày trên My iKame.' },
+      { q: 'Nhân sự thử việc có dùng iGoal ngay không?', a: 'Có, iGoal mở riêng kỳ EKS Onboarding gắn liền với Hành trình 60 ngày trên My iKame.' },
     ],
     guidelineRoute: '/iwiki/space/pod',
     supportTeam: 'P&OD · BM Platform',
@@ -221,7 +221,7 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
     appId: 'app-iwiki',
     name: 'iWiki',
     category: 'Tri thức & AI',
-    eyebrow: 'iWiki 4.0 · My iKame Workspace',
+    eyebrow: 'iWiki · My iKame Workspace',
     heroTitle: 'Bộ não tri thức chung — hỏi là có nguồn chuẩn.',
     heroSubtitle:
       'Khám phá tài liệu cá nhân hoá theo phong cách editorial, tìm kiếm toàn văn theo Space đơn vị và hỏi đáp cùng iWiki AI đa chế độ có trích nguồn.',
@@ -524,7 +524,7 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
         previewBadge: 'Bảng vinh danh Q4',
         previewHeadline: 'Top Đại sứ góp lửa iKame',
         previewRows: [
-          { label: 'Hạng #1 · Trần Thanh Mai', meta: '3 ứng viên onboard', status: '450 điểm' },
+          { label: 'Hạng #1 · Nguyễn Đức Long', meta: '3 ứng viên onboard', status: '450 điểm' },
           { label: 'Hạng #2 · Phạm Gia Huy', meta: '2 ứng viên onboard', status: '310 điểm' },
         ],
       },
@@ -873,7 +873,7 @@ export const PRODUCT_EXPERIENCE_PROFILES: Record<ProductBrandId, ProductExperien
     archetype: 'docs',
     tint: 'warm',
     stageHeading: 'Khép kín quy trình Checkpoint 5 bước rõ căn cứ',
-    stageSub: 'Bấm vào từng bước bên dưới để xem cách iGoal V2 nối liền Cập nhật EKS, Tự đánh giá, Họp 1-1 và Xác nhận kết quả.',
+    stageSub: 'Bấm vào từng bước bên dưới để xem cách iGoal nối liền Cập nhật EKS, Tự đánh giá, Họp 1-1 và Xác nhận kết quả.',
     anchors: [
       { id: 'sec-stage', label: 'Checkpoint 5 bước' },
       { id: 'sec-tabs', label: 'My EKS & Báo cáo' },
