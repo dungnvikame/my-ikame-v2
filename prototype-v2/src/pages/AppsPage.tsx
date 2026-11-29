@@ -42,6 +42,7 @@ import {
   toLaunchableInternalApp,
 } from '../lib/workspaceApps';
 import { Avatar, Modal } from '../components/UI';
+import { HOME_OVERVIEW_SHOT, PRODUCT_MEDIA } from '../lib/productScreenshots';
 
 type DirectoryScope = 'all' | 'official' | 'community' | 'mine' | 'leaderboard';
 type CategoryFilter = 'Tất cả' | WorkspaceAppCategory;
@@ -518,12 +519,10 @@ export const AppsPage: React.FC = () => {
         </div>
 
         <div className="gprod-card-body">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
-            <h3 className="gprod-card-title">{item.name}</h3>
-            {item.kind === 'custom' && item.raw.builtWithAI && <span className="gapp-ai-tag">AI</span>}
-          </div>
+          <h3 className="gprod-card-title">{item.name}</h3>
           <div className="gapp-card-meta">
             <span>{item.category}</span>
+            {item.kind === 'custom' && item.raw.builtWithAI && <span>· AI</span>}
             {showOwnerControls && <span>· {visText}</span>}
           </div>
           <p className="gprod-card-desc">{item.shortDesc}</p>
@@ -566,10 +565,6 @@ export const AppsPage: React.FC = () => {
     <div className="gprod-page">
       {/* 1. Centered Editorial Hero (about.google/products/ aesthetic) */}
       <header className="gprod-hero">
-        <span className="gprod-eyebrow">
-          <Sparkles size={13} style={{ color: 'var(--ikame-orange)' }} />
-          <span>Hệ sinh thái My iKame</span>
-        </span>
         <h1 className="gprod-hero-title">
           Mọi công cụ làm việc &amp; sáng tạo AI tại một nơi.
         </h1>
@@ -637,54 +632,86 @@ export const AppsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Featured Ecosystem Trio (shown on default unfiltered view) */}
+      {/* 3. Visual-First Flagship Showcase (Exact about.google/products/ Screenshot Cards) */}
       {showFeaturedTrio && featuredOfficialApps.length > 0 && (
         <section className="gprod-group" aria-label="Tiêu điểm hệ sinh thái">
-          <div className="gprod-group-head">
-            <h2 className="gprod-group-title">Tiêu điểm hệ sinh thái</h2>
-            <span className="gprod-group-sub">Bộ công cụ dùng hằng ngày của mọi iKamer</span>
+          {/* Flagship Editorial Spotlight Card */}
+          <article className="gprod-spotlight-banner" onClick={() => navigate('/support')}>
+            <div className="gprod-spotlight-copy">
+              <span className="gp-bento-kicker">My iKame Workspace</span>
+              <h2 className="gprod-spotlight-title">
+                Một điểm khởi đầu duy nhất cho cả ngày làm việc
+              </h2>
+              <p className="gprod-spotlight-desc">
+                Chấm công 1 chạm, xem việc ưu tiên, tra cứu iWiki AI và chuyển mượt tới 9 ứng dụng lõi qua một tài khoản SSO.
+              </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 4 }}>
+                <span className="gprod-link-open">
+                  Khám phá hệ sinh thái <ArrowRight size={14} />
+                </span>
+              </div>
+            </div>
+            <div className="gprod-spotlight-media">
+              <img
+                src={HOME_OVERVIEW_SHOT}
+                alt="Giao diện Trang chủ My iKame Workspace"
+                className="gprod-shot-img"
+                loading="eager"
+              />
+            </div>
+          </article>
+
+          <div className="gprod-group-head" style={{ marginTop: 18 }}>
+            <h2 className="gprod-group-title">Sản phẩm nổi bật</h2>
+            <span className="gprod-group-sub">Trải nghiệm mượt ngay trong My iKame</span>
           </div>
 
           <div className="gprod-featured-grid">
             {featuredOfficialApps.map((item) => {
               if (item.kind !== 'official') return null;
+              const media = PRODUCT_MEDIA[item.raw.brandId];
               return (
                 <article
                   key={item.id}
-                  className="gprod-featured-card"
+                  className="gprod-visual-card"
                   onClick={() => navigate(`/product/${item.raw.brandId}`)}
                 >
-                  <div className="gprod-featured-top">
-                    {renderAppIcon(item, 52)}
-                    {item.raw.statusNote && <span className="gprod-featured-badge">{item.raw.statusNote}</span>}
+                  <div className="gprod-visual-thumb">
+                    <img
+                      src={media.heroImage}
+                      alt={`Giao diện ${item.name}`}
+                      className="gprod-shot-img"
+                      loading="lazy"
+                    />
                   </div>
 
-                  <div>
-                    <h3 className="gprod-featured-title">{item.name}</h3>
-                    <p className="gprod-featured-desc" style={{ marginTop: 6 }}>
-                      {item.shortDesc}
-                    </p>
-                  </div>
+                  <div className="gprod-visual-body">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <OfficialAppGlyph brandId={item.raw.brandId} size={24} />
+                      <h3 className="gprod-featured-title" style={{ fontSize: 18 }}>{item.name}</h3>
+                    </div>
+                    <p className="gprod-visual-desc">{item.shortDesc}</p>
 
-                  <div className="gprod-featured-links">
-                    <button
-                      type="button"
-                      className="gprod-link-subtle"
-                      style={{ border: 'none', background: 'transparent', padding: 0 }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openAppItem(item);
-                      }}
-                    >
-                      Mở ngay
-                    </button>
-                    <Link
-                      to={`/product/${item.raw.brandId}`}
-                      className="gprod-link-open"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      Tìm hiểu thêm <ArrowRight size={14} />
-                    </Link>
+                    <div className="gprod-featured-links">
+                      <Link
+                        to={`/product/${item.raw.brandId}`}
+                        className="gprod-link-open"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Tìm hiểu thêm <ArrowRight size={14} />
+                      </Link>
+                      <button
+                        type="button"
+                        className="gprod-link-subtle"
+                        style={{ border: 'none', background: 'transparent', padding: 0 }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openAppItem(item);
+                        }}
+                      >
+                        Mở ứng dụng
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
@@ -789,12 +816,66 @@ export const AppsPage: React.FC = () => {
               <>
                 <div className="gprod-group">
                   <div className="gprod-group-head">
-                    <h2 className="gprod-group-title">Sản phẩm lõi My iKame</h2>
+                    <h2 className="gprod-group-title">Tất cả sản phẩm lõi My iKame</h2>
                     <span className="gprod-group-sub">
                       {officialApps.length} nền tảng chính thức · Đồng bộ SSO toàn công ty
                     </span>
                   </div>
-                  <div className="gprod-grid">{officialApps.map((item) => renderProductCard(item, false))}</div>
+                  <div className="gprod-directory-rows">
+                    {officialApps.map((item) => {
+                      if (item.kind !== 'official') return null;
+                      return (
+                        <article
+                          key={item.id}
+                          className="gprod-dir-item"
+                          onClick={() => navigate(`/product/${item.raw.brandId}`)}
+                        >
+                          <span className="m3-logo-tile" style={{ width: 46, height: 46, borderRadius: 14, flexShrink: 0 }}>
+                            <OfficialAppGlyph brandId={item.raw.brandId} size={30} />
+                          </span>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                              <h3 className="gprod-dir-name">{item.name}</h3>
+                              <div className="gprod-dir-hover-actions" onClick={(e) => e.stopPropagation()}>
+                                {renderPinControl(item)}
+                                <button
+                                  type="button"
+                                  className={`m3-star-pill ${item.isStarred ? 'starred' : ''}`}
+                                  title={item.isStarred ? 'Bỏ yêu thích' : 'Đánh sao yêu thích'}
+                                  onClick={() => togglePinApp(item.id, item.name)}
+                                >
+                                  <Star size={11.5} fill={item.isStarred ? 'currentColor' : 'none'} />
+                                  <span>{item.starCount}</span>
+                                </button>
+                              </div>
+                            </div>
+                            <p className="gprod-dir-desc">{item.shortDesc}</p>
+                            <div className="gprod-dir-links">
+                              <Link
+                                to={`/product/${item.raw.brandId}`}
+                                className="gprod-link-open"
+                                style={{ fontSize: 12.5 }}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                Tìm hiểu thêm <ArrowRight size={12.5} />
+                              </Link>
+                              <button
+                                type="button"
+                                className="gprod-link-subtle"
+                                style={{ border: 'none', background: 'transparent', padding: 0, fontSize: 12.5 }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openAppItem(item);
+                                }}
+                              >
+                                Mở ứng dụng
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="gprod-group">
@@ -932,7 +1013,7 @@ export const AppsPage: React.FC = () => {
                             <div className="gapp-card-name" style={{ fontSize: 16 }}>{item.name}</div>
                             <div className="gapp-card-meta">
                               <span>{item.category}</span>
-                              {item.kind === 'custom' && item.raw.builtWithAI && <span className="gapp-ai-tag">AI</span>}
+                              {item.kind === 'custom' && item.raw.builtWithAI && <span>· AI</span>}
                             </div>
                           </div>
                         </div>
@@ -967,8 +1048,9 @@ export const AppsPage: React.FC = () => {
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
                               <span className="gapp-card-name">{item.name}</span>
-                              <span className="gapp-card-meta">· {item.category}</span>
-                              {item.kind === 'custom' && item.raw.builtWithAI && <span className="gapp-ai-tag">AI</span>}
+                              <span className="gapp-card-meta">
+                                · {item.category}{item.kind === 'custom' && item.raw.builtWithAI ? ' · AI' : ''}
+                              </span>
                             </div>
                             <div className="ghub-row-sub">
                               {item.shortDesc}
@@ -1020,7 +1102,6 @@ export const AppsPage: React.FC = () => {
                 style={{ height: 32, fontSize: 12.5 }}
                 onClick={() => openCreateModal(bp)}
               >
-                <Sparkles size={12} style={{ color: 'var(--ikame-orange)' }} />
                 <span>{bp.title}</span>
               </button>
             ))}

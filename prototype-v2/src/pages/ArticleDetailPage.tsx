@@ -90,6 +90,22 @@ export const ArticleDetailPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Hero Image if present */}
+        {(post.imageUrl || post.video?.posterUrl) && (
+          <div style={{ marginBottom: 22, borderRadius: 16, overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
+            <img
+              src={post.imageUrl || post.video?.posterUrl}
+              alt={post.title || ''}
+              style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' }}
+            />
+            {post.imageCaption && (
+              <div style={{ padding: '10px 14px', fontSize: 12.5, color: 'var(--text-tertiary)', background: 'var(--bg-subtle)' }}>
+                {post.imageCaption}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Điều bạn cần biết (PRD §7.3 FD-4) */}
         {post.keyTakeaways && post.keyTakeaways.length > 0 && (
           <div className="card-sunk" style={{ marginBottom: 20, padding: '14px 18px' }}>

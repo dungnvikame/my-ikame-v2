@@ -32,6 +32,8 @@ import { buildTodayItems } from '../lib/ranking';
 import { INITIAL_MCP_SERVERS, routeAiPrompt } from '../lib/mcp';
 import { DEFAULT_QUICK_ACTION_IDS } from '../lib/quickActions';
 import { CustomWorkspaceApp, INITIAL_CUSTOM_APPS } from '../lib/workspaceApps';
+import { ClubItem, INITIAL_CLUBS } from '../lib/clubsData';
+import { CLUB_MEDIA } from '../lib/feedMedia';
 
 export interface ToastItem {
   id: string;
@@ -120,11 +122,18 @@ interface AppContextValue {
   toggleReaction: (postId: string, kind: 'heart' | 'clap') => void;
   toggleSavePost: (postId: string) => void;
   addComment: (postId: string, content: string) => void;
+  votePoll: (postId: string, optionId: string) => void;
   createPost: (params: {
     kind: 'community' | 'kudos' | 'official';
+    mediaType?: FeedPost['mediaType'];
     title?: string;
     content: string;
     audience: string;
+    imageUrl?: string;
+    imageCaption?: string;
+    album?: FeedPost['album'];
+    poll?: FeedPost['poll'];
+    eventId?: string;
     kudosRecipientId?: string;
     kudosTag?: string;
     mandatoryAck?: boolean;
@@ -149,8 +158,32 @@ interface AppContextValue {
     capacity: number;
   }) => void;
 
+  // Clubs Actions (Directory + Dedicated Club Space)
+  clubs: ClubItem[];
+  joinedClubIds: string[];
+  rsvpedClubSessionIds: string[];
+  toggleJoinClub: (clubId: string) => void;
+  toggleClubSessionRsvp: (clubId: string, sessionId: string) => void;
+  createClub: (params: {
+    name: string;
+    category: ClubItem['category'];
+    schedule: string;
+    location: string;
+    desc: string;
+  }) => ClubItem;
+  addClubPost: (
+    clubId: string,
+    params: { title?: string; content: string; imageUrl?: string; imageCaption?: string }
+  ) => void;
+  toggleClubPostLike: (clubId: string, postId: string) => void;
+  addClubPostComment: (clubId: string, postId: string, content: string) => void;
+
   // Work & Manager Actions
   resolveRequest: (requestId: string, decision: 'Đã duyệt' | 'Từ chối') => void;
+  createRequest: (
+    payload: Omit<WorkRequest, 'id' | 'personId' | 'personName' | 'status' | 'createdAt'>
+  ) => WorkRequest;
+  cancelRequest: (requestId: string) => void;
   schedule1on1: (memberName: string) => void;
 
   // Profile & Sensitive Gate (PF-3, PF-4, PF-8)
@@ -202,20 +235,25 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const isShotMode =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('shot') === '1';
+
   const [theme, setTheme] = useState<AppTheme>(() => {
+    if (isShotMode) return 'light';
     const saved = localStorage.getItem('my-ikame-theme');
     return saved === 'light' || saved === 'dark' || saved === 'noel' ? saved : 'noel';
   });
 
   const [noelMode, setNoelMode] = useState<boolean>(() => {
+    if (isShotMode) return false;
     const saved = localStorage.getItem('my-ikame-noel');
     return saved === null ? true : saved === 'true';
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('my-ikame-theme', theme);
-  }, [theme]);
+    if (!isShotMode) localStorage.setItem('my-ikame-theme', theme);
+  }, [theme, isShotMode]);
 
   useEffect(() => {
     if (noelMode) {
@@ -223,8 +261,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else {
       document.documentElement.removeAttribute('data-season');
     }
-    localStorage.setItem('my-ikame-noel', String(noelMode));
-  }, [noelMode]);
+    if (!isShotMode) localStorage.setItem('my-ikame-noel', String(noelMode));
+  }, [noelMode, isShotMode]);
 
   const setThemeSafe = useCallback((next: AppTheme) => {
     setTheme(next);
@@ -253,6 +291,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [people, setPeople] = useState<PersonProfile[]>(PEOPLE);
   const [posts, setPosts] = useState<FeedPost[]>(INITIAL_POSTS);
   const [events, setEvents] = useState<EventItem[]>(INITIAL_EVENTS);
+  const [clubs, setClubs] = useState<ClubItem[]>(INITIAL_CLUBS);
+  const [joinedClubIds, setJoinedClubIds] = useState<string[]>(['club-run', 'club-ai']);
+  const [rsvpedClubSessionIds, setRsvpedClubSessionIds] = useState<string[]>(['ses-ai-1']);
   const [requests, setRequests] = useState<WorkRequest[]>(INITIAL_REQUESTS);
   const [objectives, setObjectives] = useState<ObjectiveItem[]>(INITIAL_OBJECTIVES);
   const [quests, setQuests] = useState<OnboardingQuest[]>(INITIAL_QUESTS);
@@ -833,12 +874,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [currentPerson, pushToast]
   );
 
+  const votePoll = useCallback(
+    (postId: string, optionId: string) => {
+      setPosts((prev) =>
+        prev.map((p) => {
+          if (p.id !== postId || !p.poll) return p;
+          const alreadyVotedSame = p.poll.options.some(
+            (opt) => opt.id === optionId && opt.votedBy.includes(currentPerson.id)
+          );
+          return {
+            ...p,
+            poll: {
+              ...p.poll,
+              options: p.poll.options.map((opt) => {
+                const cleaned = opt.votedBy.filter((id) => id !== currentPerson.id);
+                if (opt.id === optionId && !alreadyVotedSame) {
+                  return { ...opt, votedBy: [...cleaned, currentPerson.id] };
+                }
+                return { ...opt, votedBy: cleaned };
+              }),
+            },
+          };
+        })
+      );
+    },
+    [currentPerson.id]
+  );
+
   const createPost = useCallback(
     (params: {
       kind: 'community' | 'kudos' | 'official';
+      mediaType?: FeedPost['mediaType'];
       title?: string;
       content: string;
       audience: string;
+      imageUrl?: string;
+      imageCaption?: string;
+      album?: FeedPost['album'];
+      poll?: FeedPost['poll'];
+      eventId?: string;
       kudosRecipientId?: string;
       kudosTag?: string;
       mandatoryAck?: boolean;
@@ -851,9 +925,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const newPost: FeedPost = {
         id: `post-${Date.now()}`,
         kind: params.kind,
+        mediaType: params.mediaType,
         title: params.title,
         summary: params.content.slice(0, 140),
         content: params.content,
+        imageUrl: params.imageUrl,
+        imageCaption: params.imageCaption,
+        album: params.album,
+        poll: params.poll,
+        eventId: params.eventId,
         keyTakeaways:
           params.kind === 'official'
             ? ['Thông báo mới vừa được phát hành từ COM CMS.', 'Hiệu lực ngay từ thời điểm đăng tải.']
@@ -1138,6 +1218,279 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       pushToast({ title: 'Đã tạo sự kiện mới thành công', description: params.title, tone: 'success' });
     },
     [currentPerson.id, pushToast]
+  );
+
+  const toggleJoinClub = useCallback(
+    (clubId: string) => {
+      const target = clubs.find((c) => c.id === clubId);
+      if (!target) return;
+      const already = joinedClubIds.includes(clubId);
+      setJoinedClubIds((prev) =>
+        already ? prev.filter((id) => id !== clubId) : [...prev, clubId]
+      );
+      setClubs((prev) =>
+        prev.map((c) => {
+          if (c.id !== clubId) return c;
+          const nextMembers = Math.max(1, c.members + (already ? -1 : 1));
+          const hasRole = c.memberRoles.some((mr) => mr.personId === currentPerson.id);
+          const nextRoles = already
+            ? c.memberRoles.filter((mr) => mr.personId !== currentPerson.id)
+            : hasRole
+              ? c.memberRoles
+              : [...c.memberRoles, { personId: currentPerson.id, clubRole: 'Thành viên mới', joinedLabel: 'Hôm nay' }];
+          return { ...c, members: nextMembers, memberRoles: nextRoles };
+        })
+      );
+      pushToast({
+        title: already ? `Đã rời ${target.name}` : `Chào mừng bạn gia nhập ${target.name}!`,
+        description: already ? undefined : `Lịch sinh hoạt: ${target.schedule} · ${target.slackChannel}`,
+        tone: already ? 'info' : 'success',
+      });
+    },
+    [clubs, joinedClubIds, currentPerson.id, pushToast]
+  );
+
+  const toggleClubSessionRsvp = useCallback(
+    (clubId: string, sessionId: string) => {
+      const club = clubs.find((c) => c.id === clubId);
+      const ses = club?.sessions.find((s) => s.id === sessionId);
+      const isGoing = rsvpedClubSessionIds.includes(sessionId);
+      setRsvpedClubSessionIds((prev) =>
+        isGoing ? prev.filter((id) => id !== sessionId) : [...prev, sessionId]
+      );
+      if (club && ses) {
+        pushToast({
+          title: isGoing
+            ? `Đã huỷ giữ chỗ buổi sinh hoạt ${club.name}`
+            : `Đã giữ chỗ buổi sinh hoạt ${club.name}`,
+          description: isGoing ? undefined : `${ses.timeLabel} · ${ses.location}`,
+          tone: isGoing ? 'info' : 'success',
+        });
+      }
+    },
+    [clubs, rsvpedClubSessionIds, pushToast]
+  );
+
+  const createClub = useCallback(
+    (params: {
+      name: string;
+      category: ClubItem['category'];
+      schedule: string;
+      location: string;
+      desc: string;
+    }): ClubItem => {
+      const coverByCat: Record<ClubItem['category'], string> = {
+        'Thể thao': CLUB_MEDIA.runners,
+        'Học thuật': CLUB_MEDIA.aiGuild,
+        'Kỹ năng': CLUB_MEDIA.english,
+        'Giải trí': CLUB_MEDIA.boardgame,
+      };
+      const id = `club-${Date.now()}`;
+      const newClub: ClubItem = {
+        id,
+        name: params.name,
+        slogan: 'Không gian mới nơi các iKamer cùng đam mê gặp gỡ và truyền cảm hứng mỗi tuần.',
+        category: params.category,
+        desc: params.desc || 'Câu lạc bộ mới được khởi xướng bởi thành viên iKame.',
+        fullDesc: params.desc || 'Câu lạc bộ mới được khởi xướng để kết nối các iKamer cùng sở thích.',
+        supportPolicy: 'COM hỗ trợ truyền thông toàn công ty & đồng hành ngân sách khi đủ 10 thành viên.',
+        coverImage: coverByCat[params.category],
+        members: 1,
+        memberRoles: [{ personId: currentPerson.id, clubRole: 'Chủ nhiệm · Sáng lập', joinedLabel: 'Hôm nay' }],
+        schedule: params.schedule || 'Thống nhất theo tuần',
+        location: params.location || 'Văn phòng iKame',
+        leadId: currentPerson.id,
+        leadName: currentPerson.name,
+        slackChannel: `#club-${params.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 18)}`,
+        sessions: [
+          {
+            id: `ses-${Date.now()}`,
+            title: 'Buổi gặp mặt làm quen & thống nhất lịch sinh hoạt',
+            dayTile: { month: 'TH12', day: '05' },
+            timeLabel: params.schedule || 'Tuần tới',
+            location: params.location || 'Văn phòng iKame',
+            hostName: currentPerson.name,
+            goingCount: 1,
+            status: 'upcoming',
+            highlights: ['Làm quen thành viên sáng lập', 'Thống nhất lịch sinh hoạt cố định & kế hoạch tháng đầu'],
+          },
+        ],
+        posts: [
+          {
+            id: `cp-${Date.now()}`,
+            authorId: currentPerson.id,
+            authorName: currentPerson.name,
+            authorRole: 'Chủ nhiệm · Sáng lập',
+            timeLabel: 'Vừa xong',
+            pinned: true,
+            title: `Chào mừng đến với không gian ${params.name}!`,
+            content:
+              params.desc ||
+              'Rất vui được khởi xướng câu lạc bộ mới cùng cả nhà. Mọi người bấm Tham gia và để lại lời chào bên dưới nhé!',
+            likedBy: [currentPerson.id],
+            comments: [],
+          },
+        ],
+        gallery: [
+          {
+            id: `g-${Date.now()}`,
+            url: coverByCat[params.category],
+            caption: `Khởi động không gian ${params.name}`,
+            dateLabel: 'Hôm nay',
+          },
+        ],
+      };
+      setClubs((prev) => [newClub, ...prev]);
+      setJoinedClubIds((prev) => [id, ...prev]);
+      pushToast({
+        title: `Đã khởi xướng ${newClub.name}`,
+        description: 'Bạn đã được chuyển vào không gian riêng của CLB.',
+        tone: 'success',
+      });
+      return newClub;
+    },
+    [currentPerson, pushToast]
+  );
+
+  const addClubPost = useCallback(
+    (
+      clubId: string,
+      params: { title?: string; content: string; imageUrl?: string; imageCaption?: string }
+    ) => {
+      setClubs((prev) =>
+        prev.map((c) => {
+          if (c.id !== clubId) return c;
+          const myRole =
+            c.memberRoles.find((mr) => mr.personId === currentPerson.id)?.clubRole || 'Thành viên';
+          return {
+            ...c,
+            posts: [
+              {
+                id: `cp-${Date.now()}`,
+                authorId: currentPerson.id,
+                authorName: currentPerson.name,
+                authorRole: myRole,
+                timeLabel: 'Vừa xong',
+                title: params.title,
+                content: params.content,
+                imageUrl: params.imageUrl,
+                imageCaption: params.imageCaption,
+                likedBy: [],
+                comments: [],
+              },
+              ...c.posts,
+            ],
+            gallery: params.imageUrl
+              ? [
+                  {
+                    id: `g-${Date.now()}`,
+                    url: params.imageUrl,
+                    caption: params.imageCaption || params.title || 'Khoảnh khắc thành viên chia sẻ',
+                    dateLabel: 'Hôm nay',
+                  },
+                  ...c.gallery,
+                ]
+              : c.gallery,
+          };
+        })
+      );
+      pushToast({ title: 'Đã đăng bài vào không gian CLB', tone: 'success' });
+    },
+    [currentPerson, pushToast]
+  );
+
+  const toggleClubPostLike = useCallback(
+    (clubId: string, postId: string) => {
+      setClubs((prev) =>
+        prev.map((c) => {
+          if (c.id !== clubId) return c;
+          return {
+            ...c,
+            posts: c.posts.map((p) => {
+              if (p.id !== postId) return p;
+              const exists = p.likedBy.includes(currentPerson.id);
+              return {
+                ...p,
+                likedBy: exists
+                  ? p.likedBy.filter((id) => id !== currentPerson.id)
+                  : [...p.likedBy, currentPerson.id],
+              };
+            }),
+          };
+        })
+      );
+    },
+    [currentPerson.id]
+  );
+
+  const addClubPostComment = useCallback(
+    (clubId: string, postId: string, content: string) => {
+      const trimmed = content.trim();
+      if (!trimmed) return;
+      setClubs((prev) =>
+        prev.map((c) => {
+          if (c.id !== clubId) return c;
+          return {
+            ...c,
+            posts: c.posts.map((p) => {
+              if (p.id !== postId) return p;
+              return {
+                ...p,
+                comments: [
+                  ...p.comments,
+                  {
+                    id: `cpc-${Date.now()}`,
+                    authorId: currentPerson.id,
+                    authorName: currentPerson.name,
+                    content: trimmed,
+                    timeLabel: 'Vừa xong',
+                  },
+                ],
+              };
+            }),
+          };
+        })
+      );
+      pushToast({ title: 'Đã gửi bình luận trong CLB', tone: 'success' });
+    },
+    [currentPerson, pushToast]
+  );
+
+  const createRequest = useCallback(
+    (payload: Omit<WorkRequest, 'id' | 'personId' | 'personName' | 'status' | 'createdAt'>): WorkRequest => {
+      const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      const newReq: WorkRequest = {
+        ...payload,
+        id: `req-${Date.now()}`,
+        personId: currentPerson.id,
+        personName: currentPerson.name,
+        status: 'Chờ duyệt',
+        createdAt: `Hôm nay · ${nowTime}`,
+      };
+      setRequests((prev) => [newReq, ...prev]);
+      pushToast({
+        title: `Đã gửi đề xuất ${payload.type}`,
+        description: `${payload.approverName ? `Đã chuyển tới ${payload.approverName}` : 'Đã đồng bộ hệ thống nguồn'} để phê duyệt.`,
+        tone: 'success',
+      });
+      return newReq;
+    },
+    [currentPerson.id, currentPerson.name, pushToast]
+  );
+
+  const cancelRequest = useCallback(
+    (requestId: string) => {
+      const target = requests.find((r) => r.id === requestId);
+      setRequests((prev) => prev.filter((r) => r.id !== requestId));
+      if (target) {
+        pushToast({
+          title: `Đã rút lại đề xuất ${target.type}`,
+          description: 'Yêu cầu đã được huỷ và thông báo tới người duyệt.',
+          tone: 'info',
+        });
+      }
+    },
+    [requests, pushToast]
   );
 
   const resolveRequest = useCallback(
@@ -1690,6 +2043,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toggleReaction,
     toggleSavePost,
     addComment,
+    votePoll,
     createPost,
     togglePinPost,
     sendComPush,
@@ -1698,7 +2052,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toggleEventRsvp,
     submitEventSurvey,
     createEvent,
+    clubs,
+    joinedClubIds,
+    rsvpedClubSessionIds,
+    toggleJoinClub,
+    toggleClubSessionRsvp,
+    createClub,
+    addClubPost,
+    toggleClubPostLike,
+    addClubPostComment,
     resolveRequest,
+    createRequest,
+    cancelRequest,
     schedule1on1,
     sensitiveUnlockedUntil,
     unlockSensitiveData,

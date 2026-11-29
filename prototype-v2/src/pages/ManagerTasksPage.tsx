@@ -39,9 +39,9 @@ export const ManagerTasksPage: React.FC = () => {
             {pending.map((req) => (
               <div key={req.id} className="clean-row">
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                     <strong style={{ color: 'var(--text-strong)', fontSize: 14.5 }}>{req.personName}</strong>
-                    <span className="m3-mini-pill neutral">{req.type}</span>
+                    <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>· {req.type}</span>
                   </div>
                   <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
                     {req.dateRange} · {req.summary} — {req.reason}

@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Flame,
   HelpCircle,
   Home,
   Palmtree,
@@ -18,8 +17,17 @@ import {
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { Avatar } from '../components/UI';
+import { Avatar, Modal } from '../components/UI';
 import { OfficialAppGlyph } from '../lib/workspaceApps';
+
+const LEAVE_HISTORY_LOG = [
+  { date: '08:30 · 09/10/2026 - 18:00 · 09/10/2026', reason: 'Xin nghỉ phép 1 ngày giải quyết việc gia đình', delta: '-1' },
+  { date: '08:30 · 07/10/2026 - 12:00 · 07/10/2026', reason: 'Xin nghỉ phép buổi sáng để lo việc nhà', delta: '-0.5' },
+  { date: '08:30 · 14/09/2026 - 12:00 · 14/09/2026', reason: 'Xin nghỉ sáng do sáng dậy bị cảm', delta: '-0.5' },
+  { date: '08:30 · 23/07/2026 - 18:00 · 24/07/2026', reason: 'Xin nghỉ phép 2 ngày thứ 5 và thứ 6 đi du lịch gia đình', delta: '-2' },
+  { date: '08:30 · 10/07/2026 - 18:00 · 10/07/2026', reason: 'Xin nghỉ phép do sốt cao', delta: '-1' },
+  { date: '08:30 · 30/06/2026 - 12:00 · 30/06/2026', reason: 'Xin nghỉ sáng đi khám sức khoẻ định kỳ', delta: '-0.5' },
+];
 
 type CalStatus = 'on_time' | 'late' | 'holiday' | 'wfh' | 'none';
 type PresenceFilter = 'all' | 'office' | 'wfh' | 'away';
@@ -79,6 +87,44 @@ export const ICheckAppPage: React.FC = () => {
 
   const [selectedDay, setSelectedDay] = useState<CalCell>(NOV_2026_CELLS[26]);
   const [presenceFilter, setPresenceFilter] = useState<PresenceFilter>('all');
+
+  // Authentic Production iCheck Modals
+  const [lateModalOpen, setLateModalOpen] = useState(false);
+  const [lateKind, setLateKind] = useState<'Xin đi muộn' | 'Xin về sớm'>('Xin đi muộn');
+  const [lateDateTime, setLateDateTime] = useState('30/11/2026 09:30');
+  const [lateReason, setLateReason] = useState('');
+
+  const [leaveModalOpen, setLeaveModalOpen] = useState(false);
+  const [leaveType, setLeaveType] = useState('Nghỉ dùng phép');
+  const [leaveDuration, setLeaveDuration] = useState<'Cả ngày' | 'Buổi sáng' | 'Buổi chiều' | 'Custom'>('Cả ngày');
+  const [leaveStartDate, setLeaveStartDate] = useState('30/11/2026');
+  const [leaveReason, setLeaveReason] = useState('');
+
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+
+  const handleSubmitLate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!lateReason.trim()) return;
+    setLateModalOpen(false);
+    setLateReason('');
+    pushToast({
+      title: `Đã gửi đề xuất ${lateKind}`,
+      description: `${lateDateTime} · Đã đẩy thông báo duyệt 1 chạm sang Slack Quản lý.`,
+      tone: 'success',
+    });
+  };
+
+  const handleSubmitLeave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!leaveReason.trim()) return;
+    setLeaveModalOpen(false);
+    setLeaveReason('');
+    pushToast({
+      title: `Đã gửi đơn ${leaveType} (${leaveDuration})`,
+      description: `Bắt đầu ${leaveStartDate} · Đang chờ Quản lý phê duyệt qua Slack.`,
+      tone: 'success',
+    });
+  };
 
   // Real-time Team Presence ("Hôm nay team ai vắng / WFH?") — dedicated to iCheck!
   const teamPresence = useMemo(() => {
@@ -185,14 +231,9 @@ export const ICheckAppPage: React.FC = () => {
             <OfficialAppGlyph brandId="icheck" size={32} />
           </span>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <h1 className="ux-title">iCheck · Chấm công & Phép</h1>
-              <span className="m3-mini-pill spark">
-                <Flame size={11} /> 5 ngày đúng giờ
-              </span>
-            </div>
+            <h1 className="ux-title">iCheck · Chấm công & Phép</h1>
             <p className="ux-sub">
-              Thứ Sáu, 27/11/2026 · Ca chuẩn 08:30 – 17:30 · Duyệt đề xuất tức thì qua Slack
+              Thứ Sáu, 27/11/2026 · Ca chuẩn 08:30 – 17:30 · Chuỗi 5 ngày đúng giờ
             </p>
           </div>
         </div>
@@ -243,10 +284,10 @@ export const ICheckAppPage: React.FC = () => {
           {/* 4 Sleek Quick-Request Pills */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8 }}>
             {[
-              { label: 'Xin đi muộn / về sớm', icon: CalendarClock, prompt: 'Xin đi muộn 60 phút ngày mai' },
-              { label: 'Xin nghỉ phép', icon: Calendar, prompt: 'Xin nghỉ phép năm ngày thứ 6' },
-              { label: 'Quên chấm công', icon: TimerReset, prompt: 'Bổ sung quên chấm công sáng nay' },
-              { label: 'Đăng ký WFH', icon: Home, prompt: 'Đăng ký WFH thứ 2 tuần tới' },
+              { label: 'Xin đi muộn / về sớm', icon: CalendarClock, onClick: () => setLateModalOpen(true) },
+              { label: 'Xin nghỉ phép', icon: Calendar, onClick: () => setLeaveModalOpen(true) },
+              { label: 'Quên chấm công', icon: TimerReset, onClick: () => openAiWithPrompt('Bổ sung quên chấm công sáng nay') },
+              { label: 'Đăng ký WFH', icon: Home, onClick: () => openAiWithPrompt('Đăng ký WFH thứ 2 tuần tới') },
             ].map((act) => {
               const Icon = act.icon;
               return (
@@ -254,7 +295,7 @@ export const ICheckAppPage: React.FC = () => {
                   key={act.label}
                   type="button"
                   className="ux-action-tile"
-                  onClick={() => openAiWithPrompt(act.prompt)}
+                  onClick={act.onClick}
                 >
                   <Icon size={15} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
                   <span>{act.label}</span>
@@ -264,25 +305,24 @@ export const ICheckAppPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Leave Balance Card (M3 Expressive Numbers) */}
+        {/* Leave Balance Card (Authentic iCheck Numbers + Xem lịch sử!) */}
         <section className="ux-card" style={{ gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <h2 className="ux-card-title">Quỹ ngày phép 2026</h2>
+            <h2 className="ux-card-title">Ngày phép còn lại</h2>
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
-              style={{ color: 'var(--brand-primary-fg)' }}
-              onClick={() => openAiWithPrompt('Số dư phép năm của tôi')}
+              className="btn btn-secondary btn-sm"
+              onClick={() => setHistoryModalOpen(true)}
             >
-              Chi tiết AI
+              Xem lịch sử
             </button>
           </div>
 
           <div className="ux-tonal-box" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontWeight: 500 }}>Phép năm còn lại</span>
+              <span style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontWeight: 500 }}>Ngày phép hiện có</span>
               <span className="tabular" style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-                Tổng {lb.annualTotal} ngày/năm
+                Phép hàng năm: {lb.annualTotal}
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -292,18 +332,18 @@ export const ICheckAppPage: React.FC = () => {
               <span style={{ fontSize: 13.5, color: 'var(--text-secondary)', fontWeight: 600 }}>ngày</span>
             </div>
             <div className="progress-track" style={{ height: 7 }}>
-              <div className="progress-fill" style={{ width: `${leavePct}%`, background: 'linear-gradient(90deg, #F76226 0%, #FFB347 100%)' }} />
+              <div className="progress-fill" style={{ width: `${leavePct}%`, background: '#F76226' }} />
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
             <div className="ux-mini-stat">
-              <span>Bảo lưu</span>
-              <strong className="tabular">{lb.carriedOver}</strong>
+              <span>Năm nay</span>
+              <strong className="tabular">{String(lb.annualRemaining).replace('.', ',')}</strong>
             </div>
             <div className="ux-mini-stat">
-              <span>Phép ốm</span>
-              <strong className="tabular">{lb.sickRemaining}</strong>
+              <span>Năm cũ</span>
+              <strong className="tabular">{lb.carriedOver}</strong>
             </div>
             <div className="ux-mini-stat">
               <span>Phép hỉ</span>
@@ -478,6 +518,185 @@ export const ICheckAppPage: React.FC = () => {
           </div>
         </section>
       </div>
+
+      {/* 5. Authentic Production Modals: Xin đi muộn/về sớm · Xin nghỉ phép · Lịch sử trừ ngày phép */}
+      <Modal
+        open={lateModalOpen}
+        onClose={() => setLateModalOpen(false)}
+        title="Xin đi muộn / về sớm"
+        maxWidth={500}
+        footer={
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => setLateModalOpen(false)}>Huỷ</button>
+            <button type="submit" form="icheck-late-form" className="btn btn-primary" disabled={!lateReason.trim()}>
+              Gửi đề xuất
+            </button>
+          </>
+        }
+      >
+        <form id="icheck-late-form" onSubmit={handleSubmitLate} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div>
+            <label className="field-label">Loại đề xuất</label>
+            <div className="m3-chips">
+              {(['Xin đi muộn', 'Xin về sớm'] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`m3-chip ${lateKind === k ? 'active' : ''}`}
+                  onClick={() => setLateKind(k)}
+                >
+                  {k}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="field-label">Ngày &amp; giờ {lateKind === 'Xin đi muộn' ? 'tới công ty' : 'rời công ty'} *</label>
+            <input className="input" value={lateDateTime} onChange={(e) => setLateDateTime(e.target.value)} required />
+          </div>
+
+          <div
+            style={{
+              padding: '12px 14px',
+              borderRadius: 12,
+              background: 'var(--error-bg)',
+              border: '1px solid var(--error-border)',
+              color: 'var(--error-fg)',
+              fontSize: 12.5,
+              lineHeight: 1.55,
+            }}
+          >
+            <div>Thời gian đi muộn / về sớm tối đa là <strong>2 tiếng</strong>.</div>
+            <div>Nếu vượt quá 2 tiếng, vui lòng chuyển sang tạo <strong>đơn nghỉ nửa buổi</strong> thay thế.</div>
+          </div>
+
+          <div>
+            <label className="field-label">Lý do *</label>
+            <textarea
+              className="textarea"
+              rows={3}
+              required
+              value={lateReason}
+              onChange={(e) => setLateReason(e.target.value)}
+              placeholder={`Nhập lý do ${lateKind.toLowerCase()}...`}
+            />
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={leaveModalOpen}
+        onClose={() => setLeaveModalOpen(false)}
+        title="Xin nghỉ phép"
+        maxWidth={520}
+        footer={
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => setLeaveModalOpen(false)}>Huỷ</button>
+            <button type="submit" form="icheck-leave-form" className="btn btn-primary" disabled={!leaveReason.trim()}>
+              Gửi đề xuất
+            </button>
+          </>
+        }
+      >
+        <form id="icheck-leave-form" onSubmit={handleSubmitLeave} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="ux-tonal-box" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: 6 }}>Nghỉ có lương</div>
+              <div className="m3-chips">
+                {['Nghỉ dùng phép', 'Nghỉ hiếu', 'Nghỉ hỉ'].map((lt) => (
+                  <button
+                    key={lt}
+                    type="button"
+                    className={`m3-chip ${leaveType === lt ? 'active' : ''}`}
+                    style={{ height: 30, fontSize: 12.5 }}
+                    onClick={() => setLeaveType(lt)}
+                  >
+                    {lt}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: 6 }}>Nghỉ không lương</div>
+              <div className="m3-chips">
+                {['Thai sản (BHXH)', 'Nằm viện (BHXH)', 'Nghỉ không lương khác'].map((lt) => (
+                  <button
+                    key={lt}
+                    type="button"
+                    className={`m3-chip ${leaveType === lt ? 'active' : ''}`}
+                    style={{ height: 30, fontSize: 12.5 }}
+                    onClick={() => setLeaveType(lt)}
+                  >
+                    {lt}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+              Bạn còn <strong>{String(lb.annualRemaining).replace('.', ',')} ngày</strong> phép dư
+            </div>
+          </div>
+
+          <div>
+            <label className="field-label">Thời gian nghỉ</label>
+            <div className="m3-chips">
+              {(['Cả ngày', 'Buổi sáng', 'Buổi chiều', 'Custom'] as const).map((dur) => (
+                <button
+                  key={dur}
+                  type="button"
+                  className={`m3-chip ${leaveDuration === dur ? 'active' : ''}`}
+                  style={{ height: 30, fontSize: 12.5 }}
+                  onClick={() => setLeaveDuration(dur)}
+                >
+                  {dur}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="field-label">Ngày bắt đầu nghỉ *</label>
+            <input className="input" value={leaveStartDate} onChange={(e) => setLeaveStartDate(e.target.value)} required />
+          </div>
+
+          <div>
+            <label className="field-label">Lý do *</label>
+            <textarea
+              className="textarea"
+              rows={3}
+              required
+              value={leaveReason}
+              onChange={(e) => setLeaveReason(e.target.value)}
+              placeholder="Nhập lý do xin nghỉ phép..."
+            />
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={historyModalOpen}
+        onClose={() => setHistoryModalOpen(false)}
+        title="Lịch sử trừ ngày phép"
+        subtitle={`Quỹ phép năm ${lb.annualTotal} ngày · Còn lại ${String(lb.annualRemaining).replace('.', ',')} ngày`}
+        maxWidth={540}
+      >
+        <div className="clean-list">
+          {LEAVE_HISTORY_LOG.map((row) => (
+            <div key={row.date} className="clean-row" style={{ alignItems: 'flex-start', gap: 14 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)' }}>
+                  Xin nghỉ phép ({row.date})
+                </div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>{row.reason}</div>
+              </div>
+              <span className="tabular" style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--error-fg)', flexShrink: 0 }}>
+                {row.delta}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Modal>
     </div>
   );
 };

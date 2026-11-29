@@ -8,20 +8,23 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronsUpDown,
   Compass,
   Flame,
   GraduationCap,
   HeartHandshake,
   LayoutDashboard,
+  MessageSquare,
   Sparkles,
   Target,
+  Ticket,
   Users,
   type LucideIcon,
 } from 'lucide-react';
 import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
 import { LensKey } from '../types';
-import { OfficialAppGlyph, OfficialWorkspaceApp } from '../lib/workspaceApps';
+import { OfficialAppGlyph, OfficialWorkspaceApp, toLaunchableInternalApp } from '../lib/workspaceApps';
 import { CoreAppsDock } from '../components/CoreAppsDock';
 
 interface SupportTopic {
@@ -615,12 +618,22 @@ const WORKSPACE_FAQS = [
 
 export const SupportCenterPage: React.FC = () => {
   const { topic } = useParams();
-  const { openAiWithPrompt, switchLens, noelMode } = useApp();
+  const { openAiWithPrompt, switchLens, noelMode, launchApp } = useApp();
   const navigate = useNavigate();
 
   const [activeCardId, setActiveCardId] = useState<FeatureId>('icheck');
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [expandedFaqs, setExpandedFaqs] = useState<number[]>([0]);
   const carouselRef = useRef<HTMLDivElement>(null);
+
+  const allFaqsExpanded = expandedFaqs.length === WORKSPACE_FAQS.length;
+  const toggleFaq = (idx: number) => {
+    setExpandedFaqs((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
+  };
+  const toggleAllFaqs = () => {
+    setExpandedFaqs(allFaqsExpanded ? [] : WORKSPACE_FAQS.map((_, i) => i));
+  };
 
   const scrollCarousel = (dir: -1 | 1) => {
     carouselRef.current?.scrollBy({ left: dir * 326, behavior: 'smooth' });
@@ -707,9 +720,6 @@ export const SupportCenterPage: React.FC = () => {
             <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-strong)', letterSpacing: '-0.01em' }}>
               My iKame Workspace
             </span>
-            <span className="badge badge-info" style={{ height: 21, fontSize: 11 }}>
-              Web & Mobile App
-            </span>
           </div>
 
           <h1 className="gw-hero-title">Trang bắt đầu ngày làm việc của iKamer</h1>
@@ -742,7 +752,7 @@ export const SupportCenterPage: React.FC = () => {
             <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-tertiary)' }}>
               My iKame · Đồng bộ Web & Mobile App
             </span>
-            <span className="badge badge-success" style={{ height: 20, fontSize: 10.5 }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-tertiary)' }}>
               HRIS · SSO
             </span>
           </div>
@@ -828,7 +838,7 @@ export const SupportCenterPage: React.FC = () => {
                   </div>
 
                   <div className="gw-story-body">
-                    <span className="gw-story-pill">
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>
                       <WorkspaceBrandGlyph id={card.appId} size={16} />
                       <span>{card.appName}</span>
                     </span>
@@ -891,7 +901,7 @@ export const SupportCenterPage: React.FC = () => {
                   >
                     <Icon size={18} />
                   </span>
-                  <span className={`badge ${card.featured ? 'badge-info' : 'badge-neutral'}`} style={{ height: 21, fontSize: 11 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: card.featured ? 'var(--brand-primary-fg)' : 'var(--text-tertiary)' }}>
                     {card.tag}
                   </span>
                 </div>
@@ -942,9 +952,8 @@ export const SupportCenterPage: React.FC = () => {
             <div key={ph.time} className={`gw-roadmap-step ${ph.current ? 'current' : ''}`}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                 <span className="tabular" style={{ fontSize: 11.5, fontWeight: 700, color: ph.current ? 'var(--brand-primary-fg)' : 'var(--text-tertiary)' }}>
-                  {ph.time}
+                  {ph.time}{ph.current ? ' · Hiện tại' : ''}
                 </span>
-                {ph.current && <span className="badge badge-info" style={{ height: 19, fontSize: 10 }}>Hiện tại</span>}
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--text-strong)' }}>
                 {ph.name}
@@ -1007,38 +1016,103 @@ export const SupportCenterPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. Compact FAQ Accordion */}
+      {/* 7. Google Workspace 2-Column FAQ + Support Rail */}
       <section>
-        <div className="gw-section-head" style={{ marginBottom: 16 }}>
-          <h2 className="gw-section-title" style={{ fontSize: 22 }}>Câu hỏi thường gặp</h2>
+        <div className="gw-section-head" style={{ marginBottom: 28 }}>
+          <h2 className="gw-section-title">Bạn muốn tìm hiểu về My iKame?</h2>
+          <p className="gw-section-sub">Hãy xem phần Câu hỏi thường gặp để tìm hiểu thêm.</p>
         </div>
 
-        <div className="gw-faq-list">
-          {WORKSPACE_FAQS.map((faq, idx) => {
-            const open = openFaqIdx === idx;
-            return (
-              <div key={faq.q} className="gw-faq-row">
+        <div className="gp-faq-layout">
+          <div className="gp-faq-col">
+            <div className="gp-faq-toolbar">
+              <button
+                type="button"
+                className="gp-faq-expand-all"
+                onClick={toggleAllFaqs}
+              >
+                <span>{allFaqsExpanded ? 'Thu gọn tất cả' : 'Mở rộng tất cả'}</span>
+                <ChevronsUpDown size={14} />
+              </button>
+            </div>
+
+            <div className="gp-faq-clean">
+              {WORKSPACE_FAQS.map((faq, idx) => {
+                const open = expandedFaqs.includes(idx);
+                return (
+                  <div key={faq.q} className="gp-faq-item">
+                    <button
+                      type="button"
+                      className="gp-faq-trigger"
+                      onClick={() => toggleFaq(idx)}
+                      aria-expanded={open}
+                    >
+                      <span>{faq.q}</span>
+                      <ChevronDown size={18} className={`gp-faq-chevron ${open ? 'open' : ''}`} />
+                    </button>
+                    {open && <div className="gp-faq-answer">{faq.a}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <aside className="gp-help-rail" aria-label="Hỗ trợ My iKame">
+            <div className="gp-help-card">
+              <h3 className="gp-help-title">Bạn cần được trợ giúp thêm?</h3>
+              <p className="gp-help-desc">
+                Duyệt xem hướng dẫn sử dụng chi tiết, mẹo làm việc nhanh và sổ tay hệ sinh thái My iKame.
+              </p>
+              <Link to="/iwiki/space/my-ikame" className="gp-help-btn">
+                Guideline My iKame
+              </Link>
+            </div>
+
+            <div className="gp-help-card">
+              <h3 className="gp-help-title">Gửi yêu cầu hỗ trợ</h3>
+              <p className="gp-help-desc">
+                Trao đổi trực tiếp với đội ngũ vận hành My iKame trên Slack hoặc mở ticket hỗ trợ kỹ thuật.
+              </p>
+              <div className="gp-help-actions">
                 <button
                   type="button"
-                  className="gw-faq-btn"
-                  onClick={() => setOpenFaqIdx(open ? null : idx)}
-                  aria-expanded={open}
+                  className="gp-help-btn"
+                  onClick={() =>
+                    launchApp(
+                      toLaunchableInternalApp({
+                        id: 'slack-support-my-ikame',
+                        name: 'Slack #support-my-ikame',
+                        shortDesc: 'Kênh hỗ trợ trực tiếp cho hệ sinh thái My iKame',
+                        url: 'https://ikame.slack.com/archives/support-my-ikame',
+                        category: 'Vận hành',
+                      })
+                    )
+                  }
                 >
-                  <span>{faq.q}</span>
-                  <ChevronDown
-                    size={16}
-                    style={{
-                      flexShrink: 0,
-                      color: 'var(--text-tertiary)',
-                      transform: open ? 'rotate(180deg)' : 'none',
-                      transition: 'transform 160ms',
-                    }}
-                  />
+                  <MessageSquare size={13.5} />
+                  <span>Slack #support-my-ikame</span>
                 </button>
-                {open && <div className="gw-faq-body">{faq.a}</div>}
+                <button
+                  type="button"
+                  className="gp-help-btn"
+                  onClick={() =>
+                    launchApp(
+                      toLaunchableInternalApp({
+                        id: 'ticket-my-ikame',
+                        name: 'Tạo ticket hỗ trợ My iKame',
+                        shortDesc: 'Gửi yêu cầu xử lý kỹ thuật / phân quyền trên ITPlatform',
+                        url: 'https://it.ikame.vn/tickets/new?product=my-ikame',
+                        category: 'Vận hành',
+                      })
+                    )
+                  }
+                >
+                  <Ticket size={13.5} />
+                  <span>Tạo ticket hỗ trợ</span>
+                </button>
               </div>
-            );
-          })}
+            </div>
+          </aside>
         </div>
       </section>
 

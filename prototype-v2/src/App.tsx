@@ -14,6 +14,7 @@ import { SupportCenterPage } from './pages/SupportCenterPage';
 import { ICheckAppPage } from './pages/ICheckAppPage';
 import { IGoalAppPage } from './pages/IGoalAppPage';
 import { IComClubsPage } from './pages/IComClubsPage';
+import { ClubDetailPage } from './pages/ClubDetailPage';
 import { IWikiAppPage } from './pages/IWikiAppPage';
 import { FeedPage } from './pages/FeedPage';
 import { ArticleDetailPage } from './pages/ArticleDetailPage';
@@ -88,6 +89,7 @@ export const App: React.FC = () => {
             <Route path="/icom/events" element={<EventsPage />} />
             <Route path="/icom/events/:id" element={<EventDetailPage />} />
             <Route path="/icom/clubs" element={<IComClubsPage />} />
+            <Route path="/icom/clubs/:clubId" element={<ClubDetailPage />} />
             <Route path="/icom/admin" element={<AdminPage />} />
             {/* Legacy / direct aliases */}
             <Route path="/feed" element={<FeedPage />} />

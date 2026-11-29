@@ -75,6 +75,8 @@ export const Modal: React.FC<{
   footer?: React.ReactNode;
 }> = ({ open, onClose, title, subtitle, maxWidth = 540, children, footer }) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -86,15 +88,20 @@ export const Modal: React.FC<{
         'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       ) || [];
 
+    const firstInput = panel?.querySelector<HTMLElement>(
+      '.modal-body input:not([disabled]), .modal-body textarea:not([disabled])'
+    );
     const focusables = getFocusable();
-    if (focusables.length > 0) {
+    if (firstInput) {
+      firstInput.focus();
+    } else if (focusables.length > 0) {
       focusables[0].focus();
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === 'Tab') {
@@ -117,7 +124,7 @@ export const Modal: React.FC<{
       document.removeEventListener('keydown', onKeyDown);
       prevActive?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -164,6 +171,8 @@ export const Drawer: React.FC<{
   children: React.ReactNode;
 }> = ({ open, onClose, title, subtitle, headerActions, children }) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -171,7 +180,7 @@ export const Drawer: React.FC<{
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -179,7 +188,7 @@ export const Drawer: React.FC<{
       document.removeEventListener('keydown', onKeyDown);
       prevActive?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

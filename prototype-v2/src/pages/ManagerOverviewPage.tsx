@@ -91,8 +91,8 @@ export const ManagerOverviewPage: React.FC = () => {
         <div className="ux-card" style={{ gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>Team WAER tuần 48</span>
-            <span className="m3-mini-pill success">
-              <TrendingUp size={11} /> +6%
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 12, fontWeight: 700, color: 'var(--success-fg)' }}>
+              <TrendingUp size={12} /> +6%
             </span>
           </div>
           <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1.1 }}>
@@ -110,7 +110,7 @@ export const ManagerOverviewPage: React.FC = () => {
         <div className="ux-card" style={{ gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>Kudos cho / nhận tuần này</span>
-            <span className="m3-mini-pill spark">+2 lượt</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ikame-orange)' }}>+2 lượt</span>
           </div>
           <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1.1 }}>
             {totalKudosWeek} / 7
@@ -124,7 +124,7 @@ export const ManagerOverviewPage: React.FC = () => {
         <div className="ux-card" style={{ gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>Check-in OKR đúng hạn</span>
-            <span className="m3-mini-pill info">iGoal V2</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-tertiary)' }}>iGoal V2</span>
           </div>
           <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1.1 }}>
             {okrOnTime}/{teamMembers.length}
@@ -140,9 +140,9 @@ export const ManagerOverviewPage: React.FC = () => {
       <section className="iw-ai-answer-card">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
           <div style={{ flex: 1, minWidth: 260 }}>
-            <span className="m3-ai-pill" style={{ marginBottom: 8 }}>
-              <Sparkles size={11} /> Bản tin AI đầu tuần cho Quản lý
-            </span>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: 'var(--brand-primary-fg)', marginBottom: 6 }}>
+              <Sparkles size={12} /> Bản tin AI đầu tuần cho Quản lý
+            </div>
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-strong)', lineHeight: 1.6 }}>
               Nhịp đội ngũ ổn định (<strong>{teamWaer}% WAER</strong>). <strong>Đặng Quốc Minh</strong> có 3 tín hiệu cần quan tâm sớm (chưa tương tác tuần này, trễ check-in OKR). <strong>Phạm Gia Huy</strong> vừa qua Ngày 30 — nên đặt 1:1 ngắn 20 phút tuần này.
             </p>
@@ -209,10 +209,8 @@ export const ManagerOverviewPage: React.FC = () => {
                       <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginBottom: 5 }}>
                         {member.title} · 1:1 gần nhất {member.pulse?.last1on1}
                       </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                        {signal.reasons.map((r) => (
-                          <span key={r} className="m3-mini-pill neutral">{r}</span>
-                        ))}
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                        {signal.reasons.join(' · ')}
                       </div>
                     </div>
                   </div>
@@ -253,9 +251,9 @@ export const ManagerOverviewPage: React.FC = () => {
                 {pendingApprovals.map((req) => (
                   <div key={req.id} className="clean-row">
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-strong)' }}>{req.personName}</span>
-                        <span className="m3-mini-pill neutral">{req.type}</span>
+                        <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>· {req.type}</span>
                       </div>
                       <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
                         {req.dateRange} · {req.summary}

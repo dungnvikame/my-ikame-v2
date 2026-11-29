@@ -3,21 +3,21 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
-  CheckCircle2,
   ChevronDown,
-  Clock,
+  ChevronsUpDown,
   ExternalLink,
   Layers,
+  MessageSquare,
   Pin,
   ShieldCheck,
-  Sparkles,
+  Ticket,
   Zap,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
   CORE_PRODUCT_ORDER,
   PRODUCT_DETAIL_CATALOG,
+  PRODUCT_EXPERIENCE_PROFILES,
   ProductBrandId,
 } from '../lib/productCatalog';
 import {
@@ -25,117 +25,10 @@ import {
   OfficialAppGlyph,
   toLaunchableInternalApp,
 } from '../lib/workspaceApps';
+import { PRODUCT_MEDIA } from '../lib/productScreenshots';
+import { ProductStageVisual } from '../components/ProductVisuals';
 
 const FIXED_TOPBAR_APP_IDS = new Set(['app-icheck', 'app-igoal', 'app-icom', 'app-iwiki']);
-
-/**
- * Clean, Architectural Product Hero Illustrations (Google Workspace Calendar aesthetic:
- * pure #FFFFFF floating UI on serene #F8F9FA canvas — ZERO gaudy gradients!)
- */
-const ProductHeroIllustration: React.FC<{ brandId: ProductBrandId }> = ({ brandId }) => {
-  if (brandId === 'icheck') {
-    return (
-      <div className="gp-mock-frame">
-        <div className="gp-mock-header">
-          <span className="gp-mock-title">Tháng 11, 2026</span>
-          <span className="gp-mock-pill green">Đã vào ca · 08:22</span>
-        </div>
-        <div className="gp-cal-mini-grid">
-          {['T2', 'T3', 'T4', 'T5', 'T6'].map((d, i) => (
-            <div key={d} className={`gp-cal-mini-day ${i === 4 ? 'today' : ''}`}>
-              <span className="gp-cal-mini-dow">{d}</span>
-              <strong>{23 + i}</strong>
-              <span className={`gp-cal-dot ${i === 2 ? 'blue' : 'green'}`} />
-            </div>
-          ))}
-        </div>
-        <div className="gp-mock-divider" />
-        <div className="gp-mock-row">
-          <div>
-            <div className="gp-mock-row-title">Đề xuất WFH Thứ 2</div>
-            <div className="gp-mock-row-sub">Đã duyệt 1 chạm qua Slack · 09:04</div>
-          </div>
-          <CheckCircle2 size={17} style={{ color: '#188038', flexShrink: 0 }} />
-        </div>
-      </div>
-    );
-  }
-
-  if (brandId === 'igoal') {
-    return (
-      <div className="gp-mock-frame">
-        <div className="gp-mock-header">
-          <span className="gp-mock-title">My EKS · H2 2026</span>
-          <span className="gp-mock-pill">Checkpoint Bước 3/6</span>
-        </div>
-        {[
-          { code: 'E1', label: 'Hệ sinh thái My iKame & iWiki', pct: 72, tag: 'Công ty' },
-          { code: 'E2', label: 'Team BM chuẩn AI-Native', pct: 64, tag: 'Team' },
-          { code: 'E3', label: 'Chuẩn mực Design Craft M3', pct: 84, tag: 'Bản thân' },
-        ].map((item) => (
-          <div key={item.code} className="gp-mock-prog-row">
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
-              <span style={{ fontWeight: 600, color: '#202124' }}>
-                <strong style={{ color: '#F76226', marginRight: 6 }}>{item.code}</strong>
-                {item.label}
-              </span>
-              <span className="tabular" style={{ fontWeight: 700, color: '#202124' }}>{item.pct}%</span>
-            </div>
-            <div className="gp-mock-track">
-              <div className="gp-mock-fill" style={{ width: `${item.pct}%` }} />
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (brandId === 'iwiki') {
-    return (
-      <div className="gp-mock-frame">
-        <div className="gp-mock-search">
-          <Sparkles size={14} style={{ color: '#1A73E8' }} />
-          <span>Quy định bảo lưu phép năm tại iKame?</span>
-        </div>
-        <div className="gp-mock-answer">
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#1967D2', marginBottom: 4 }}>
-            iWiki AI · Chế độ Nhanh
-          </div>
-          <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: '#3C4043' }}>
-            Nhân sự chính thức được bảo lưu tối đa <strong>3 ngày phép dư</strong> sang hết Quý 1 năm tiếp theo.
-          </p>
-        </div>
-        <div className="gp-mock-row">
-          <div>
-            <div className="gp-mock-row-title">Chính sách Nghỉ phép & Phúc lợi 2026</div>
-            <div className="gp-mock-row-sub">Space P&OD · Cập nhật 22/11</div>
-          </div>
-          <span className="gp-mock-pill green">96% khớp</span>
-        </div>
-      </div>
-    );
-  }
-
-  // Clean architectural preview for iCom, ITPlatform, iRefer, iFinance, iHiring, HRIS
-  const spec = PRODUCT_DETAIL_CATALOG[brandId];
-  return (
-    <div className="gp-mock-frame">
-      <div className="gp-mock-header">
-        <span className="gp-mock-title">{spec.tabs[0].previewHeadline}</span>
-        <span className="gp-mock-pill">{spec.tabs[0].previewBadge}</span>
-      </div>
-      {spec.tabs[0].previewRows.map((row) => (
-        <div key={row.label} className="gp-mock-row">
-          <div>
-            <div className="gp-mock-row-title">{row.label}</div>
-            <div className="gp-mock-row-sub">{row.meta}</div>
-          </div>
-          <span className="gp-mock-pill">{row.status}</span>
-        </div>
-      ))}
-    </div>
-  );
-};
 
 export const ProductDetailPage: React.FC = () => {
   const { brandId } = useParams();
@@ -154,19 +47,64 @@ export const ProductDetailPage: React.FC = () => {
       : 'icheck';
 
   const spec = PRODUCT_DETAIL_CATALOG[resolvedId];
+  const profile = PRODUCT_EXPERIENCE_PROFILES[resolvedId];
+  const media = PRODUCT_MEDIA[resolvedId];
   const officialMeta = OFFICIAL_WORKSPACE_APPS.find((a) => a.brandId === resolvedId);
 
   const [activeTabIdx, setActiveTabIdx] = useState(0);
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [expandedFaqs, setExpandedFaqs] = useState<number[]>([0]);
+  const [activeAnchor, setActiveAnchor] = useState<string>(profile.anchors[0]?.id || 'sec-stage');
 
   useEffect(() => {
     setActiveTabIdx(0);
-    setOpenFaqIdx(0);
-  }, [resolvedId]);
+    setExpandedFaqs([0]);
+    setActiveAnchor(profile.anchors[0]?.id || 'sec-stage');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [resolvedId, profile.anchors]);
+
+  // Scroll-spy for Google's Floating Sticky Pill Anchor Bar
+  useEffect(() => {
+    const ids = profile.anchors.map((a) => a.id);
+    const els = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (els.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          setActiveAnchor(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-18% 0px -62% 0px', threshold: 0.01 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [resolvedId, profile.anchors]);
+
+  const scrollToSection = (id: string) => {
+    setActiveAnchor(id);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const activeTab = spec.tabs[activeTabIdx] || spec.tabs[0];
   const isFixedTopbar = FIXED_TOPBAR_APP_IDS.has(spec.appId);
   const isPinnedTopbar = topbarPinnedIds.includes(spec.appId);
+  const allFaqsExpanded = expandedFaqs.length === spec.faqs.length;
+
+  const toggleFaq = (idx: number) => {
+    setExpandedFaqs((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
+  };
+
+  const toggleAllFaqs = () => {
+    setExpandedFaqs(allFaqsExpanded ? [] : spec.faqs.map((_, i) => i));
+  };
 
   const handleOpenProduct = () => {
     if (spec.internalRoute) {
@@ -184,15 +122,248 @@ export const ProductDetailPage: React.FC = () => {
     );
   };
 
+  const handleOpenSlackSupport = () => {
+    launchApp(
+      toLaunchableInternalApp({
+        id: `slack-support-${spec.brandId}`,
+        name: `Slack ${spec.slackChannel}`,
+        shortDesc: `Kênh hỗ trợ trực tiếp cho ${spec.name} (${spec.supportTeam})`,
+        url: spec.slackUrl,
+        category: 'Vận hành',
+      })
+    );
+  };
+
+  const handleOpenSupportTicket = () => {
+    launchApp(
+      toLaunchableInternalApp({
+        id: `ticket-${spec.brandId}`,
+        name: `Tạo ticket hỗ trợ ${spec.name}`,
+        shortDesc: `Gửi yêu cầu xử lý kỹ thuật / phân quyền trên ITPlatform`,
+        url: spec.ticketUrl,
+        category: 'Vận hành',
+      })
+    );
+  };
+
+  const handleClosingSecondary = () => {
+    if (spec.closingSecondaryRoute) {
+      navigate(spec.closingSecondaryRoute);
+      return;
+    }
+    openAiWithPrompt(spec.aiPrompt);
+  };
+
   const benefitIcons = [Zap, Layers, ShieldCheck];
+
+  const renderHeroActions = (centered = false) => (
+    <div className={`gp-hero-actions ${centered ? 'centered' : ''}`}>
+      <button type="button" className="gp-btn-primary" onClick={handleOpenProduct}>
+        Mở {spec.name} {spec.internalRoute ? <ArrowRight size={15} /> : <ExternalLink size={14} />}
+      </button>
+      <button
+        type="button"
+        className="gp-btn-outline"
+        onClick={() => openAiWithPrompt(spec.aiPrompt)}
+      >
+        Hỏi AI về {spec.name}
+      </button>
+      {!isFixedTopbar && (
+        <button
+          type="button"
+          className={`gp-btn-ghost-pin ${isPinnedTopbar ? 'pinned' : ''}`}
+          title={
+            isPinnedTopbar
+              ? 'Đang ghim trên thanh Topbar · Bấm để gỡ'
+              : `Ghim lên thanh Topbar (${topbarPinnedIds.length}/${maxTopbarPins})`
+          }
+          onClick={() => toggleTopbarPin(spec.appId, spec.name)}
+        >
+          <Pin size={14} fill={isPinnedTopbar ? 'currentColor' : 'none'} />
+          <span>{isPinnedTopbar ? 'Đã ghim' : 'Ghim Topbar'}</span>
+        </button>
+      )}
+    </div>
+  );
+
+  // Floating Google Pill Section Anchor Bar
+  const renderFloatingAnchorBar = () => (
+    <div className="gp-anchor-sticky-wrap">
+      <nav className="gp-anchor-pill" aria-label={`Các mục trên trang ${spec.name}`}>
+        {profile.anchors.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            className={`gp-anchor-link ${activeAnchor === a.id ? 'active' : ''}`}
+            onClick={() => scrollToSection(a.id)}
+          >
+            {a.label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+
+  // Section A: Full-Width Real Screenshot / Interactive Showcase Stage
+  const renderVisualHeroStage = () => (
+    <section id="sec-stage" className="gp-section gp-anchor-target">
+      <div className="gp-section-head">
+        <h2 className="gp-heading-center">{profile.stageHeading}</h2>
+        <p className="gp-section-sub">{profile.stageSub}</p>
+      </div>
+      <div className={`gp-shot-stage tint-${profile.tint}`}>
+        <div className="gp-browser-frame">
+          <div className="gp-browser-chrome" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <div className="gp-browser-url">{spec.name} · My iKame Workspace</div>
+          </div>
+          <img
+            src={media.heroImage}
+            alt={media.heroCaption}
+            className="gp-browser-img"
+          />
+        </div>
+      </div>
+    </section>
+  );
+
+  // Section A2: Interactive Live Demo Stage (for iGoal 6-step, iWiki AI/Themes, HRIS Privacy, iCom Tabs, iCheck Presence)
+  const renderInteractiveStageSection = () => (
+    <section id="sec-stage" className="gp-section gp-anchor-target">
+      <div className="gp-section-head">
+        <h2 className="gp-heading-center">{profile.stageHeading}</h2>
+        <p className="gp-section-sub">{profile.stageSub}</p>
+      </div>
+      <div className={`gp-wide-stage tint-${profile.tint}`}>
+        <ProductStageVisual spec={spec} />
+      </div>
+    </section>
+  );
+
+  // Section B: Visual-First 2-Up Bento (Real Screenshot on Top, Ultra-Concise Copy Below!)
+  const renderVisualBentoSection = (asymmetric = false) => (
+    <section id="sec-bento" className="gp-section gp-anchor-target">
+      <div className="gp-section-head">
+        <h2 className="gp-heading-center">{spec.spotlightTitle}</h2>
+      </div>
+
+      <div className={`gp-bento-2 ${asymmetric ? 'asymmetric' : ''}`}>
+        {profile.bentoCards.map((card, idx) => (
+          <article
+            key={card.title}
+            className={`gp-bento-visual-card ${idx === 0 ? `tint-${profile.tint}` : 'plain'}`}
+          >
+            <div className="gp-bento-shot-wrap">
+              <img
+                src={media.bentoImages[idx]}
+                alt={card.title}
+                className="gp-bento-shot-img"
+                loading="lazy"
+              />
+            </div>
+            <div className="gp-bento-copy">
+              <span className="gp-bento-kicker">{card.label}</span>
+              <h3 className="gp-bento-title">{card.title}</h3>
+              <p className="gp-bento-desc">{card.desc}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+
+  // Section C: Interactive Vertical Tabs + Real Switching App Screenshot (Google Docs Signature!)
+  const renderVisualAccordionTabsSection = () => (
+    <section id="sec-tabs" className="gp-section gp-anchor-target">
+      <div className="gp-section-head">
+        <h2 className="gp-heading-center">{spec.tabsHeading}</h2>
+      </div>
+
+      <div className="gp-tabs-grid visual">
+        <div className="gp-tab-rail" role="tablist" aria-label={`Tính năng ${spec.name}`}>
+          {spec.tabs.map((tab, idx) => {
+            const active = idx === activeTabIdx;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`gp-tab-btn ${active ? 'active' : ''}`}
+                onClick={() => setActiveTabIdx(idx)}
+              >
+                <div className="gp-tab-label">{tab.title}</div>
+                {active && <p className="gp-tab-copy">{tab.desc}</p>}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className={`gp-tab-shot-stage tint-${profile.tint}`} key={activeTab.id}>
+          <div className="gp-browser-frame compact">
+            <img
+              src={media.tabImages[activeTabIdx] || media.heroImage}
+              alt={activeTab.title}
+              className="gp-browser-img"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
+  // Section D: 3-Step Numbered Horizontal Journey Strip
+  const renderWorkflowStripSection = () => (
+    <section id="sec-flow" className="gp-section gp-anchor-target">
+      <div className="gp-section-head">
+        <h2 className="gp-heading-center">{profile.workflowHeading || spec.tabsHeading}</h2>
+      </div>
+
+      <div className="gp-flow-strip">
+        {profile.workflowSteps.map((step) => (
+          <div key={step.num} className="gp-flow-step">
+            <span className="gp-flow-num tabular">{step.num}</span>
+            <h3 className="gp-flow-title">{step.title}</h3>
+            <p className="gp-flow-desc">{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
+  // Section E: Open 3-Column Typographic Pillars
+  const renderOpenPillarsSection = () => (
+    <section id="sec-pillars" className="gp-section gp-anchor-target">
+      <div className="gp-section-head">
+        <h2 className="gp-heading-center">{spec.productivityHeading}</h2>
+      </div>
+
+      <div className="gp-open-cols">
+        {spec.productivityCards.map((card, idx) => {
+          const Icon = benefitIcons[idx % benefitIcons.length];
+          return (
+            <div key={card.title} className="gp-open-col">
+              <span className="gp-open-icon">
+                <Icon size={20} />
+              </span>
+              <h3>{card.title}</h3>
+              <p>{card.desc}</p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
 
   return (
     <div className="gp-page">
-      {/* 1. Whisper-Clean Sub-Navigation (Exact Google Workspace Product Bar) */}
+      {/* 1. Whisper-Clean Product Switcher Bar */}
       <nav className="gp-topbar-nav" aria-label="Điều hướng sản phẩm lõi My iKame">
-        <Link to="/support" className="gp-back-link">
+        <Link to="/apps" className="gp-back-link">
           <ArrowLeft size={15} />
-          <span>Hệ sinh thái</span>
+          <span>Tất cả ứng dụng</span>
         </Link>
 
         <div className="gp-switcher-strip">
@@ -213,199 +384,216 @@ export const ProductDetailPage: React.FC = () => {
         </div>
       </nav>
 
-      {/* 2. Serene Google Workspace Hero (Pure White + Crisp Typography + Floating Mockup) */}
-      <section className="gp-hero">
-        <div className="gp-hero-copy">
-          <div className="gp-product-lockup">
-            <OfficialAppGlyph brandId={spec.brandId} size={34} />
-            <span>{spec.name}</span>
-          </div>
-
-          <h1 className="gp-hero-title">{spec.heroTitle}</h1>
-          <p className="gp-hero-sub">{spec.heroSubtitle}</p>
-
-          <div className="gp-hero-actions">
-            <button type="button" className="gp-btn-primary" onClick={handleOpenProduct}>
-              Mở {spec.name} {spec.internalRoute ? <ArrowRight size={16} /> : <ExternalLink size={15} />}
-            </button>
-            <button
-              type="button"
-              className="gp-btn-outline"
-              onClick={() => openAiWithPrompt(spec.aiPrompt)}
-            >
-              Hỏi AI về {spec.name}
-            </button>
-            {!isFixedTopbar && (
-              <button
-                type="button"
-                className={`gp-btn-ghost-pin ${isPinnedTopbar ? 'pinned' : ''}`}
-                title={
-                  isPinnedTopbar
-                    ? 'Đang ghim trên thanh Topbar · Bấm để gỡ'
-                    : `Ghim lên thanh Topbar (${topbarPinnedIds.length}/${maxTopbarPins})`
-                }
-                onClick={() => toggleTopbarPin(spec.appId, spec.name)}
-              >
-                <Pin size={14} fill={isPinnedTopbar ? 'currentColor' : 'none'} />
-                <span>{isPinnedTopbar ? 'Đã ghim' : 'Ghim Topbar'}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Pure Neutral #F8F9FA Stage — Zero Gradients */}
-        <div className="gp-stage-canvas">
-          <ProductHeroIllustration brandId={spec.brandId} />
-        </div>
-      </section>
-
-      {/* 3. Alternating Clean Feature Spotlight (Like Google Calendar "Gemini trong Gmail") */}
-      <section className="gp-split">
-        <div className="gp-stage-canvas">
-          <div className="gp-mock-frame">
-            <div className="gp-mock-header">
-              <span className="gp-mock-title">{spec.spotlightEyebrow}</span>
-              <Clock size={14} style={{ color: '#5F6368' }} />
+      {/* 2. Distinct Visual-First Hero per Google Archetype */}
+      {profile.archetype === 'chrome' && (
+        <section className="gp-hero-centered">
+          <OfficialAppGlyph brandId={spec.brandId} size={56} />
+          <h1 className="gp-hero-title centered">{spec.heroTitle}</h1>
+          <p className="gp-hero-sub centered">{spec.heroSubtitle}</p>
+          {renderHeroActions(true)}
+          <div className={`gp-hero-showcase-frame tint-${profile.tint}`}>
+            <div className="gp-browser-frame">
+              <div className="gp-browser-chrome" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <div className="gp-browser-url">{spec.name} · My iKame</div>
+              </div>
+              <img
+                src={media.heroImage}
+                alt={media.heroCaption}
+                className="gp-browser-img"
+              />
             </div>
-            {spec.spotlightBullets.map((b, idx) => (
-              <div key={idx} className="gp-mock-bullet">
-                <span className="gp-bullet-check">
-                  <Check size={12} />
-                </span>
-                <span>{b}</span>
-              </div>
-            ))}
           </div>
-        </div>
+        </section>
+      )}
 
-        <div className="gp-split-copy">
-          <span className="gp-eyebrow">{spec.spotlightEyebrow}</span>
-          <h2 className="gp-heading-left">{spec.spotlightTitle}</h2>
-          <p className="gp-body-text">{spec.spotlightDesc}</p>
-        </div>
-      </section>
-
-      {/* 4. Signature Google Calendar Interactive 3-Tab Showcase */}
-      <section className="gp-section">
-        <div className="gp-section-head">
-          <h2 className="gp-heading-center">{spec.tabsHeading}</h2>
-        </div>
-
-        <div className="gp-tabs-grid">
-          <div className="gp-tab-rail" role="tablist" aria-label={`Tính năng ${spec.name}`}>
-            {spec.tabs.map((tab, idx) => {
-              const active = idx === activeTabIdx;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={`gp-tab-btn ${active ? 'active' : ''}`}
-                  onClick={() => setActiveTabIdx(idx)}
-                >
-                  <div className="gp-tab-label">{tab.title}</div>
-                  {active && <p className="gp-tab-copy">{tab.desc}</p>}
-                </button>
-              );
-            })}
+      {profile.archetype === 'docs' && (
+        <section className="gp-hero">
+          <div className="gp-hero-copy">
+            <div className="gp-product-lockup">
+              <OfficialAppGlyph brandId={spec.brandId} size={34} />
+              <span>{spec.name}</span>
+            </div>
+            <h1 className="gp-hero-title">{spec.heroTitle}</h1>
+            <p className="gp-hero-sub">{spec.heroSubtitle}</p>
+            {renderHeroActions(false)}
           </div>
+          <div className={`gp-hero-split-shot tint-${profile.tint}`}>
+            <div className="gp-browser-frame compact">
+              <img
+                src={media.heroImage}
+                alt={media.heroCaption}
+                className="gp-browser-img"
+              />
+            </div>
+          </div>
+        </section>
+      )}
 
-          <div className="gp-stage-canvas" key={activeTab.id}>
-            <div className="gp-mock-frame">
-              <div className="gp-mock-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <OfficialAppGlyph brandId={spec.brandId} size={18} />
-                  <span className="gp-mock-title">{activeTab.previewHeadline}</span>
-                </div>
-                <span className="gp-mock-pill">{activeTab.previewBadge}</span>
-              </div>
-
-              {activeTab.previewRows.map((row) => (
-                <div key={row.label} className="gp-mock-row">
-                  <div>
-                    <div className="gp-mock-row-title">{row.label}</div>
-                    <div className="gp-mock-row-sub">{row.meta}</div>
-                  </div>
-                  <span className="gp-mock-pill">{row.status}</span>
+      {profile.archetype === 'gmail' && (
+        <section className="gp-hero">
+          <div className="gp-hero-copy">
+            <div className="gp-product-lockup">
+              <OfficialAppGlyph brandId={spec.brandId} size={34} />
+              <span>{spec.name}</span>
+            </div>
+            <h1 className="gp-hero-title">{spec.heroTitle}</h1>
+            <p className="gp-hero-sub">{spec.heroSubtitle}</p>
+            {renderHeroActions(false)}
+            <div className="gp-inline-stats-row">
+              {spec.heroMetrics.map((m) => (
+                <div key={m.label}>
+                  <strong>{m.value}</strong>
+                  <span>{m.label}</span>
                 </div>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+          <div className={`gp-hero-split-shot tint-${profile.tint}`}>
+            <div className="gp-browser-frame compact">
+              <img
+                src={media.heroImage}
+                alt={media.heroCaption}
+                className="gp-browser-img"
+              />
+            </div>
+          </div>
+        </section>
+      )}
 
-      {/* 5. Pure Open 3-Column Benefits (Exact Google Calendar "Tối đa hoá năng suất" — NO heavy boxes!) */}
-      <section className="gp-section">
+      {/* 3. Signature Google Floating Sticky Pill Anchor Bar */}
+      {renderFloatingAnchorBar()}
+
+      {/* 4. Varied, Visual-First Section Cadence per Archetype */}
+      {profile.archetype === 'chrome' && (
+        <>
+          {resolvedId === 'icheck' || resolvedId === 'iwiki' || resolvedId === 'hris'
+            ? renderInteractiveStageSection()
+            : renderVisualHeroStage()}
+          {renderVisualBentoSection(false)}
+          {renderWorkflowStripSection()}
+          {renderOpenPillarsSection()}
+        </>
+      )}
+
+      {profile.archetype === 'docs' && (
+        <>
+          {resolvedId === 'igoal' ? renderInteractiveStageSection() : renderVisualHeroStage()}
+          {renderVisualAccordionTabsSection()}
+          {renderVisualBentoSection(true)}
+          {renderOpenPillarsSection()}
+        </>
+      )}
+
+      {profile.archetype === 'gmail' && (
+        <>
+          {renderVisualBentoSection(true)}
+          {resolvedId === 'icom' ? renderInteractiveStageSection() : renderVisualAccordionTabsSection()}
+          {renderWorkflowStripSection()}
+        </>
+      )}
+
+      {/* 5. Google Workspace 2-Column FAQ + Support Cards Rail */}
+      <section id="sec-faq" className="gp-section gp-anchor-target">
         <div className="gp-section-head">
-          <h2 className="gp-heading-center">{spec.productivityHeading}</h2>
+          <h2 className="gp-heading-center">Bạn muốn tìm hiểu về {spec.name}?</h2>
+          <p className="gp-faq-sub">Hãy xem phần Câu hỏi thường gặp để tìm hiểu thêm.</p>
         </div>
 
-        <div className="gp-open-cols">
-          {spec.productivityCards.map((card, idx) => {
-            const Icon = benefitIcons[idx % benefitIcons.length];
-            return (
-              <div key={card.title} className="gp-open-col">
-                <span className="gp-open-icon">
-                  <Icon size={20} />
-                </span>
-                <h3>{card.title}</h3>
-                <p>{card.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+        <div className="gp-faq-layout">
+          <div className="gp-faq-col">
+            <div className="gp-faq-toolbar">
+              <button
+                type="button"
+                className="gp-faq-expand-all"
+                onClick={toggleAllFaqs}
+              >
+                <span>{allFaqsExpanded ? 'Thu gọn tất cả' : 'Mở rộng tất cả'}</span>
+                <ChevronsUpDown size={14} />
+              </button>
+            </div>
 
-      {/* 6. Clean Hairline FAQ Accordion */}
-      <section className="gp-section">
-        <div className="gp-section-head">
-          <h2 className="gp-heading-center">Câu hỏi thường gặp về {spec.name}</h2>
-        </div>
+            <div className="gp-faq-clean">
+              {spec.faqs.map((faq, idx) => {
+                const open = expandedFaqs.includes(idx);
+                return (
+                  <div key={faq.q} className="gp-faq-item">
+                    <button
+                      type="button"
+                      className="gp-faq-trigger"
+                      aria-expanded={open}
+                      onClick={() => toggleFaq(idx)}
+                    >
+                      <span>{faq.q}</span>
+                      <ChevronDown
+                        size={18}
+                        className={`gp-faq-chevron ${open ? 'open' : ''}`}
+                      />
+                    </button>
+                    {open && <div className="gp-faq-answer">{faq.a}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
-        <div className="gp-faq-clean">
-          {spec.faqs.map((faq, idx) => {
-            const open = openFaqIdx === idx;
-            return (
-              <div key={faq.q} className="gp-faq-item">
+          <aside className="gp-help-rail" aria-label={`Hỗ trợ cho ${spec.name}`}>
+            <div className="gp-help-card">
+              <h3 className="gp-help-title">Bạn cần được trợ giúp thêm?</h3>
+              <p className="gp-help-desc">
+                Duyệt xem hướng dẫn từng bước, quy định và mẹo sử dụng hiệu quả cho {spec.name}.
+              </p>
+              <Link to={spec.guidelineRoute} className="gp-help-btn">
+                Guideline {spec.name}
+              </Link>
+            </div>
+
+            <div className="gp-help-card">
+              <h3 className="gp-help-title">Gửi yêu cầu hỗ trợ</h3>
+              <p className="gp-help-desc">
+                Liên hệ trực tiếp đội ngũ {spec.supportTeam} qua kênh Slack hoặc gửi ticket hỗ trợ kỹ thuật.
+              </p>
+              <div className="gp-help-actions">
                 <button
                   type="button"
-                  className="gp-faq-trigger"
-                  aria-expanded={open}
-                  onClick={() => setOpenFaqIdx(open ? null : idx)}
+                  className="gp-help-btn"
+                  onClick={handleOpenSlackSupport}
                 >
-                  <span>{faq.q}</span>
-                  <ChevronDown
-                    size={18}
-                    style={{
-                      flexShrink: 0,
-                      transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 180ms ease',
-                      color: 'var(--text-tertiary)',
-                    }}
-                  />
+                  <MessageSquare size={13.5} />
+                  <span>Slack {spec.slackChannel}</span>
                 </button>
-                {open && <div className="gp-faq-answer">{faq.a}</div>}
+                <button
+                  type="button"
+                  className="gp-help-btn"
+                  onClick={handleOpenSupportTicket}
+                >
+                  <Ticket size={13.5} />
+                  <span>Tạo ticket hỗ trợ</span>
+                </button>
               </div>
-            );
-          })}
+            </div>
+          </aside>
         </div>
       </section>
 
-      {/* 7. Serene Closing CTA on Pure Neutral Surface */}
+      {/* 6. Role-Specific Closing CTA (Google Calendar Signature Rhythm) */}
       <section className="gp-closing-clean">
-        <OfficialAppGlyph brandId={spec.brandId} size={44} />
-        <h2 className="gp-heading-center">{spec.closingHeadline}</h2>
-        <p className="gp-body-text" style={{ textAlign: 'center', maxWidth: 480, margin: 0 }}>
-          {spec.closingSub}
-        </p>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
+        <OfficialAppGlyph brandId={spec.brandId} size={52} />
+        <h2 className="gp-closing-title">{spec.closingHeadline}</h2>
+        <div className="gp-closing-actions">
           <button type="button" className="gp-btn-primary" onClick={handleOpenProduct}>
-            Mở {spec.name} ngay {spec.internalRoute ? <ArrowRight size={16} /> : <ExternalLink size={15} />}
+            {spec.closingPrimaryLabel}{' '}
+            {spec.internalRoute ? <ArrowRight size={15} /> : <ExternalLink size={14} />}
           </button>
-          <Link to="/apps" className="gp-btn-outline">
-            Xem tất cả ứng dụng
-          </Link>
+          <button
+            type="button"
+            className="gp-btn-outline gp-closing-secondary"
+            onClick={handleClosingSecondary}
+          >
+            {spec.closingSecondaryLabel}
+          </button>
         </div>
       </section>
     </div>

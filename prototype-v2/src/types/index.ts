@@ -99,6 +99,35 @@ export interface PersonProfile {
 
 export type FeedPostKind = 'official' | 'community' | 'kudos' | 'lifecycle';
 
+export type FeedMediaType = 'photo' | 'album' | 'video' | 'poll' | 'event';
+
+export interface FeedAlbumPhoto {
+  url: string;
+  caption?: string;
+}
+
+export interface FeedVideoMedia {
+  posterUrl: string;
+  duration: string;
+  title: string;
+  views: number;
+  summary?: string;
+  chapters?: { time: string; label: string }[];
+}
+
+export interface FeedPollOption {
+  id: string;
+  label: string;
+  baseVotes: number;
+  votedBy: string[];
+}
+
+export interface FeedPollMedia {
+  question?: string;
+  closesAt: string;
+  options: FeedPollOption[];
+}
+
 export interface FeedComment {
   id: string;
   authorId: string;
@@ -112,9 +141,16 @@ export interface FeedComment {
 export interface FeedPost {
   id: string;
   kind: FeedPostKind;
+  mediaType?: FeedMediaType;
   title?: string;
   summary?: string;
   content: string;
+  imageUrl?: string;
+  imageCaption?: string;
+  album?: FeedAlbumPhoto[];
+  video?: FeedVideoMedia;
+  poll?: FeedPollMedia;
+  eventId?: string;
   keyTakeaways?: string[];
   actionRequiredText?: string;
   whyYouSeeThis?: string;
@@ -172,7 +208,8 @@ export interface EventItem {
   agenda: { time: string; title: string; speaker?: string }[];
   coverGradient: string;
   coverAccent: string;
-  albumPhotos?: { id: string; caption: string; tone: string; photographer: string }[];
+  coverImage?: string;
+  albumPhotos?: { id: string; caption: string; tone: string; photographer: string; imageUrl?: string }[];
   driveUrl?: string;
   surveySubmittedBy: string[];
   surveyAvgScore?: number;
@@ -216,7 +253,14 @@ export interface WorkRequest {
   id: string;
   personId: string;
   personName: string;
-  type: 'Nghỉ phép' | 'WFH' | 'Quên chấm công' | 'Đi muộn / Về sớm' | 'Thiết bị / IT' | 'Đặt phòng họp';
+  type:
+    | 'Nghỉ phép'
+    | 'WFH'
+    | 'Quên chấm công'
+    | 'Đi muộn / Về sớm'
+    | 'Thiết bị / IT'
+    | 'Thanh toán / Tạm ứng'
+    | 'Đặt phòng họp';
   summary: string;
   dateRange: string;
   reason: string;
@@ -224,6 +268,10 @@ export interface WorkRequest {
   createdAt: string;
   sourceTool: string;
   reviewerNote?: string;
+  approverName?: string;
+  slaLabel?: string;
+  amountLabel?: string;
+  priority?: 'Cao' | 'Trung bình' | 'Thấp';
 }
 
 export interface ObjectiveItem {

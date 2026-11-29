@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, LayoutGrid, List, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, LayoutGrid, List, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { evaluateEarlySignal } from '../lib/signals';
 import { Avatar } from '../components/UI';
@@ -37,9 +37,6 @@ export const ManagerTeamPage: React.FC = () => {
             Phạm vi quản lý đồng bộ HRIS của {currentPerson.name} · Không hiển thị dữ liệu lương hay thông tin nhạy cảm
           </p>
         </div>
-        <span className="m3-mini-pill success" style={{ height: 28, padding: '0 12px', fontSize: 12 }}>
-          <ShieldCheck size={13} /> HRIS Manager Scope
-        </span>
       </header>
 
       {/* M3 Filter Chips + Pill Search + Segmented View Mode */}

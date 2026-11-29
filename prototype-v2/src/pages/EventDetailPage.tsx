@@ -1,20 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Calendar,
   CalendarPlus,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   ExternalLink,
-  Image,
+  Image as ImageIcon,
   MapPin,
   Star,
   Users,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { downloadEventIcs } from '../lib/signals';
-import { Avatar, Modal } from '../components/UI';
+import { FEED_MEDIA } from '../lib/feedMedia';
+import { Avatar } from '../components/UI';
 
 export const EventDetailPage: React.FC = () => {
   const { id } = useParams();
@@ -22,75 +26,128 @@ export const EventDetailPage: React.FC = () => {
   const [rating, setRating] = useState(5);
   const [favoritePart, setFavoritePart] = useState('Không khí gắn kết & tổ chức chỉn chu');
   const [suggestion, setSuggestion] = useState('');
-  const [lightboxPhoto, setLightboxPhoto] = useState<{ caption: string; tone: string; photographer: string } | null>(null);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const ev = events.find((e) => e.id === id);
+
+  useEffect(() => {
+    if (lightboxIdx === null || !ev?.albumPhotos?.length) return;
+    const total = ev.albumPhotos.length;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      if (e.key === 'ArrowRight') setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % total));
+      if (e.key === 'ArrowLeft') setLightboxIdx((prev) => (prev === null ? null : (prev - 1 + total) % total));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx, ev]);
+
   if (!ev) {
     return (
-      <div className="card empty-state">
-        <h2>Không tìm thấy sự kiện</h2>
-        <Link to="/events" className="btn btn-secondary">
-          Quay lại danh sách sự kiện
-        </Link>
+      <div className="gev-page">
+        <div className="gev-section-card" style={{ alignItems: 'center', textAlign: 'center', padding: '48px 24px' }}>
+          <h2 style={{ margin: 0 }}>Không tìm thấy sự kiện</h2>
+          <Link to="/events" className="btn btn-secondary">
+            Quay lại danh sách sự kiện
+          </Link>
+        </div>
       </div>
     );
   }
 
   const isReg = ev.registeredIds.includes(currentPerson.id);
   const isWait = ev.waitlistIds.includes(currentPerson.id);
-  const seatsLeft = Math.max(0, ev.capacity - ev.registeredIds.length);
+  const displayRegCount = Math.min(
+    ev.capacity,
+    (ev.id === 'ev-yearend-2026' ? 157 : ev.id === 'ev-autumn-run' ? 136 : 0) + ev.registeredIds.length
+  );
+  const seatsLeft = Math.max(0, ev.capacity - displayRegCount);
+  const seatPct = Math.min(100, Math.round((displayRegCount / ev.capacity) * 100));
   const surveyDone = ev.surveySubmittedBy.includes(currentPerson.id);
-  const attendees = ev.registeredIds.map((pid) => people.find((p) => p.id === pid)).filter(Boolean);
-  const related = (ev.relatedEventIds || []).map((rid) => events.find((e) => e.id === rid)).filter(Boolean);
+  const attendees = ev.registeredIds
+    .map((pid) => people.find((p) => p.id === pid))
+    .filter(Boolean);
+  const related = (ev.relatedEventIds || [])
+    .map((rid) => events.find((e) => e.id === rid))
+    .filter(Boolean);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div className="gev-page">
       <Link to="/events" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }}>
         <ArrowLeft size={15} /> Quay lại Sự kiện
       </Link>
 
-      {/* Hero Cover */}
-      <section
-        style={{
-          borderRadius: 'var(--r-16)',
-          background: ev.coverGradient,
-          color: '#ffffff',
-          padding: '28px 28px',
-        }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-          <span style={{ background: 'rgba(255,255,255,0.2)', padding: '3px 10px', borderRadius: 'var(--r-full)', fontSize: 12, fontWeight: 600 }}>
-            {ev.format}
-          </span>
-          {ev.status === 'cancelled' && <span className="badge badge-error">Đã huỷ / Dời lịch</span>}
-          {ev.status === 'ongoing' && <span className="badge badge-success">Đang diễn ra</span>}
-          {ev.status === 'past' && <span className="badge badge-neutral">Đã kết thúc</span>}
+      {/* Editorial Photo Hero */}
+      <section className="gev-detail-hero">
+        <img src={ev.coverImage || FEED_MEDIA.summitHero} alt={ev.title} />
+        <div className="gev-detail-hero-scrim" />
+        <div className="gev-detail-hero-content">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, opacity: 0.92 }}>
+            <span>{ev.format}</span>
+            <span>·</span>
+            <span>{ev.organizer}</span>
+            {ev.status === 'ongoing' && (
+              <>
+                <span>·</span>
+                <span style={{ color: '#86efac', fontWeight: 600 }}>Đang diễn ra</span>
+              </>
+            )}
+            {ev.status === 'past' && (
+              <>
+                <span>·</span>
+                <span>Đã kết thúc</span>
+              </>
+            )}
+            {ev.status === 'cancelled' && (
+              <>
+                <span>·</span>
+                <span style={{ color: '#fca5a5', fontWeight: 600 }}>Đã dời lịch</span>
+              </>
+            )}
+          </div>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 600, lineHeight: 1.25, letterSpacing: '-0.02em' }}>
+            {ev.title}
+          </h1>
+          <p style={{ margin: 0, fontSize: 15, opacity: 0.92, lineHeight: 1.55 }}>{ev.tagline}</p>
         </div>
-        <h1 style={{ margin: '0 0 8px', fontSize: 26, fontWeight: 700, lineHeight: 1.25 }}>{ev.title}</h1>
-        <p style={{ margin: 0, fontSize: 14.5, opacity: 0.92, maxWidth: 680 }}>{ev.tagline}</p>
       </section>
 
-      <div className="layout-with-rail">
+      <div className="gev-detail-grid">
         {/* Main Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <section className="card">
-            <h2 className="card-title" style={{ marginBottom: 10 }}>Giới thiệu sự kiện</h2>
-            <div className="prose-body">{ev.description}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+          <section className="gev-section-card">
+            <h2 className="gfeed-rail-title" style={{ fontSize: 17 }}>
+              Giới thiệu sự kiện
+            </h2>
+            <p style={{ margin: 0, fontSize: 14.5, color: 'var(--text-primary)', lineHeight: 1.7 }}>
+              {ev.description}
+            </p>
           </section>
 
           {ev.agenda.length > 0 && (
-            <section className="card">
-              <h2 className="card-title" style={{ marginBottom: 14 }}>Lịch trình (Agenda)</h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <section className="gev-section-card">
+              <h2 className="gfeed-rail-title" style={{ fontSize: 17 }}>
+                Lịch trình (Agenda)
+              </h2>
+              <div className="gev-agenda-list">
                 {ev.agenda.map((item, idx) => (
-                  <div key={idx} className="card-sunk" style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                    <span className="tabular" style={{ fontWeight: 700, fontSize: 13, color: 'var(--brand-primary-fg)', minWidth: 46 }}>
+                  <div key={idx} className="gev-agenda-row">
+                    <span
+                      className="tabular"
+                      style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--brand-primary-fg)', paddingTop: 1 }}
+                    >
                       {item.time}
                     </span>
+                    <div className="gev-agenda-dot-col">
+                      <span className="gev-agenda-dot" />
+                      {idx < ev.agenda.length - 1 && <span className="gev-agenda-line" />}
+                    </div>
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)' }}>{item.title}</div>
+                      <div style={{ fontWeight: 600, fontSize: 14.5, color: 'var(--text-strong)', lineHeight: 1.4 }}>
+                        {item.title}
+                      </div>
                       {item.speaker && (
-                        <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                        <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 3 }}>
                           Diễn giả: {item.speaker}
                         </div>
                       )}
@@ -101,15 +158,17 @@ export const EventDetailPage: React.FC = () => {
             </section>
           )}
 
-          {/* Post-event Photo Album (EV-5) */}
-          {ev.status === 'past' && ev.albumPhotos && (
-            <section className="card">
-              <div className="card-header">
+          {/* Post-event Real Photo Album Collage */}
+          {ev.status === 'past' && ev.albumPhotos && ev.albumPhotos.length > 0 && (
+            <section className="gev-section-card">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                 <div>
-                  <h2 className="card-title">
-                    <Image size={16} /> Album ảnh sự kiện ({ev.albumPhotos.length} bộ nổi bật)
+                  <h2 className="gfeed-rail-title" style={{ fontSize: 17 }}>
+                    <ImageIcon size={17} style={{ color: 'var(--brand-primary-fg)' }} /> Album ảnh sự kiện ({ev.albumPhotos.length} ảnh nổi bật)
                   </h2>
-                  <p className="card-subtitle">Gắn trực tiếp vào trang sự kiện thay cho link Drive rời rạc</p>
+                  <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+                    Bấm vào bất kỳ ảnh nào để phóng to toàn màn hình
+                  </p>
                 </div>
                 {ev.driveUrl && (
                   <a href={ev.driveUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
@@ -117,57 +176,42 @@ export const EventDetailPage: React.FC = () => {
                   </a>
                 )}
               </div>
-              <div className="grid-2" style={{ gap: 12 }}>
-                {ev.albumPhotos.map((ph) => (
+
+              <div className="gfeed-album-grid">
+                {ev.albumPhotos.map((ph, idx) => (
                   <button
                     key={ph.id}
                     type="button"
-                    onClick={() => setLightboxPhoto(ph)}
-                    style={{
-                      border: '1px solid var(--border-primary)',
-                      borderRadius: 'var(--r-12)',
-                      overflow: 'hidden',
-                      padding: 0,
-                      textAlign: 'left',
-                      background: 'var(--bg-surface)',
-                    }}
+                    className="gfeed-album-tile"
+                    onClick={() => setLightboxIdx(idx)}
+                    aria-label={ph.caption}
                   >
-                    <div
-                      style={{
-                        height: 124,
-                        background: ph.tone,
-                        display: 'flex',
-                        alignItems: 'flex-end',
-                        padding: 12,
-                        color: '#fff',
-                        fontWeight: 600,
-                        fontSize: 12,
-                      }}
-                    >
-                      📸 {ph.photographer}
-                    </div>
-                    <div style={{ padding: '10px 12px', fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
-                      {ph.caption}
-                    </div>
+                    <img
+                      src={ph.imageUrl || FEED_MEDIA.album1}
+                      alt={ph.caption}
+                      loading="lazy"
+                    />
                   </button>
                 ))}
               </div>
             </section>
           )}
 
-          {/* Quick 3-question Post-event Survey (EV-6) */}
+          {/* Post-event 1-minute Survey */}
           {ev.status === 'past' && (
-            <section className="card">
-              <div className="card-header">
-                <div>
-                  <h2 className="card-title">Khảo sát nhanh sau sự kiện (1 phút · 3 câu)</h2>
-                  <p className="card-subtitle">Tự động nhắc trong vòng 3 ngày sau sự kiện · Điểm hiện tại {ev.surveyAvgScore}/5</p>
-                </div>
+            <section className="gev-section-card">
+              <div>
+                <h2 className="gfeed-rail-title" style={{ fontSize: 17 }}>
+                  Khảo sát nhanh sau sự kiện (1 phút)
+                </h2>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+                  Điểm hài lòng hiện tại: <strong>{ev.surveyAvgScore || 4.8}/5</strong>
+                </p>
               </div>
 
               {surveyDone ? (
-                <div className="banner" style={{ background: 'var(--success-bg)', borderColor: 'var(--success-border)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--success-fg)', fontWeight: 600 }}>
+                <div className="gfeed-ack-strip acked">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--success-fg)', fontWeight: 600, fontSize: 13.5 }}>
                     <CheckCircle2 size={17} /> Bạn đã hoàn thành khảo sát cho sự kiện này. Cảm ơn đóng góp của bạn!
                   </div>
                 </div>
@@ -177,7 +221,7 @@ export const EventDetailPage: React.FC = () => {
                     e.preventDefault();
                     submitEventSurvey(ev.id, rating, `${favoritePart} | ${suggestion}`);
                   }}
-                  style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
                 >
                   <div>
                     <label className="field-label">1. Mức độ hài lòng chung của bạn?</label>
@@ -189,7 +233,11 @@ export const EventDetailPage: React.FC = () => {
                           className={`btn btn-sm ${rating >= star ? 'btn-secondary' : 'btn-ghost'}`}
                           onClick={() => setRating(star)}
                         >
-                          <Star size={14} fill={rating >= star ? 'var(--warning-solid)' : 'none'} style={{ color: rating >= star ? 'var(--warning-solid)' : undefined }} />
+                          <Star
+                            size={14}
+                            fill={rating >= star ? 'var(--warning-solid)' : 'none'}
+                            style={{ color: rating >= star ? 'var(--warning-solid)' : undefined }}
+                          />
                           {star}
                         </button>
                       ))}
@@ -214,7 +262,7 @@ export const EventDetailPage: React.FC = () => {
                   </div>
                   <div>
                     <button type="submit" className="btn btn-primary">
-                      Gửi khảo sát (1 phút)
+                      Gửi khảo sát
                     </button>
                   </div>
                 </form>
@@ -223,40 +271,49 @@ export const EventDetailPage: React.FC = () => {
           )}
         </div>
 
-        {/* Right Fact Sheet & RSVP Card (EV-2, EV-3, EV-4) */}
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div className="card">
-            <h2 className="card-title" style={{ marginBottom: 12 }}>Thông tin tham dự</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13, marginBottom: 16 }}>
-              <div style={{ display: 'flex', gap: 9 }}>
-                <Calendar size={16} style={{ color: 'var(--text-tertiary)', flexShrink: 0, marginTop: 2 }} />
+        {/* Sticky Right Fact Sheet & RSVP Rail */}
+        <aside className="gfeed-rail">
+          <div className="gfeed-rail-card">
+            <h2 className="gfeed-rail-title">Thông tin tham dự</h2>
+
+            <div className="gev-meta-list" style={{ gap: 14 }}>
+              <div className="gev-meta-row" style={{ alignItems: 'flex-start' }}>
+                <Calendar size={16} style={{ marginTop: 2 }} />
                 <div>
                   <div style={{ fontWeight: 600, color: 'var(--text-strong)' }}>{ev.dateLabel}</div>
-                  <div style={{ color: 'var(--text-secondary)' }}>{ev.timeLabel}</div>
+                  <div style={{ fontSize: 12.5 }}>{ev.timeLabel}</div>
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: 9 }}>
-                <MapPin size={16} style={{ color: 'var(--text-tertiary)', flexShrink: 0, marginTop: 2 }} />
+              <div className="gev-meta-row" style={{ alignItems: 'flex-start' }}>
+                <MapPin size={16} style={{ marginTop: 2 }} />
                 <div>
                   <div style={{ fontWeight: 600, color: 'var(--text-strong)' }}>{ev.location}</div>
-                  <div style={{ color: 'var(--text-secondary)' }}>Ban tổ chức: {ev.organizer}</div>
+                  <div style={{ fontSize: 12.5 }}>Ban tổ chức: {ev.organizer}</div>
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: 9 }}>
-                <Users size={16} style={{ color: 'var(--text-tertiary)', flexShrink: 0, marginTop: 2 }} />
-                <div className="tabular">
-                  <div style={{ fontWeight: 600, color: 'var(--text-strong)' }}>
-                    {ev.registeredIds.length}/{ev.capacity} người đã đăng ký
+              <div className="gev-meta-row" style={{ alignItems: 'flex-start' }}>
+                <Users size={16} style={{ marginTop: 2 }} />
+                <div style={{ flex: 1 }}>
+                  <div className="tabular" style={{ fontWeight: 600, color: 'var(--text-strong)' }}>
+                    {displayRegCount}/{ev.capacity} người đã đăng ký
                   </div>
-                  <div style={{ color: 'var(--text-secondary)' }}>
-                    {seatsLeft > 0 ? `Còn ${seatsLeft} chỗ` : `Hết chỗ (${ev.waitlistIds.length} người chờ)`} · Hạn {ev.rsvpDeadline}
+                  <div style={{ fontSize: 12.5, marginBottom: 6 }}>
+                    {seatsLeft > 0
+                      ? `Còn ${seatsLeft} chỗ · Hạn ${ev.rsvpDeadline}`
+                      : `Hết chỗ (${ev.waitlistIds.length} người chờ)`}
+                  </div>
+                  <div className="gev-seat-bar">
+                    <div
+                      className={`gev-seat-fill ${seatsLeft === 0 ? 'full' : ''}`}
+                      style={{ width: `${Math.max(8, seatPct)}%` }}
+                    />
                   </div>
                 </div>
               </div>
             </div>
 
             {ev.status === 'upcoming' || ev.status === 'ongoing' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 4 }}>
                 <button
                   type="button"
                   className={`btn ${isReg || isWait ? 'btn-secondary' : 'btn-primary'}`}
@@ -274,49 +331,56 @@ export const EventDetailPage: React.FC = () => {
                 {isReg && (
                   <button
                     type="button"
-                    className="btn btn-dim"
-                    style={{ width: '100%' }}
+                    className="btn btn-ghost"
+                    style={{ width: '100%', border: '1px solid var(--border-primary)' }}
                     onClick={() => downloadEventIcs(ev)}
                   >
-                    <CalendarPlus size={15} /> Thêm vào lịch (.ics)
+                    <CalendarPlus size={15} /> Thêm vào Google Calendar (.ics)
                   </button>
                 )}
                 {isReg && (
-                  <div style={{ fontSize: 11.5, color: 'var(--success-fg)', display: 'flex', alignItems: 'center', gap: 5, justifyContent: 'center' }}>
+                  <div style={{ fontSize: 12, color: 'var(--success-fg)', display: 'flex', alignItems: 'center', gap: 5, justifyContent: 'center' }}>
                     <Clock size={12} /> Tự động nhắc trước sự kiện 1 ngày
                   </div>
                 )}
               </div>
             ) : ev.status === 'cancelled' ? (
-              <div className="badge badge-error" style={{ width: '100%', justifyContent: 'center', height: 32 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--error-fg)', textAlign: 'center', padding: '10px 12px', borderRadius: 12, background: 'var(--error-bg)' }}>
                 Sự kiện đã tạm huỷ / dời lịch
               </div>
             ) : null}
           </div>
 
-          <div className="card-compact">
-            <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)', marginBottom: 10 }}>
-              Đồng nghiệp tham gia ({attendees.length})
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {/* Attendees */}
+          <div className="gfeed-rail-card">
+            <h2 className="gfeed-rail-title">Đồng nghiệp tham gia ({attendees.length})</h2>
+            <div className="gfeed-rail-list">
               {attendees.map((p) => (
-                <span key={p!.id} className="badge badge-neutral" style={{ height: 28, paddingLeft: 4, gap: 6 }}>
-                  <Avatar person={p!} size={20} /> {p!.name}
-                </span>
+                <div key={p!.id} className="gfeed-rail-row" style={{ padding: '9px 0' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <Avatar person={p!} size={30} />
+                    <div>
+                      <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)' }}>{p!.name}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{p!.team}</div>
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
 
           {related.length > 0 && (
-            <div className="card-compact">
-              <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)', marginBottom: 8 }}>
-                Sự kiện liên quan
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="gfeed-rail-card">
+              <h2 className="gfeed-rail-title">Sự kiện liên quan</h2>
+              <div className="gfeed-rail-list">
                 {related.map((rel) => (
-                  <Link key={rel!.id} to={`/events/${rel!.id}`} className="card-sunk" style={{ display: 'block' }}>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)' }}>{rel!.title}</div>
-                    <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{rel!.dateLabel}</div>
+                  <Link key={rel!.id} to={`/events/${rel!.id}`} className="gfeed-rail-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 3 }}>
+                    <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)', lineHeight: 1.35 }}>
+                      {rel!.title}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
+                      {rel!.dateLabel} · {rel!.format}
+                    </div>
                   </Link>
                 ))}
               </div>
@@ -325,39 +389,98 @@ export const EventDetailPage: React.FC = () => {
         </aside>
       </div>
 
-      {/* Lightbox Modal for Photo Album */}
-      <Modal
-        open={Boolean(lightboxPhoto)}
-        onClose={() => setLightboxPhoto(null)}
-        title="Xem ảnh sự kiện"
-        subtitle={lightboxPhoto?.photographer}
-      >
-        {lightboxPhoto && (
-          <div>
-            <div
+      {/* Full-Screen Photo Album Lightbox */}
+      {lightboxIdx !== null && ev.albumPhotos && ev.albumPhotos[lightboxIdx] && (
+        <div
+          className="gfeed-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xem ảnh sự kiện"
+          onClick={() => setLightboxIdx(null)}
+        >
+          <div
+            style={{
+              position: 'absolute',
+              top: 20,
+              left: 24,
+              right: 24,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              color: '#ffffff',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="tabular" style={{ fontSize: 13.5, fontWeight: 600 }}>
+              {lightboxIdx + 1} / {ev.albumPhotos.length} · {ev.albumPhotos[lightboxIdx].photographer}
+            </span>
+            <button
+              type="button"
+              onClick={() => setLightboxIdx(null)}
               style={{
-                height: 240,
-                borderRadius: 'var(--r-12)',
-                background: lightboxPhoto.tone,
-                display: 'flex',
+                width: 38,
+                height: 38,
+                borderRadius: 999,
+                border: '1px solid rgba(255,255,255,0.2)',
+                background: 'rgba(255,255,255,0.1)',
+                color: '#ffffff',
+                display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#fff',
-                fontWeight: 700,
-                fontSize: 18,
-                padding: 20,
-                textAlign: 'center',
-                marginBottom: 12,
               }}
+              aria-label="Đóng"
             >
-              {lightboxPhoto.caption}
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-              Nguồn: Album chính thức My iKame Events · {lightboxPhoto.photographer}
-            </div>
+              <X size={18} />
+            </button>
           </div>
-        )}
-      </Modal>
+
+          <div className="gfeed-lightbox-stage" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="gfeed-lightbox-nav prev"
+              onClick={() =>
+                setLightboxIdx((prev) =>
+                  prev === null ? null : (prev - 1 + ev.albumPhotos!.length) % ev.albumPhotos!.length
+                )
+              }
+              aria-label="Ảnh trước"
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <img
+              src={ev.albumPhotos[lightboxIdx].imageUrl || FEED_MEDIA.album1}
+              alt={ev.albumPhotos[lightboxIdx].caption}
+              className="gfeed-lightbox-img"
+            />
+            <button
+              type="button"
+              className="gfeed-lightbox-nav next"
+              onClick={() =>
+                setLightboxIdx((prev) =>
+                  prev === null ? null : (prev + 1) % ev.albumPhotos!.length
+                )
+              }
+              aria-label="Ảnh tiếp theo"
+            >
+              <ChevronRight size={22} />
+            </button>
+          </div>
+
+          <div
+            style={{
+              marginTop: 16,
+              maxWidth: 720,
+              textAlign: 'center',
+              color: 'rgba(255,255,255,0.9)',
+              fontSize: 14,
+              lineHeight: 1.5,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {ev.albumPhotos[lightboxIdx].caption}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

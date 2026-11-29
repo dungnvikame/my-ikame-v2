@@ -449,6 +449,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     );
   }
 
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('shot') === '1') {
+    return (
+      <div style={{ background: '#ffffff', minHeight: '100vh', padding: '24px 36px' }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto' }}>
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="g-shell">
       <a href="#main-content" className="skip-link">

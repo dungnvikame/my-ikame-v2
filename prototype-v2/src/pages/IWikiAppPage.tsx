@@ -7,16 +7,50 @@ import {
   Check,
   Clock,
   FileCheck2,
+  Folder,
+  Link2,
   PenLine,
   Search,
   Sparkles,
+  Star,
   TrendingUp,
   X,
   Zap,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { Modal } from '../components/UI';
+import { Avatar, Modal } from '../components/UI';
 import { OfficialAppGlyph } from '../lib/workspaceApps';
+
+const SPACE_FOLDERS: Record<string, { name: string; desc: string }[]> = {
+  'my-ikame': [
+    { name: 'Vision, Mission, Core Values', desc: 'Tầm nhìn, sứ mệnh & giá trị cốt lõi' },
+    { name: 'iKame Structure', desc: 'Cơ cấu tổ chức & sơ đồ khối phòng ban' },
+    { name: 'Internal Policies & Guidelines', desc: 'Chính sách & hướng dẫn nội bộ' },
+    { name: 'Tools & Systems', desc: 'Hướng dẫn sử dụng công cụ nội bộ' },
+    { name: 'iKamer Benefits', desc: 'Phúc lợi, bảo hiểm & đãi ngộ' },
+    { name: 'Grow Everyday', desc: 'Học tập, EKS & phát triển bản thân' },
+  ],
+  pod: [
+    { name: 'Chính sách Công & Phép', desc: 'Quy định iCheck, WFH Hybrid, bảo lưu phép' },
+    { name: 'Performance Checkpoint', desc: 'Cẩm nang EKS & Checkpoint 5 bước' },
+    { name: 'Hội nhập 60 ngày', desc: 'Sổ tay dành cho New iKamer & Buddy' },
+  ],
+  technology: [
+    { name: 'AI-Native & MCP', desc: 'Kiến trúc 7 MCP Server & Agents Kit' },
+    { name: 'VPN & Bảo mật', desc: 'Hướng dẫn FortiClient, SSO & phân quyền' },
+    { name: 'Vibe Coding Playbook', desc: 'Hướng dẫn xây mini-app nội bộ' },
+  ],
+  'ikame-apps': [
+    { name: 'Release & QA Checklist', desc: 'Tiêu chuẩn kiểm thử App Store / Google Play' },
+    { name: 'Monetization & IAA', desc: 'Kịch bản tối ưu doanh thu & trải nghiệm' },
+    { name: 'Product Playbook', desc: 'Quy trình vận hành & đo lường sản phẩm' },
+  ],
+  finance: [
+    { name: 'Dự toán & Hạn mức', desc: 'Quy trình lập dự toán sự kiện & phòng ban' },
+    { name: 'Hoá đơn & Thanh toán', desc: 'Chứng từ VAT điện tử & quy định giải ngân' },
+    { name: 'Pháp chế & Tuân thủ', desc: 'NDA, hợp đồng & kiểm toán nội bộ' },
+  ],
+};
 
 type WikiTopic =
   | 'EKS & OKR'
@@ -631,8 +665,8 @@ export const IWikiAppPage: React.FC = () => {
             <span className="m3-logo-tile" style={{ width: 40, height: 40, borderRadius: 12 }}>
               <OfficialAppGlyph brandId="iwiki" size={28} />
             </span>
-            <span className="m3-ai-pill" style={{ height: 26, fontSize: 12 }}>
-              <Sparkles size={12} /> iWiki AI · Trích nguồn chuẩn
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--text-strong)' }}>
+              iWiki AI
             </span>
           </div>
 
@@ -699,8 +733,8 @@ export const IWikiAppPage: React.FC = () => {
         {aiResult && (
           <section className="iw-ai-answer-card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span className="m3-ai-pill">
-                <Sparkles size={11} /> Trả lời · Chế độ {aiResult.mode}
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: 'var(--brand-primary-fg)' }}>
+                <Sparkles size={12} /> Trả lời · Chế độ {aiResult.mode}
               </span>
               <button
                 type="button"
@@ -833,70 +867,116 @@ export const IWikiAppPage: React.FC = () => {
   }
 
   /* ========================================================================
-     VIEW C: Đóng góp của tôi & Duyệt bài (/iwiki/my-docs, /iwiki/review, etc.)
+     VIEW C: Bài viết của tôi — Authentic 2-Column Author Card + 6 Status Tabs!
      ======================================================================== */
   if (section === 'my-docs' || section === 'review' || section === 'delete-requests' || section === 'archived' || section === 'notifications') {
     const activeTab = section === 'review' ? 'review' : myDocsTab;
     return (
       <div className="iw-page">
-        <header className="iw-subhead">
-          <div>
-            <h1 className="iw-masthead-title">Đóng góp tri thức</h1>
-            <p className="iw-masthead-sub">
-              Quản lý bài viết bạn chia sẻ lên iWiki và hỗ trợ duyệt bài cùng cộng đồng.
-            </p>
-          </div>
-          <button type="button" className="m3-cta-primary" style={{ height: 38, padding: '0 16px', fontSize: 13 }} onClick={() => setWriteOpen(true)}>
-            <PenLine size={14} /> Viết bài mới
-          </button>
-        </header>
-
-        <div className="m3-segmented" style={{ alignSelf: 'flex-start' }}>
-          <button
-            type="button"
-            className={`m3-seg-btn ${activeTab === 'mine' ? 'active' : ''}`}
-            onClick={() => setMyDocsTab('mine')}
-          >
-            Bài viết của tôi
-          </button>
-          <button
-            type="button"
-            className={`m3-seg-btn ${activeTab === 'review' ? 'active' : ''}`}
-            onClick={() => setMyDocsTab('review')}
-          >
-            <FileCheck2 size={13} /> Chờ duyệt (3)
-          </button>
-        </div>
-
-        <div className="iw-latest-list">
-          {articles.slice(0, 4).map((a) => (
-            <div key={a.id} className="iw-latest-row" onClick={() => openArticle(a)}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[a.topic].fg }}>{a.topic}</span>
-                <div className="iw-latest-title" style={{ marginTop: 3 }}>{a.title}</div>
-                <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>
-                  {a.author} · Cập nhật {a.updatedAt} · {a.spaceLabel}
-                </div>
+        <div className="iw-author-layout">
+          {/* Left Author Summary Card (Authentic iWiki Profile Rail) */}
+          <aside className="ux-card" style={{ gap: 14, alignItems: 'flex-start' }}>
+            <Avatar person={currentPerson} size={54} />
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 700, color: 'var(--text-strong)' }}>
+                {currentPerson.name}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={(e) => { e.stopPropagation(); openArticle(a); }}>
-                  Đọc
-                </button>
-                {activeTab === 'review' && (
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      pushToast({ title: `Đã duyệt bài "${a.title}"`, tone: 'success' });
-                    }}
-                  >
-                    <Check size={13} /> Duyệt
-                  </button>
-                )}
+              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                {currentPerson.title}
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
+                Business Management Platform
               </div>
             </div>
-          ))}
+
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 0', borderTop: '1px solid var(--border-subtle)', borderBottom: '1px solid var(--border-subtle)', fontSize: 13 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Số lượng bài viết</span>
+                <strong className="tabular">{articles.length + 12}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Lượt xem</span>
+                <strong className="tabular">183</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Lượt like</span>
+                <strong className="tabular">14</strong>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="m3-cta-primary"
+              style={{ width: '100%', height: 38, justifyContent: 'center', fontSize: 13 }}
+              onClick={() => setWriteOpen(true)}
+            >
+              <PenLine size={14} /> Tạo bài viết mới
+            </button>
+          </aside>
+
+          {/* Right Status Tabs & Articles */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <h1 className="iw-masthead-title" style={{ margin: 0 }}>Bài viết của tôi</h1>
+
+            <div className="m3-chips" role="tablist">
+              {(
+                [
+                  { id: 'mine', label: `Đã đăng (${articles.slice(0, 5).length})` },
+                  { id: 'review', label: 'Chờ duyệt (2)' },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === t.id}
+                  className={`m3-chip ${activeTab === t.id ? 'active' : ''}`}
+                  onClick={() => setMyDocsTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+              <button type="button" className="m3-chip" onClick={() => pushToast({ title: 'Không có bài chờ xoá', tone: 'info' })}>
+                Chờ xoá (0)
+              </button>
+              <button type="button" className="m3-chip" onClick={() => setWriteOpen(true)}>
+                Nháp (4)
+              </button>
+              <button type="button" className="m3-chip" onClick={() => navigate('/iwiki/saved')}>
+                Đã lưu ({savedIds.length})
+              </button>
+            </div>
+
+            <div className="iw-latest-list">
+              {articles.slice(0, 5).map((a) => (
+                <div key={a.id} className="iw-latest-row" onClick={() => openArticle(a)}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="iw-latest-title">{a.title}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 4 }}>
+                      {a.updatedAt} · {a.spaceLabel} · {a.readMinutes} phút đọc
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={(e) => { e.stopPropagation(); openArticle(a); }}>
+                      Đọc
+                    </button>
+                    {activeTab === 'review' && (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          pushToast({ title: `Đã duyệt bài "${a.title}"`, tone: 'success' });
+                        }}
+                      >
+                        <Check size={13} /> Duyệt
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -922,18 +1002,24 @@ export const IWikiAppPage: React.FC = () => {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <h1 className="iw-masthead-title">
-                  {spaceInfo ? spaceInfo.title : 'iWiki · Tri thức iKame'}
+                  {spaceInfo ? spaceInfo.title : `Chào ${firstName}, bạn muốn tìm hiểu gì hôm nay?`}
                 </h1>
-                {!spaceInfo && (
-                  <span className="iw-persona-pill">
-                    <Sparkles size={11} /> Cá nhân hoá cho {firstName}
-                  </span>
+                {spaceInfo && (
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    style={{ width: 30, height: 30 }}
+                    title="Đánh dấu Space yêu thích"
+                    onClick={() => pushToast({ title: `Đã ghim không gian ${spaceInfo.title}`, tone: 'info' })}
+                  >
+                    <Star size={15} />
+                  </button>
                 )}
               </div>
               <p className="iw-masthead-sub">
                 {spaceInfo
                   ? spaceInfo.desc
-                  : `Đề xuất ưu tiên theo vai trò ${currentPerson.title} · Tìm kiếm tức thì hoặc hỏi iWiki AI có trích nguồn`}
+                  : `Đề xuất cá nhân hoá cho ${currentPerson.title} · Tìm kiếm tức thì kèm tóm tắt iWiki AI trích nguồn`}
               </p>
             </div>
           </div>
@@ -1012,20 +1098,72 @@ export const IWikiAppPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Optional Inline iWiki AI Instant Synthesis Banner when searching */}
-      {aiResult && query.trim() && (
-        <section className="iw-ai-answer-card">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <span className="m3-ai-pill">
-              <Sparkles size={11} /> Tóm tắt nhanh từ iWiki AI
-            </span>
-            <button type="button" className="btn-icon" style={{ width: 26, height: 26 }} onClick={() => setAiResult(null)}>
-              <X size={13} />
-            </button>
+      {/* Authentic 2-Column Google AI Overview Panel when Searching */}
+      {query.trim().length >= 2 && (
+        <section className="iw-ai-overview-2col">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--text-strong)' }}>
+                <Sparkles size={14} style={{ color: 'var(--ikame-orange)' }} /> Thông tin tổng quan do AI tạo
+              </span>
+              {aiResult && (
+                <button type="button" className="btn-icon" style={{ width: 24, height: 24 }} onClick={() => setAiResult(null)}>
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65, color: 'var(--text-primary)' }}>
+              {aiResult
+                ? aiResult.answer
+                : filteredArticles[0]
+                  ? `${filteredArticles[0].summary} [1] ${filteredArticles[0].takeaways[0] || ''} [2]`
+                  : `Đang tổng hợp tri thức liên quan tới "${query}" từ các không gian iWiki được cấp quyền cho bạn.`}
+            </p>
           </div>
-          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--text-primary)' }}>
-            {aiResult.answer}
-          </p>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, borderLeft: '1px solid var(--border-subtle)', paddingLeft: 18 }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-tertiary)' }}>
+              Nguồn tham khảo ({Math.max(1, Math.min(3, filteredArticles.length))} nguồn)
+            </span>
+            {filteredArticles.slice(0, 2).map((src, idx) => (
+              <button
+                key={src.id}
+                type="button"
+                className="iw-cite-chip"
+                onClick={() => openArticle(src)}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', fontSize: 11, color: 'var(--text-tertiary)' }}>
+                  <span>[{idx + 1}] {src.spaceLabel}</span>
+                  <strong style={{ color: 'var(--success-fg)' }}>{94 - idx * 8}%</strong>
+                </div>
+                <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)', textAlign: 'left', lineHeight: 1.35 }}>
+                  {src.title}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Authentic Space Sub-Folders Grid (3x2 on Space pages!) */}
+      {space && SPACE_FOLDERS[space] && !query.trim() && (
+        <section className="iw-folders-grid" aria-label="Thư mục trong không gian tri thức">
+          {SPACE_FOLDERS[space].map((f) => (
+            <button
+              key={f.name}
+              type="button"
+              className="iw-folder-card"
+              onClick={() => setQuery(f.name.split(' ')[0])}
+            >
+              <Folder size={20} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-strong)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  {f.name} <ArrowRight size={12.5} style={{ color: 'var(--text-tertiary)' }} />
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>{f.desc}</div>
+              </div>
+            </button>
+          ))}
         </section>
       )}
 
@@ -1046,8 +1184,8 @@ export const IWikiAppPage: React.FC = () => {
                     {heroArticle.topic}
                   </span>
                   {heroArticle.relevanceLabel && (
-                    <span className="iw-reco-chip">
-                      <Sparkles size={10.5} /> {heroArticle.relevanceLabel}
+                    <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
+                      · {heroArticle.relevanceLabel}
                     </span>
                   )}
                 </div>
@@ -1196,15 +1334,15 @@ export const IWikiAppPage: React.FC = () => {
             Cộng đồng tri thức iKame
           </div>
           <h2 className="iw-section-title" style={{ fontSize: 21 }}>
-            Đừng để bí kíp quý giá của bạn ngừng chảy
+            Đừng để kiến thức của bạn ngừng cháy
           </h2>
           <p style={{ margin: '6px 0 0', fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-            Viết lại kinh nghiệm hôm nay để ngày mai cả trăm đồng nghiệp tìm thấy ngay lập tức qua iWiki & iWiki AI.
+            Đó chính là kho báu mà đồng nghiệp đang tìm kiếm. Viết lại hôm nay để ngày mai không ai phải "mò kim đáy bể" nữa.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <button type="button" className="m3-cta-primary" onClick={() => setWriteOpen(true)}>
-            <PenLine size={15} /> Chia sẻ bài viết mới
+            <PenLine size={15} /> Chia sẻ bí kíp ngay
           </button>
           <button type="button" className="m3-cta-tonal" onClick={() => navigate('/iwiki/ai')}>
             <Sparkles size={15} /> Hỏi iWiki AI
@@ -1238,6 +1376,13 @@ export const IWikiAppPage: React.FC = () => {
                 <Sparkles size={13} /> Hỏi iWiki AI về bài này
               </button>
               <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => pushToast({ title: 'Đã sao chép đường dẫn bài viết', tone: 'info' })}
+                >
+                  <Link2 size={13} /> Copy link
+                </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"

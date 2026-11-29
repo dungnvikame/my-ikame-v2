@@ -32,8 +32,15 @@ export interface ProductDetailSpec {
   productivityHeading: string;
   productivityCards: { title: string; desc: string }[];
   faqs: { q: string; a: string }[];
+  guidelineRoute: string;
+  supportTeam: string;
+  slackChannel: string;
+  slackUrl: string;
+  ticketUrl: string;
   closingHeadline: string;
-  closingSub: string;
+  closingPrimaryLabel: string;
+  closingSecondaryLabel: string;
+  closingSecondaryRoute?: string;
 }
 
 export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> = {
@@ -112,8 +119,15 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
       { q: 'Quy định đăng ký WFH Hybrid tại iKame là gì?', a: 'Nhân sự chính thức có tối đa 2 ngày WFH/tuần theo lịch thống nhất với trưởng nhóm; WFH đột xuất đăng ký trước 08:30 cùng ngày.' },
       { q: 'Ngày phép năm dư có được chuyển sang năm sau không?', a: 'Tối đa 3 ngày phép năm dư được bảo lưu sang hết Quý 1 của năm tiếp theo.' },
     ],
-    closingHeadline: 'Bắt đầu ngày làm việc gọn gàng cùng iCheck',
-    closingSub: 'Chấm công 1 chạm, xem nhanh team đang ở đâu và xử lý mọi đề xuất trong vài giây.',
+    guidelineRoute: '/iwiki/space/pod',
+    supportTeam: 'P&OD · Vận hành công phép',
+    slackChannel: '#support-icheck',
+    slackUrl: 'https://ikame.slack.com/archives/support-icheck',
+    ticketUrl: 'https://it.ikame.vn/tickets/new?product=icheck',
+    closingHeadline: 'Chấm công đúng nhịp và chủ động ngày làm việc cùng iCheck',
+    closingPrimaryLabel: 'Vào iCheck ngay',
+    closingSecondaryLabel: 'Gửi đề xuất phép / WFH',
+    closingSecondaryRoute: '/my-requests',
   },
 
   igoal: {
@@ -124,23 +138,23 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
     eyebrow: 'iGoal V2 · My iKame Workspace',
     heroTitle: 'Biến mục tiêu OKR & EKS thành kết quả thực.',
     heroSubtitle:
-      'Thiết lập My EKS theo 3 hướng (Bản thân · Team · Công ty), báo cáo 4 hạng mục rõ căn cứ, Feedback 360 ẩn danh và quy trình Checkpoint 6 bước minh bạch.',
+      'Thiết lập My EKS & trọng số 100/100, viết báo cáo 4 hạng mục đối chiếu song song báo cáo cũ, Feedback 360 linh vật ẩn danh và Checkpoint 5 bước minh bạch.',
     internalRoute: '/igoal/my-eks',
     ssoUrl: 'https://igoal.ikame.vn/sso',
-    aiPrompt: 'Hướng dẫn đặt My EKS 3 hướng và Checkpoint 6 bước trên iGoal V2?',
+    aiPrompt: 'Hướng dẫn đặt My EKS, chỉnh trọng số và Checkpoint 5 bước trên iGoal V2?',
     heroMetrics: [
-      { label: 'Thiết lập EKS', value: '3 hướng' },
+      { label: 'Chỉnh trọng số', value: '100 / 100' },
       { label: 'Báo cáo chuẩn', value: '4 hạng mục' },
-      { label: 'Checkpoint', value: '6 bước' },
+      { label: 'Checkpoint', value: '5 bước' },
     ],
     spotlightEyebrow: 'iGoal V2 · Minh bạch xuyên suốt kỳ',
-    spotlightTitle: 'Từ thiết lập EKS đầu kỳ đến Checkpoint 6 bước cuối kỳ không còn đứt gãy',
+    spotlightTitle: 'Từ thiết lập EKS đầu kỳ đến Checkpoint 5 bước cuối kỳ không còn đứt gãy',
     spotlightDesc:
-      'Mọi lần check-in tuần, báo cáo tức thời, nhật ký đóng góp và Feedback 360 đều tự động gom làm căn cứ cho kỳ Checkpoint — giúp Quản lý chấm 8 tiêu chí công bằng và iKamer thấy rõ lộ trình phát triển.',
+      'Kỳ vọng và Tổng hợp báo cáo đặt chung một màn hình thân thuộc — hỗ trợ chỉnh sửa trọng số KS 100/100, đối chiếu Báo cáo cũ khi viết tuần mới và thu thập Feedback 360 ẩn danh qua linh vật.',
     spotlightBullets: [
       'Hỗ trợ riêng kỳ EKS Onboarding dành cho New iKamer trong 60 ngày thử việc',
-      '4 hạng mục báo cáo: Tuần · Tức thời · Cuộc họp · Check-in, lưu nháp & chia sẻ đa kênh',
-      'Feedback 360 ẩn danh hoàn toàn với người nhận để khuyến khích góp ý chân thành',
+      '4 hạng mục báo cáo: Tuần · Tức thời · Cuộc họp · Check-in, lưu nháp & xem Báo cáo cũ song song',
+      'Feedback 360 dùng bí danh linh vật ẩn danh (Thỏ, Cá mập, Báo…) để khuyến khích góp ý chân thành',
     ],
     tabsHeading: 'Liên kết mục tiêu trên toàn hệ sinh thái iKame',
     tabs: [
@@ -191,8 +205,15 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
       { q: 'Feedback 360 có hiển thị tên người góp ý không?', a: 'Không. Danh tính người gửi được ẩn hoàn toàn với người nhận để đảm bảo góp ý khách quan và thẳng thắn.' },
       { q: 'Nhân sự thử việc có dùng iGoal ngay không?', a: 'Có, iGoal V2 mở riêng kỳ EKS Onboarding gắn liền với Hành trình 60 ngày trên My iKame.' },
     ],
-    closingHeadline: 'Đồng bộ mục tiêu và bứt phá cùng iGoal V2',
-    closingSub: 'Rõ kỳ vọng từ ngày đầu, minh bạch căn cứ mỗi tuần và công bằng trong mọi kỳ Checkpoint.',
+    guidelineRoute: '/iwiki/space/pod',
+    supportTeam: 'P&OD · BM Platform',
+    slackChannel: '#support-igoal',
+    slackUrl: 'https://ikame.slack.com/archives/support-igoal',
+    ticketUrl: 'https://it.ikame.vn/tickets/new?product=igoal',
+    closingHeadline: 'Đồng bộ mục tiêu EKS và phát triển rõ ràng với iGoal',
+    closingPrimaryLabel: 'Mở My EKS của bạn',
+    closingSecondaryLabel: 'Xem Checkpoint 5 bước',
+    closingSecondaryRoute: '/igoal/checkpoint',
   },
 
   iwiki: {
@@ -268,8 +289,15 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
       { q: 'Tôi có thể lưu lại tài liệu hay tra cứu không?', a: 'Có, bấm biểu tượng Bookmark trên bất kỳ bài nào để lưu vào mục Đã lưu & Đọc tiếp trên thanh sidebar iWiki.' },
       { q: 'Làm sao để đóng góp một bài viết mới?', a: 'Bấm "Chia sẻ bài viết" ở góc trên phải trang iWiki hoặc vào mục Đóng góp của tôi để soạn và xuất bản.' },
     ],
-    closingHeadline: 'Khám phá kho tri thức chuẩn hoá trên iWiki',
-    closingSub: 'Tìm nhanh trong vài giây, đọc dễ chịu và để iWiki AI đồng hành mỗi khi bạn cần tra cứu.',
+    guidelineRoute: '/iwiki/space/my-ikame',
+    supportTeam: 'BM Platform · AI Knowledge',
+    slackChannel: '#support-iwiki',
+    slackUrl: 'https://ikame.slack.com/archives/support-iwiki',
+    ticketUrl: 'https://it.ikame.vn/tickets/new?product=iwiki',
+    closingHeadline: 'Tìm đúng tri thức và quy trình chuẩn chỉ trong vài giây với iWiki',
+    closingPrimaryLabel: 'Khám phá kho tri thức',
+    closingSecondaryLabel: 'Hỏi iWiki AI',
+    closingSecondaryRoute: '/iwiki/ai',
   },
 
   icom: {
@@ -345,8 +373,15 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
       { q: 'Tôi có thể đề xuất mở Câu lạc bộ mới trên iCom không?', a: 'Có! Vào mục Câu lạc bộ trong iCom và bấm "Đề xuất mở CLB" để gửi ý tưởng ngay tới COM.' },
       { q: 'Đăng ký sự kiện trên iCom có tự vào Lịch không?', a: 'Có, các sự kiện bạn xác nhận tham gia sẽ hiển thị đồng bộ trên trang Lịch làm việc của My iKame.' },
     ],
-    closingHeadline: 'Kết nối nhịp đập mỗi ngày cùng iCom',
-    closingSub: 'Đọc bản tin chính thống, gửi Kudos và tham gia những sự kiện đáng nhớ nhất tại iKame.',
+    guidelineRoute: '/iwiki/space/my-ikame',
+    supportTeam: 'COM · Truyền thông nội bộ',
+    slackChannel: '#support-icom',
+    slackUrl: 'https://ikame.slack.com/archives/support-icom',
+    ticketUrl: 'https://it.ikame.vn/tickets/new?product=icom',
+    closingHeadline: 'Đón tin chính thống và lan toả văn hoá đội ngũ cùng iCom',
+    closingPrimaryLabel: 'Mở Bảng tin iCom',
+    closingSecondaryLabel: 'Xem Sự kiện & CLB',
+    closingSecondaryRoute: '/icom/events',
   },
 
   itplatform: {
@@ -422,8 +457,15 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
       { q: 'Làm sao xem danh sách thiết bị tôi đang được cấp?', a: 'Mở Hồ sơ cá nhân trên My iKame để xem đầy đủ mã serial và ngày bàn giao đồng bộ từ ITPlatform.' },
       { q: 'Team muốn mua phần mềm bản quyền mới có tạo trên ITPlatform được không?', a: 'Có, chọn loại yêu cầu Cấp bản quyền phần mềm để ITPlatform phối hợp duyệt tự động cùng Kế toán.' },
     ],
-    closingHeadline: 'Gửi yêu cầu IT nhanh gọn và minh bạch',
-    closingSub: 'Luôn có đội ngũ ITPlatform đồng hành để công việc của bạn không bao giờ bị gián đoạn.',
+    guidelineRoute: '/iwiki/space/technology',
+    supportTeam: 'IT Operations · Helpdesk',
+    slackChannel: '#it-helpdesk',
+    slackUrl: 'https://ikame.slack.com/archives/it-helpdesk',
+    ticketUrl: 'https://it.ikame.vn/tickets/new?product=itplatform',
+    closingHeadline: 'Xử lý gọn mọi yêu cầu thiết bị và hạ tầng trên ITPlatform',
+    closingPrimaryLabel: 'Tạo yêu cầu IT ngay',
+    closingSecondaryLabel: 'Xem thiết bị đang dùng',
+    closingSecondaryRoute: '/profile',
   },
 
   irefer: {
@@ -434,13 +476,13 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
     eyebrow: 'iRefer · Đại sứ góp lửa',
     heroTitle: 'Đại sứ góp lửa — kết nối nhân tài cùng iKame.',
     heroSubtitle:
-      'Biến mỗi iKamer thành đại sứ thương hiệu tuyển dụng: giới thiệu ứng viên tài năng chỉ trong 1 phút, theo dõi tiến trình CV minh bạch và tích điểm lên Leaderboard.',
+      'Chương trình Đại sứ góp lửa của iKame: giới thiệu nhân tài, chia sẻ link JD affiliate, tích lửa thăng 6 hạng từ Tân Binh đến Huyền Thoại với mức thưởng tới 10.000.000đ.',
     ssoUrl: 'https://irefer.ikame.vn/sso',
-    aiPrompt: 'Chính sách thưởng và cách giới thiệu ứng viên trên iRefer như thế nào?',
+    aiPrompt: 'Cơ chế tích lửa 6 hạng và cách giới thiệu ứng viên trên iRefer như thế nào?',
     heroMetrics: [
-      { label: 'Giới thiệu CV', value: '< 1 phút' },
-      { label: 'Tiến trình CV', value: 'Minh bạch' },
-      { label: 'Vinh danh', value: 'Leaderboard' },
+      { label: 'Lộ trình thăng hạng', value: '6 hạng Lửa' },
+      { label: 'Mốc thưởng tối đa', value: '10.000.000đ' },
+      { label: 'Thưởng Hot Job', value: '+5 🔥 Onboard' },
     ],
     spotlightEyebrow: 'Chương trình Đại sứ góp lửa',
     spotlightTitle: 'Những đồng đội tuyệt vời nhất thường đến từ chính lời giới thiệu của bạn',
@@ -498,8 +540,14 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
       { q: 'Tôi có thể giới thiệu bạn bè cho vị trí ở phòng ban khác không?', a: 'Hoàn toàn được! Mọi iKamer đều có thể giới thiệu cho bất kỳ vị trí nào đang mở trên toàn iKame.' },
       { q: 'Cách theo dõi CV tôi đã gửi?', a: 'Mở iRefer qua SSO từ My iKame để xem trạng thái thời gian thực của tất cả ứng viên bạn đã giới thiệu.' },
     ],
-    closingHeadline: 'Trở thành Đại sứ góp lửa cùng iRefer',
-    closingSub: 'Mời những người bạn tài năng nhất về chung một mái nhà iKame.',
+    guidelineRoute: '/support/policies',
+    supportTeam: 'Talent Acquisition (TA)',
+    slackChannel: '#ta-irefer-support',
+    slackUrl: 'https://ikame.slack.com/archives/ta-irefer-support',
+    ticketUrl: 'https://it.ikame.vn/tickets/new?product=irefer',
+    closingHeadline: 'Kết nối nhân tài phù hợp về chung đội ngũ cùng iRefer',
+    closingPrimaryLabel: 'Giới thiệu ứng viên ngay',
+    closingSecondaryLabel: 'Hỏi chính sách thưởng đại sứ',
   },
 
   ifinance: {
@@ -572,10 +620,17 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
     faqs: [
       { q: 'Cần tạo dự toán trước khi chi sự kiện bao lâu?', a: 'Nên khởi tạo dự toán trên iFinance trước tối thiểu 5 ngày làm việc để kịp hoàn tất phê duyệt và tạm ứng.' },
       { q: 'Hoá đơn điện tử nộp ở đâu?', a: 'Đính kèm trực tiếp file PDF/XML hoá đơn VAT ngay trong phiếu Yêu cầu chi hoặc Quyết toán trên iFinance.' },
-      { q: 'Tôi có thể ghim iFinance lên thanh Topbar không?', a: 'Có! Bấm nút 📌 Ghim ngay trên trang này hoặc từ thanh Topbar để mở nhanh iFinance 1 chạm.' },
+      { q: 'Tôi có thể ghim iFinance lên thanh Topbar không?', a: 'Có! Bấm nút Ghim ngay trên trang này hoặc từ thanh Topbar để mở nhanh iFinance 1 chạm.' },
     ],
-    closingHeadline: 'Vận hành dự toán và thanh toán mượt mà cùng iFinance',
-    closingSub: 'Minh bạch hạn mức, gọn nhẹ chứng từ và giải ngân đúng hẹn.',
+    guidelineRoute: '/iwiki/space/finance',
+    supportTeam: 'Tài chính — Kế toán',
+    slackChannel: '#finance-support',
+    slackUrl: 'https://ikame.slack.com/archives/finance-support',
+    ticketUrl: 'https://it.ikame.vn/tickets/new?product=ifinance',
+    closingHeadline: 'Lập dự toán, kiểm soát hạn mức và thanh toán rõ ràng trên iFinance',
+    closingPrimaryLabel: 'Mở cổng iFinance',
+    closingSecondaryLabel: 'Xem quy trình dự toán',
+    closingSecondaryRoute: '/iwiki/space/finance',
   },
 
   ihiring: {
@@ -650,8 +705,15 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
       { q: 'Lịch phỏng vấn có tự hiển thị trên My iKame không?', a: 'Có, lịch phỏng vấn đồng bộ qua Google Calendar sẽ xuất hiện ngay tại mục Lịch hôm nay trên My iKame.' },
       { q: 'Ứng viên từ iRefer có đổ về iHiring không?', a: 'Có, mọi CV giới thiệu trên iRefer tự động vào đúng vị trí trên iHiring kèm thông tin người giới thiệu.' },
     ],
-    closingHeadline: 'Đồng hành cùng TA chiêu mộ nhân tài trên iHiring',
-    closingSub: 'Quy trình tinh gọn, đánh giá sắc bén và trải nghiệm chuyên nghiệp cho mọi ứng viên.',
+    guidelineRoute: '/support/policies',
+    supportTeam: 'Talent Acquisition (TA)',
+    slackChannel: '#ta-hiring-ops',
+    slackUrl: 'https://ikame.slack.com/archives/ta-hiring-ops',
+    ticketUrl: 'https://it.ikame.vn/tickets/new?product=ihiring',
+    closingHeadline: 'Sàng lọc ứng viên và điều phối phỏng vấn nhịp nhàng với iHiring',
+    closingPrimaryLabel: 'Mở phễu tuyển dụng iHiring',
+    closingSecondaryLabel: 'Xem lịch phỏng vấn của bạn',
+    closingSecondaryRoute: '/calendar',
   },
 
   hris: {
@@ -727,8 +789,15 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
       { q: 'Tôi muốn đổi số tài khoản nhận lương hoặc địa chỉ thì làm thế nào?', a: 'Mở Hồ sơ cá nhân trên My iKame để chỉnh sửa các trường trong danh mục cho phép hoặc gửi yêu cầu cập nhật tới P&OD.' },
       { q: 'Tại sao mục thông tin nhạy cảm bị khoá lại sau một lúc?', a: 'Đó là cơ chế bảo vệ tự động sau 5 phút giúp giữ an toàn thông tin cá nhân ngay cả khi bạn rời khỏi bàn làm việc.' },
     ],
-    closingHeadline: 'Quản lý hồ sơ cá nhân an toàn & chủ động',
-    closingSub: 'Mọi thông tin nhân sự, hợp đồng và tài sản luôn rõ ràng trong tầm tay bạn.',
+    guidelineRoute: '/support/policies',
+    supportTeam: 'P&OD · Quản trị nhân sự',
+    slackChannel: '#pod-hris-support',
+    slackUrl: 'https://ikame.slack.com/archives/pod-hris-support',
+    ticketUrl: 'https://it.ikame.vn/tickets/new?product=hris',
+    closingHeadline: 'Tra cứu hồ sơ, hợp đồng và dữ liệu cá nhân an toàn trên HRIS',
+    closingPrimaryLabel: 'Mở Hồ sơ cá nhân',
+    closingSecondaryLabel: 'Xem chính sách P&OD',
+    closingSecondaryRoute: '/support/policies',
   },
 };
 
@@ -743,3 +812,321 @@ export const CORE_PRODUCT_ORDER: ProductBrandId[] = [
   'ihiring',
   'hris',
 ];
+
+export type ProductLayoutArchetype = 'chrome' | 'docs' | 'gmail';
+export type ProductSurfaceTint = 'neutral' | 'blue' | 'warm' | 'green';
+
+export interface ProductAnchorItem {
+  id: string;
+  label: string;
+}
+
+export interface ProductExperienceProfile {
+  archetype: ProductLayoutArchetype;
+  tint: ProductSurfaceTint;
+  stageHeading: string;
+  stageSub: string;
+  anchors: ProductAnchorItem[];
+  workflowHeading?: string;
+  workflowSteps: { num: string; title: string; desc: string }[];
+  bentoCards: [
+    { label: string; title: string; desc: string; highlight: string },
+    { label: string; title: string; desc: string; highlight: string }
+  ];
+}
+
+export const PRODUCT_EXPERIENCE_PROFILES: Record<ProductBrandId, ProductExperienceProfile> = {
+  icheck: {
+    archetype: 'chrome',
+    tint: 'green',
+    stageHeading: 'Chấm công tức thì & nắm nhịp đội ngũ trong một cái nhìn',
+    stageSub: 'Thử chuyển bộ lọc Văn phòng / WFH ngay bên dưới để xem cách iCheck hiển thị lịch công và hiện diện đội ngũ.',
+    anchors: [
+      { id: 'sec-stage', label: 'Chấm công & Team' },
+      { id: 'sec-bento', label: 'AI & Quỹ phép' },
+      { id: 'sec-flow', label: 'Quy trình 3 bước' },
+      { id: 'sec-pillars', label: 'Lợi ích' },
+      { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
+    ],
+    workflowHeading: 'Gọn nhẹ từ lúc mở máy đến cuối tháng chốt công',
+    workflowSteps: [
+      { num: '01', title: 'Chấm công 1 chạm tại Home', desc: 'Ghi nhận giờ vào ngay trên màn hình bắt đầu ngày mới cùng chuỗi ngày đúng giờ.' },
+      { num: '02', title: 'Gửi đề xuất bằng ngôn ngữ tự nhiên', desc: 'Nhắn Trợ lý AI tạo đơn phép/WFH — hệ thống tự đối chiếu số dư phép và đẩy sang Slack.' },
+      { num: '03', title: 'Duyệt nhanh & chốt công minh bạch', desc: 'Quản lý duyệt 1 chạm trên Slack, bảng công tháng tự động cập nhật thời gian thực.' },
+    ],
+    bentoCards: [
+      {
+        label: 'Trợ lý AI × Slack',
+        title: 'Tạo đơn nghỉ phép & WFH trong 10 giây',
+        desc: 'Không cần điền form dài — hệ thống tự điền ngày, kiểm tra xung đột lịch họp và gửi Quản lý duyệt ngay trên Slack.',
+        highlight: 'Thời gian duyệt trung bình < 2 giờ',
+      },
+      {
+        label: 'Quỹ phép đồng bộ HRIS',
+        title: 'Minh bạch phép năm, phép bảo lưu & Hybrid',
+        desc: 'Tách rõ từng loại quỹ phép, nhắc sớm trước khi hết hạn bảo lưu Q1 và nhắc nhẹ nếu bạn quên chấm công.',
+        highlight: 'Đồng bộ 100% thời gian thực từ HRIS',
+      },
+    ],
+  },
+  igoal: {
+    archetype: 'docs',
+    tint: 'warm',
+    stageHeading: 'Khép kín quy trình Checkpoint 5 bước rõ căn cứ',
+    stageSub: 'Bấm vào từng bước bên dưới để xem cách iGoal V2 nối liền Cập nhật EKS, Tự đánh giá, Họp 1-1 và Xác nhận kết quả.',
+    anchors: [
+      { id: 'sec-stage', label: 'Checkpoint 5 bước' },
+      { id: 'sec-tabs', label: 'My EKS & Báo cáo' },
+      { id: 'sec-bento', label: 'Feedback 360' },
+      { id: 'sec-pillars', label: 'Giá trị' },
+      { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
+    ],
+    workflowSteps: [
+      { num: '01', title: 'Thiết lập EKS & Trọng số 100/100', desc: 'Rõ kỳ vọng Bản thân · Team · Công ty cùng thanh tỷ trọng KS trực quan.' },
+      { num: '02', title: 'Báo cáo tuần đối chiếu Báo cáo cũ', desc: 'Viết 4 loại báo cáo gọn gàng và tự động gom tiến độ vào check-in.' },
+      { num: '03', title: 'Checkpoint 5 bước & Feedback 360', desc: 'Minh bạch từ Tự đánh giá, Họp 1-1 đến Xác nhận kết quả cuối kỳ.' },
+    ],
+    bentoCards: [
+      {
+        label: 'Feedback 360 ẩn danh',
+        title: 'Góp ý thẳng thắn, bảo mật tuyệt đối danh tính',
+        desc: 'Khung Keep doing / Even better if giúp đồng đội chia sẻ góc nhìn xây dựng mà không ngại va chạm.',
+        highlight: 'Ẩn danh 100% với người nhận',
+      },
+      {
+        label: 'EKS Onboarding',
+        title: 'Kỳ mục tiêu riêng cho 60 ngày thử việc',
+        desc: 'Gắn liền với Hành trình hội nhập trên My iKame để New iKamer rõ kỳ vọng đầu ra từ tuần đầu.',
+        highlight: 'Đồng bộ mốc 30 ngày & 60 ngày',
+      },
+    ],
+  },
+  iwiki: {
+    archetype: 'chrome',
+    tint: 'blue',
+    stageHeading: 'Hỏi iWiki AI trích nguồn chuẩn & đọc dịu mắt với 5 chủ đề nền',
+    stageSub: 'Thử chuyển 3 chế độ AI (Nhanh · Tư duy · Pro) và 5 bảng màu đọc ngay trong khung mô phỏng bên dưới.',
+    anchors: [
+      { id: 'sec-stage', label: 'iWiki AI & Đọc' },
+      { id: 'sec-bento', label: 'Không gian tri thức' },
+      { id: 'sec-flow', label: 'Cách vận hành' },
+      { id: 'sec-pillars', label: 'Điểm khác biệt' },
+      { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
+    ],
+    workflowHeading: 'Từ tìm kiếm đến ứng dụng thực tế chỉ trong 3 nhịp',
+    workflowSteps: [
+      { num: '01', title: 'Đề xuất đúng vai trò của bạn', desc: 'Trang chủ iWiki ưu tiên tài liệu khớp phòng ban và giai đoạn công việc hiện tại.' },
+      { num: '02', title: 'Hỏi tự nhiên — AI trích nguồn', desc: 'Nhận tóm tắt tức thì kèm danh sách bài gốc và % độ khớp để kiểm chứng trong 1 click.' },
+      { num: '03', title: 'Lưu đọc tiếp & đóng góp bài mới', desc: 'Đánh dấu tài liệu quan trọng hoặc chia sẻ playbook của bạn cho cả công ty trong 2 phút.' },
+    ],
+    bentoCards: [
+      {
+        label: '5 Không gian tinh lọc',
+        title: 'Đúng tài liệu chính thống theo từng đơn vị',
+        desc: 'My iKame, P&OD, Technology & AI, Apps & Games, Finance & Legal — phân quyền chuẩn theo tài khoản SSO.',
+        highlight: '100% tôn trọng phân quyền HRIS',
+      },
+      {
+        label: 'Editorial Reading Craft',
+        title: 'Tóm tắt 15 giây trước khi đi vào chi tiết',
+        desc: 'Mỗi bài viết đều có khung Ý chính nổi bật ở đầu bài và 5 chủ đề nền đọc giúp không mỏi mắt.',
+        highlight: 'Sáng · Paper · Sepia · Dawn · Tối',
+      },
+    ],
+  },
+  icom: {
+    archetype: 'gmail',
+    tint: 'warm',
+    stageHeading: 'Một điểm hẹn duy nhất cho Bản tin, Sự kiện và Câu lạc bộ',
+    stageSub: 'Thử chuyển tab bên dưới để xem cách iCom tách bạch thông báo quan trọng với đời sống cộng đồng.',
+    anchors: [
+      { id: 'sec-bento', label: 'Truyền thông' },
+      { id: 'sec-stage', label: 'Không gian iCom' },
+      { id: 'sec-flow', label: 'Văn hoá kết nối' },
+      { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
+    ],
+    workflowHeading: 'Lan toả thông tin chuẩn và năng lượng tích cực mỗi ngày',
+    workflowSteps: [
+      { num: '01', title: 'Không bỏ sót tin bắt buộc', desc: 'Thông báo quan trọng từ COM & Ban Điều hành ghim nổi kèm nút xác nhận đã đọc.' },
+      { num: '02', title: 'Ghi nhận đồng đội bằng Kudos', desc: 'Gửi lời cảm ơn tức thì gắn giá trị cốt lõi, lưu lại trên Hồ sơ 360° của đồng đội.' },
+      { num: '03', title: 'RSVP sự kiện & gia nhập CLB', desc: 'Đăng ký Workshop, Coffee Talk tự đồng bộ Lịch làm việc và tham gia hơn 5 CLB sôi nổi.' },
+    ],
+    bentoCards: [
+      {
+        label: 'Thông báo chính thống',
+        title: 'Tạm biệt tin quan trọng bị trôi trên nhóm chat',
+        desc: 'COM phân phối tin đúng đối tượng phòng ban và gửi nhắc tự động chỉ cho người chưa xác nhận đọc.',
+        highlight: 'Tỷ lệ tiếp cận theo thời gian thực',
+      },
+      {
+        label: 'Văn hoá ghi nhận',
+        title: 'Kudos 1 chạm gắn kết toàn đội ngũ',
+        desc: 'Đăng bài chia sẻ tức thì không cần chờ duyệt thủ công, lan toả những câu chuyện đẹp mỗi tuần.',
+        highlight: 'Đồng bộ thẳng về Bảng tin Home',
+      },
+    ],
+  },
+  itplatform: {
+    archetype: 'chrome',
+    tint: 'neutral',
+    stageHeading: 'Minh bạch từng ticket hỗ trợ & danh mục thiết bị cá nhân',
+    stageSub: 'Thay thế hoàn toàn Form Asana cũ bằng cổng xử lý tập trung đạt mức hài lòng 5/5 sao.',
+    anchors: [
+      { id: 'sec-stage', label: 'Ticket & Tài sản' },
+      { id: 'sec-flow', label: 'Luồng SLA' },
+      { id: 'sec-bento', label: 'Liên thông' },
+      { id: 'sec-pillars', label: 'Ưu điểm' },
+      { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
+    ],
+    workflowHeading: 'Xử lý trơn tru mọi yêu cầu thiết bị và quyền hệ thống',
+    workflowSteps: [
+      { num: '01', title: 'Mở yêu cầu trong 30 giây', desc: 'Tạo ticket từ cổng Đề xuất của tôi hoặc mô tả sự cố trực tiếp với Trợ lý AI.' },
+      { num: '02', title: 'Liên thông IT · Kế toán · TA', desc: 'Yêu cầu cấp máy, bản quyền phần mềm hay onboarding nhân sự mới tự động chuyển đúng nhóm.' },
+      { num: '03', title: 'Theo dõi SLA & đánh giá 5 sao', desc: 'Cập nhật trạng thái rõ ràng từng bước và đồng bộ mã serial thiết bị vào Hồ sơ cá nhân.' },
+    ],
+    bentoCards: [
+      {
+        label: 'Auto Onboarding Kit',
+        title: 'Thiết bị & tài khoản sẵn sàng trước Ngày 1',
+        desc: 'Ngay khi TA chốt ứng viên nhận việc, ITPlatform tự khởi tạo quy trình chuẩn bị laptop, email và SSO.',
+        highlight: 'Không trễ thiết bị ngày đầu đi làm',
+      },
+      {
+        label: 'Quản lý tài sản rõ ràng',
+        title: 'Đối chiếu laptop, màn hình & bảo hành 1 chạm',
+        desc: 'Mọi thiết bị đang bàn giao hiển thị đồng bộ trên Hồ sơ HRIS của bạn để dễ dàng kiểm kê và bảo trì.',
+        highlight: 'Phục vụ cá nhân, Team & Cty thành viên',
+      },
+    ],
+  },
+  irefer: {
+    archetype: 'gmail',
+    tint: 'warm',
+    stageHeading: 'Theo dõi hành trình từng CV bạn giới thiệu theo thời gian thực',
+    stageSub: 'Mọi cập nhật của đội ngũ TA từ iHiring tự động đồng bộ về bảng theo dõi Đại sứ góp lửa.',
+    anchors: [
+      { id: 'sec-bento', label: 'Đại sứ góp lửa' },
+      { id: 'sec-stage', label: 'Vị trí & Tiến trình' },
+      { id: 'sec-flow', label: '3 bước giới thiệu' },
+      { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
+    ],
+    workflowHeading: 'Giới thiệu đồng đội giỏi nhanh gọn trong 3 bước',
+    workflowSteps: [
+      { num: '01', title: 'Chọn vị trí đang tuyển gấp', desc: 'Xem rõ yêu cầu công việc và mức thưởng Đại sứ góp lửa ngay trên từng vị trí.' },
+      { num: '02', title: 'Gửi CV trong dưới 1 phút', desc: 'Tải CV hoặc chia sẻ link giới thiệu cá nhân hoá có gắn mã theo dõi riêng của bạn.' },
+      { num: '03', title: 'Theo dõi & tích điểm vinh danh', desc: 'Nhận thông báo từng vòng phỏng vấn và thăng hạng trên Leaderboard Đại sứ iKame.' },
+    ],
+    bentoCards: [
+      {
+        label: 'Minh bạch thưởng đại sứ',
+        title: 'Rõ mức thưởng ngay từ khi xem tin tuyển dụng',
+        desc: 'Lọc nhanh vị trí hot theo khối Product, Engineering, Art, Growth với chính sách thưởng rõ ràng.',
+        highlight: 'Chi trả minh bạch theo chính sách P&OD',
+      },
+      {
+        label: 'Đồng bộ hai chiều iHiring',
+        title: 'Không cần nhắn tin hỏi tiến độ CV thủ công',
+        desc: 'Trạng thái CV cập nhật tức thì qua từng chặng: Đã nhận → Phỏng vấn → Offer → Onboard.',
+        highlight: 'Thông báo tự động trên My iKame',
+      },
+    ],
+  },
+  ifinance: {
+    archetype: 'docs',
+    tint: 'blue',
+    stageHeading: 'Số hoá trọn vòng đời Dự toán → Duyệt hạn mức → Giải ngân',
+    stageSub: 'Tạm biệt bảng tính rời rạc và trình ký giấy tờ thủ công với phiên bản iFinance v1.3.',
+    anchors: [
+      { id: 'sec-stage', label: 'Tổng quan tài chính' },
+      { id: 'sec-tabs', label: 'Dự toán & Thanh toán' },
+      { id: 'sec-bento', label: 'Kiểm soát thực chi' },
+      { id: 'sec-pillars', label: 'Chuẩn vận hành' },
+      { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
+    ],
+    workflowSteps: [
+      { num: '01', title: 'Lập dự toán đối chiếu hạn mức', desc: 'Hệ thống tự kiểm tra ngân sách quý còn lại ngay khi tạo đề xuất.' },
+      { num: '02', title: 'Duyệt đa cấp linh hoạt', desc: 'Luồng phê duyệt tự động định tuyến theo ngưỡng ngân sách phòng ban.' },
+      { num: '03', title: 'Gắn VAT điện tử & giải ngân 48h', desc: 'Hoàn chứng từ số tập trung và theo dõi lịch thanh toán minh bạch.' },
+    ],
+    bentoCards: [
+      {
+        label: 'Chứng từ điện tử',
+        title: 'Đính kèm hoá đơn VAT trực tiếp trên phiếu chi',
+        desc: 'Kiểm tra tự động các trường bắt buộc trước khi gửi duyệt, giảm tối đa sai sót hoàn chứng từ.',
+        highlight: '98% chứng từ đạt chuẩn đúng hạn',
+      },
+      {
+        label: 'Dashboard thực chi',
+        title: 'So sánh Ngân sách kế hoạch vs Thực chi tức thì',
+        desc: 'Trưởng bộ phận và Kế toán nắm bức tranh chi phí theo sự kiện, dự án và quý không cần tổng hợp tay.',
+        highlight: 'Dữ liệu cập nhật theo thời gian thực',
+      },
+    ],
+  },
+  ihiring: {
+    archetype: 'chrome',
+    tint: 'blue',
+    stageHeading: 'Phễu ứng viên tập trung & phối hợp nhịp nhàng giữa TA và Manager',
+    stageSub: 'Xem CV, đồng bộ lịch Google Calendar và chấm scorecard 8 tiêu chí trên cùng một nền tảng.',
+    anchors: [
+      { id: 'sec-stage', label: 'Phễu tuyển dụng' },
+      { id: 'sec-bento', label: 'Phỏng vấn & Bàn giao' },
+      { id: 'sec-flow', label: 'Chu trình tuyển' },
+      { id: 'sec-pillars', label: 'Lợi thế' },
+      { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
+    ],
+    workflowHeading: 'Rút ngắn thời gian tuyển dụng mà không giảm chuẩn chất lượng',
+    workflowSteps: [
+      { num: '01', title: 'Gom CV từ mọi nguồn & iRefer', desc: 'Ứng viên tự động xếp đúng phễu vị trí kèm đầy đủ ghi chú từ người giới thiệu.' },
+      { num: '02', title: 'Đặt lịch & chấm Scorecard chuẩn', desc: 'Lịch phỏng vấn tự vào Google Calendar kèm sẵn CV và khung đánh giá 8 tiêu chí.' },
+      { num: '03', title: 'Chuyển mượt sang Onboarding', desc: 'Hồ sơ trúng tuyển tự bàn giao sang HRIS & ITPlatform sẵn sàng cho Ngày 1.' },
+    ],
+    bentoCards: [
+      {
+        label: 'Đồng bộ Google Calendar',
+        title: 'Chuẩn bị phỏng vấn chỉ trong 2 phút',
+        desc: 'Lịch phỏng vấn hiển thị trực tiếp trên Lịch làm việc My iKame kèm link CV và phiếu chấm điểm.',
+        highlight: 'Không còn lội email tìm hồ sơ',
+      },
+      {
+        label: 'Hiring → Onboarding',
+        title: 'Trải nghiệm ứng viên liền mạch không đứt gãy',
+        desc: 'Khi ứng viên nhận Offer, hệ thống tự động tạo hồ sơ HRIS và ticket cấp thiết bị ITPlatform.',
+        highlight: 'Chuẩn bị sẵn sàng trước 5 ngày nhận việc',
+      },
+    ],
+  },
+  hris: {
+    archetype: 'chrome',
+    tint: 'green',
+    stageHeading: 'Bảo mật dữ liệu cá nhân 2 lớp & đồng bộ chuẩn toàn hệ sinh thái',
+    stageSub: 'Bấm thử nút "Thử xác thực mở khoá" bên dưới để trải nghiệm cơ chế che mờ & tự khoá sau 5 phút của HRIS.',
+    anchors: [
+      { id: 'sec-stage', label: 'Bảo mật 2 lớp' },
+      { id: 'sec-bento', label: 'Hồ sơ & Giấy tờ' },
+      { id: 'sec-flow', label: 'Nguyên tắc dữ liệu' },
+      { id: 'sec-pillars', label: 'Cam kết' },
+      { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
+    ],
+    workflowHeading: 'Khai báo một lần, tin cậy và an toàn ở mọi nơi',
+    workflowSteps: [
+      { num: '01', title: 'Một nguồn dữ liệu gốc duy nhất', desc: 'Cập nhật thông tin trên HRIS tự động đồng bộ chuẩn tới iCheck, iGoal, iWiki và ITPlatform.' },
+      { num: '02', title: 'Tách biệt tuyệt đối quyền xem', desc: 'Quản lý chỉ thấy thông tin công việc — không bao giờ truy cập CCCD, BHXH hay thu nhập.' },
+      { num: '03', title: 'Tự động khoá lại sau 5 phút', desc: 'Cơ chế Step-up Auth tự che mờ lại dữ liệu nhạy cảm ngay khi bạn rời khỏi màn hình.' },
+    ],
+    bentoCards: [
+      {
+        label: 'Hồ sơ điện tử thông minh',
+        title: 'Nhắc sớm hợp đồng, NDA & khám sức khoẻ định kỳ',
+        desc: 'Theo dõi đầy đủ giấy tờ cá nhân và nộp bản scan bổ sung trực tuyến trong vài thao tác.',
+        highlight: 'Không bỏ sót giấy tờ quan trọng',
+      },
+      {
+        label: 'Chủ động cập nhật',
+        title: 'Sửa thông tin cho phép hoặc báo sai sót 1 chạm',
+        desc: 'Phát hiện thông tin chưa khớp? Gửi yêu cầu đối chiếu trực tiếp tới P&OD ngay trên trang Hồ sơ.',
+        highlight: 'Minh bạch tài sản & mốc thâm niên',
+      },
+    ],
+  },
+};
