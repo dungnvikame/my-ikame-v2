@@ -20,6 +20,7 @@ import { ArticleDetailPage } from './pages/ArticleDetailPage';
 import { EventsPage } from './pages/EventsPage';
 import { EventDetailPage } from './pages/EventDetailPage';
 import { AppsPage } from './pages/AppsPage';
+import { ProductDetailPage } from './pages/ProductDetailPage';
 import { AssistantPage } from './pages/AssistantPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -107,8 +108,9 @@ export const App: React.FC = () => {
             <Route path="/iwiki/:section" element={<IWikiAppPage />} />
             <Route path="/iwiki/space/:space" element={<IWikiAppPage />} />
 
-            {/* Utilities */}
+            {/* Utilities & Core Product Detail Pages */}
             <Route path="/apps" element={<AppsPage />} />
+            <Route path="/product/:brandId" element={<ProductDetailPage />} />
             <Route path="/assistant" element={<AssistantPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/profile" element={<ProfilePage />} />

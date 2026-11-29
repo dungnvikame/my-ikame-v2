@@ -15,12 +15,18 @@ import {
   Sparkles,
   Sun,
   Target,
+  Trophy,
   User,
   X,
-  Zap,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { INTERNAL_APPS, KNOWLEDGE_DOCS } from '../data/mockData';
+import { KNOWLEDGE_DOCS } from '../data/mockData';
+import {
+  CustomAppGlyph,
+  OFFICIAL_WORKSPACE_APPS,
+  OfficialAppGlyph,
+  toLaunchableInternalApp,
+} from '../lib/workspaceApps';
 
 interface CommandItem {
   id: string;
@@ -46,6 +52,7 @@ export const CommandSearchModal: React.FC = () => {
     performCheckIn,
     openAiWithPrompt,
     launchApp,
+    customApps,
     recentSearches,
     addRecentSearch,
   } = useApp();
@@ -86,10 +93,26 @@ export const CommandSearchModal: React.FC = () => {
       {
         id: 'cmd-checkin',
         group: 'Lệnh nhanh',
-        title: isCheckedInToday ? 'Xem công tuần này (iCheck)' : 'Chấm công ngay hôm nay',
-        subtitle: isCheckedInToday ? 'Đã ghi nhận vào sáng nay' : 'Ghi nhận chấm công 1 chạm qua iCheck',
-        icon: <Clock size={15} style={{ color: 'var(--brand-primary-fg)' }} />,
-        run: () => (isCheckedInToday ? navigate('/work') : performCheckIn()),
+        title: isCheckedInToday ? 'Mở iCheck · Xem công & team WFH' : 'Chấm công ngay hôm nay',
+        subtitle: isCheckedInToday ? 'Đã ghi nhận vào sáng nay · Kiểm tra ai đang WFH' : 'Ghi nhận chấm công 1 chạm qua iCheck',
+        icon: <Clock size={15} style={{ color: 'var(--ikame-orange)' }} />,
+        run: () => (isCheckedInToday ? navigate('/icheck') : performCheckIn()),
+      },
+      {
+        id: 'cmd-apphub',
+        group: 'Lệnh nhanh',
+        title: 'Mở App Hub · Bảng xếp hạng ứng dụng AI',
+        subtitle: 'Khám phá hệ sinh thái, tạo custom app & đánh sao ghim Trang chủ',
+        icon: <Trophy size={15} style={{ color: 'var(--ikame-orange)' }} />,
+        run: () => navigate('/apps'),
+      },
+      {
+        id: 'cmd-iwiki-ai',
+        group: 'Lệnh nhanh',
+        title: 'Hỏi iWiki AI (Nhanh · Tư duy · Pro)',
+        subtitle: 'Tra cứu tri thức nội bộ có trích nguồn chuẩn',
+        icon: <BookOpen size={15} style={{ color: 'var(--brand-primary-fg)' }} />,
+        run: () => navigate('/iwiki/ai'),
       },
       {
         id: 'cmd-leave',
@@ -162,21 +185,64 @@ export const CommandSearchModal: React.FC = () => {
       .filter((c) => (c.title + ' ' + c.subtitle).toLowerCase().includes(q))
       .forEach((c) => list.push(c));
 
-    // 2. Authorized Internal Apps
-    INTERNAL_APPS.filter(
+    // 2. Authorized Official Workspace Apps (with real iKame Brand Orange Logos!)
+    OFFICIAL_WORKSPACE_APPS.filter(
       (a) =>
         a.allowedRoles.some((r) => currentPerson.roleKeys.includes(r)) &&
-        (a.name + ' ' + a.shortDesc).toLowerCase().includes(q)
+        (a.name + ' ' + a.tagline + ' ' + a.shortDesc).toLowerCase().includes(q)
     )
-      .slice(0, 3)
+      .slice(0, 4)
       .forEach((a) => {
         list.push({
           id: a.id,
           group: 'Ứng dụng',
-          title: `Mở ${a.name} (SSO)`,
-          subtitle: a.shortDesc,
-          icon: <Zap size={15} style={{ color: 'var(--brand-primary-fg)' }} />,
-          run: () => launchApp(a),
+          title: a.name,
+          subtitle: a.tagline,
+          icon: <OfficialAppGlyph brandId={a.brandId} size={18} />,
+          run: () =>
+            a.internalRoute
+              ? navigate(a.internalRoute)
+              : launchApp(
+                  toLaunchableInternalApp({
+                    id: a.id,
+                    name: a.name,
+                    shortDesc: a.shortDesc,
+                    url: a.ssoUrl,
+                    category: a.category,
+                  })
+                ),
+        });
+      });
+
+    // 2B. Accessible Custom & AI Maker Apps
+    customApps
+      .filter(
+        (c) =>
+          (c.visibility === 'public' ||
+            c.createdBy === currentPerson.id ||
+            (c.visibility === 'shared' && c.sharedWithIds.includes(currentPerson.id))) &&
+          (c.name + ' ' + c.shortDesc + ' ' + c.category).toLowerCase().includes(q)
+      )
+      .slice(0, 3)
+      .forEach((c) => {
+        list.push({
+          id: c.id,
+          group: 'Ứng dụng',
+          title: c.name,
+          subtitle: `${c.category} · ${c.createdByName}`,
+          icon: <CustomAppGlyph app={c} size={18} />,
+          run: () =>
+            c.url.startsWith('/')
+              ? navigate(c.url)
+              : launchApp(
+                  toLaunchableInternalApp({
+                    id: c.id,
+                    name: c.name,
+                    shortDesc: c.shortDesc,
+                    url: c.url,
+                    category: c.category,
+                  })
+                ),
         });
       });
 
@@ -235,7 +301,7 @@ export const CommandSearchModal: React.FC = () => {
           title: o.title,
           subtitle: `iGoal · ${o.ownerName} · ${o.progress}%`,
           icon: <Target size={15} />,
-          run: () => navigate(lens === 'manager' ? '/goals' : '/work'),
+          run: () => navigate(lens === 'manager' ? '/igoal/team' : '/igoal/my-eks'),
         });
       });
 
@@ -263,7 +329,7 @@ export const CommandSearchModal: React.FC = () => {
       });
 
     return list;
-  }, [query, quickCommands, currentPerson, posts, events, objectives, people, lens, launchApp, navigate]);
+  }, [query, quickCommands, currentPerson, customApps, posts, events, objectives, people, lens, launchApp, navigate]);
 
   if (!searchOpen) return null;
 

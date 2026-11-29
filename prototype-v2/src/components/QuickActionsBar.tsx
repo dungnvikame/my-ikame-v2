@@ -226,12 +226,13 @@ export const QuickActionsBar: React.FC<{
               </button>
             );
           })}
+
           <button
             type="button"
             className="qa-pill"
             style={{ borderStyle: 'dashed', color: 'var(--text-tertiary)', padding: '0 12px' }}
             onClick={openCustomize}
-            title="Tuỳ chỉnh lối tắt nhanh"
+            title="Tuỳ chỉnh thao tác nhanh"
           >
             <SlidersHorizontal size={13} /> Tuỳ chỉnh
           </button>

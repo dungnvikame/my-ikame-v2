@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Archive,
+  ArrowDown,
+  ArrowUp,
   BarChart3,
   Bell,
+  Bookmark,
   BookOpen,
   Building2,
   Calendar,
@@ -14,11 +16,10 @@ import {
   Clock,
   Compass,
   Cpu,
-  FileCheck2,
+  ExternalLink,
   FileText,
   Flag,
   FolderKanban,
-  Gamepad2,
   GraduationCap,
   Grid,
   HeartHandshake,
@@ -33,15 +34,17 @@ import {
   MessageSquareText,
   Moon,
   Newspaper,
-  Scale,
+  PenLine,
+  Pin,
+  Plus,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Smartphone,
   Snowflake,
   Sparkles,
   Sun,
   Target,
-  Trash2,
   Trophy,
   UserCheck,
   Users,
@@ -52,9 +55,14 @@ import {
 import ikameLogo from '../assets/ikame-logo.png';
 import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
-import { INTERNAL_APPS } from '../data/mockData';
+import {
+  CustomAppGlyph,
+  OFFICIAL_WORKSPACE_APPS,
+  OfficialAppGlyph,
+  toLaunchableInternalApp,
+} from '../lib/workspaceApps';
 import { LensKey } from '../types';
-import { AppIconGlyph, Avatar, ToastStack } from './UI';
+import { Avatar, ToastStack } from './UI';
 import { CommandSearchModal } from './CommandSearchModal';
 import { NoelEffectsLayer } from './FestiveEffects';
 import { NotificationDrawer, QuickAskDrawer, SsoHandoffModal } from './Overlays';
@@ -121,6 +129,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setQuickAskOpen,
     launchApp,
     pinnedAppIds,
+    topbarPinnedIds,
+    maxTopbarPins,
+    toggleTopbarPin,
+    reorderTopbarPin,
+    topbarCompactMode,
+    setTopbarCompactMode,
+    customApps,
     toasts,
     dismissToast,
   } = useApp();
@@ -129,7 +144,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [lensMenuOpen, setLensMenuOpen] = useState(false);
+  const [topbarCustomOpen, setTopbarCustomOpen] = useState(false);
+  const [topbarQuery, setTopbarQuery] = useState('');
   const topbarMenusRef = useRef<HTMLDivElement>(null);
+  const topbarDockRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -140,6 +158,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setLauncherOpen(false);
     setThemeMenuOpen(false);
     setLensMenuOpen(false);
+    setTopbarCustomOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -148,10 +167,85 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         setLauncherOpen(false);
         setThemeMenuOpen(false);
       }
+      if (topbarDockRef.current && !topbarDockRef.current.contains(e.target as Node)) {
+        setTopbarCustomOpen(false);
+      }
     };
     document.addEventListener('mousedown', onOutside);
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
+
+  // Fast Alt+1..Alt+5 keyboard switching across the 5 fixed in-app experiences!
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < SUITE_APPS.length) {
+        e.preventDefault();
+        navigate(SUITE_APPS[idx].to);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navigate]);
+
+  // All pinnable Quick Link apps (non-fixed Official apps + accessible Custom apps)
+  const FIXED_INAPP_IDS = ['app-icheck', 'app-igoal', 'app-icom', 'app-iwiki'];
+  const pinnableCatalog = [
+    ...OFFICIAL_WORKSPACE_APPS.filter(
+      (a) =>
+        !FIXED_INAPP_IDS.includes(a.id) &&
+        a.allowedRoles.some((r) => currentPerson.roleKeys.includes(r))
+    ).map((a) => ({ kind: 'official' as const, id: a.id, name: a.name, subtitle: a.category, app: a })),
+    ...customApps
+      .filter(
+        (c) =>
+          c.visibility === 'public' ||
+          c.createdBy === currentPerson.id ||
+          (c.visibility === 'shared' && c.sharedWithIds.includes(currentPerson.id))
+      )
+      .map((c) => ({ kind: 'custom' as const, id: c.id, name: c.name, subtitle: c.category, app: c })),
+  ];
+
+  const pinnedQuickLinks = topbarPinnedIds
+    .map((id) => pinnableCatalog.find((entry) => entry.id === id))
+    .filter((x): x is (typeof pinnableCatalog)[number] => Boolean(x));
+
+  const isTopbarCompact =
+    topbarCompactMode === 'compact' ||
+    (topbarCompactMode === 'auto' && pinnedQuickLinks.length > 0);
+
+  const openQuickLinkEntry = (entry: (typeof pinnableCatalog)[number]) => {
+    if (entry.kind === 'official') {
+      if (entry.app.internalRoute) {
+        navigate(entry.app.internalRoute);
+      } else {
+        launchApp(
+          toLaunchableInternalApp({
+            id: entry.app.id,
+            name: entry.app.name,
+            shortDesc: entry.app.shortDesc,
+            url: entry.app.ssoUrl,
+            category: entry.app.category,
+          })
+        );
+      }
+      return;
+    }
+    if (entry.app.url.startsWith('/')) {
+      navigate(entry.app.url);
+    } else {
+      launchApp(
+        toLaunchableInternalApp({
+          id: entry.app.id,
+          name: entry.app.name,
+          shortDesc: entry.app.shortDesc,
+          url: entry.app.url,
+          category: entry.app.category,
+        })
+      );
+    }
+  };
 
   const unackedMandatoryCount = posts.filter(
     (p) =>
@@ -161,7 +255,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   ).length;
 
   const pendingApprovals = requests.filter((r) => r.status === 'Chờ duyệt').length;
-  const allowedApps = INTERNAL_APPS.filter((a) =>
+  const allowedApps = OFFICIAL_WORKSPACE_APPS.filter((a) =>
     a.allowedRoles.some((r) => currentPerson.roleKeys.includes(r))
   ).sort((a, b) => (pinnedAppIds.includes(a.id) ? 0 : 1) - (pinnedAppIds.includes(b.id) ? 0 : 1));
 
@@ -227,27 +321,22 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (activeApp === 'iwiki') {
       return [
         {
+          title: 'Đọc & Tìm nhanh',
           items: [
-            { onClick: () => setSearchOpen(true), label: 'Tìm kiếm', icon: Search },
-            { to: '/iwiki', label: 'Home', icon: Home, end: true },
+            { to: '/iwiki', label: 'Khám phá', icon: Compass, end: true },
             { to: '/iwiki/ai', label: 'iWiki AI', icon: Sparkles },
-            { to: '/iwiki/notifications', label: 'Thông báo', icon: Bell, badge: 20, badgeTone: 'urgent' },
-            { to: '/iwiki/my-docs', label: 'Bài viết của tôi', icon: FileText },
-            { to: '/iwiki/review', label: 'Duyệt bài viết', icon: FileCheck2, badge: 90, badgeTone: 'urgent' },
-            { to: '/iwiki/delete-requests', label: 'Duyệt yêu cầu xóa', icon: Trash2, badge: 2, badgeTone: 'urgent' },
-            { to: '/iwiki/archived', label: 'Bài viết lưu trữ', icon: Archive },
+            { to: '/iwiki/saved', label: 'Đã lưu & Đọc tiếp', icon: Bookmark },
+            { to: '/iwiki/my-docs', label: 'Đóng góp của tôi', icon: PenLine },
           ],
         },
         {
-          title: 'Công ty',
+          title: 'Không gian tri thức',
           items: [
-            { to: '/iwiki/space/my-ikame', label: 'My iKame', icon: Home },
-            { to: '/iwiki/space/ikame-apps', label: 'iKame Apps', icon: Smartphone },
-            { to: '/iwiki/space/ikame-games', label: 'iKame Games', icon: Gamepad2 },
-            { to: '/iwiki/space/technology', label: 'Technology', icon: Cpu },
-            { to: '/iwiki/space/pod', label: 'P&OD', icon: UserCheck },
-            { to: '/iwiki/space/finance', label: 'Finance & Accounting', icon: Wallet },
-            { to: '/iwiki/space/legal', label: 'Legal & Compliance', icon: Scale },
+            { to: '/iwiki/space/my-ikame', label: 'My iKame', icon: BookOpen },
+            { to: '/iwiki/space/pod', label: 'P&OD · Chính sách', icon: UserCheck },
+            { to: '/iwiki/space/technology', label: 'Technology & AI', icon: Cpu },
+            { to: '/iwiki/space/ikame-apps', label: 'Apps & Games', icon: Smartphone },
+            { to: '/iwiki/space/finance', label: 'Finance & Legal', icon: Wallet },
           ],
         },
       ];
@@ -388,25 +477,257 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </button>
 
           <Link to="/home" className="g-brand-link">
-            <img src={ikameMascot} alt="My iKame" className="g-brand-logo" />
+            {activeApp === 'my-ikame' ? (
+              <img src={ikameMascot} alt="My iKame" className="g-brand-logo" />
+            ) : (
+              <span className="m3-logo-tile" style={{ width: 30, height: 30, borderRadius: 9 }}>
+                <OfficialAppGlyph brandId={activeApp} size={21} />
+              </span>
+            )}
             <span className="g-brand-title hide-mobile">{appDisplayTitle}</span>
           </Link>
         </div>
 
-        {/* Center Top App Switcher Navigation (Mathematically Centered) */}
-        <nav className="g-suite-nav" aria-label="Điều hướng giữa các ứng dụng iKame">
-          {SUITE_APPS.map((app) => (
+        {/* Center Smart Adaptive Topbar Dock: 5 Fixed In-App + Up to 4 User-Pinned Quick Links */}
+        <div className="g-suite-dock-wrap" ref={topbarDockRef}>
+          <nav className="g-suite-nav" aria-label="Điều hướng giữa các ứng dụng iKame">
+            {/* Zone A: 5 Fixed In-App Experiences (Smart Compact: active shows label, inactive compact to 1-click icons!) */}
+            {SUITE_APPS.map((app, idx) => {
+              const isActive = activeApp === app.id;
+              const compactIcon = isTopbarCompact && !isActive;
+              return (
+                <button
+                  key={app.id}
+                  type="button"
+                  className={`g-suite-pill ${isActive ? 'active' : ''} ${compactIcon ? 'compact-icon' : ''}`}
+                  aria-label={`${app.label} (Alt+${idx + 1})`}
+                  onClick={() => navigate(app.to)}
+                >
+                  {app.id === 'my-ikame' ? (
+                    <img
+                      src={ikameMascot}
+                      alt=""
+                      aria-hidden="true"
+                      style={{ width: 17, height: 17, objectFit: 'contain', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <OfficialAppGlyph brandId={app.id} size={17} />
+                  )}
+                  {!compactIcon && <span>{app.label}</span>}
+                  {compactIcon && (
+                    <span className="g-suite-tip">
+                      {app.label} <kbd>Alt+{idx + 1}</kbd>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+            {/* Zone B: Hairline Divider + User-Pinned Quick Links (Max 4) */}
+            {pinnedQuickLinks.length > 0 && <span className="g-suite-divider" aria-hidden="true" />}
+
+            {pinnedQuickLinks.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                className="g-suite-pill g-suite-quick"
+                aria-label={`Mở nhanh ${entry.name}`}
+                onClick={() => openQuickLinkEntry(entry)}
+              >
+                {entry.kind === 'official' ? (
+                  <OfficialAppGlyph brandId={entry.app.brandId} size={17} />
+                ) : (
+                  <CustomAppGlyph app={entry.app} size={18} />
+                )}
+                <ExternalLink size={10} className="g-suite-ext" />
+                <span className="g-suite-tip">
+                  {entry.name} · Quick Link
+                </span>
+              </button>
+            ))}
+
+            {/* Zone C: + Customize Topbar Dock Button */}
             <button
-              key={app.id}
               type="button"
-              className={`g-suite-pill ${activeApp === app.id ? 'active' : ''}`}
-              onClick={() => navigate(app.to)}
+              className={`g-suite-add-btn ${topbarCustomOpen ? 'active' : ''}`}
+              aria-label="Tuỳ chỉnh thanh ứng dụng Topbar"
+              onClick={() => {
+                setTopbarCustomOpen((v) => !v);
+                setLauncherOpen(false);
+                setThemeMenuOpen(false);
+              }}
             >
-              <span className="g-suite-dot" style={{ background: app.dotColor }} />
-              <span>{app.label}</span>
+              <Plus size={14} />
+              <span className="g-suite-tip">Tuỳ chỉnh Topbar ({pinnedQuickLinks.length}/{maxTopbarPins})</span>
             </button>
-          ))}
-        </nav>
+          </nav>
+
+          {/* M3 Topbar Dock Customize Popover */}
+          {topbarCustomOpen && (
+            <div className="popover-menu g-topbar-pop">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--text-strong)' }}>
+                  <SlidersHorizontal size={14} style={{ color: 'var(--ikame-orange)' }} />
+                  <span>Tuỳ chỉnh thanh Topbar</span>
+                </div>
+                <span className="m3-mini-pill spark tabular">
+                  {pinnedQuickLinks.length}/{maxTopbarPins} Quick Link
+                </span>
+              </div>
+
+              {/* Compact vs Expanded Switcher for the 5 fixed In-App Experiences */}
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6 }}>
+                  5 app in-app cố định (Alt+1..5)
+                </div>
+                <div className="m3-segmented" style={{ width: '100%', padding: 2 }}>
+                  <button
+                    type="button"
+                    className={`m3-seg-btn ${topbarCompactMode !== 'expanded' ? 'active' : ''}`}
+                    style={{ flex: 1, justifyContent: 'center', height: 27, fontSize: 11.5 }}
+                    onClick={() => setTopbarCompactMode('compact')}
+                  >
+                    Thu gọn thông minh
+                  </button>
+                  <button
+                    type="button"
+                    className={`m3-seg-btn ${topbarCompactMode === 'expanded' ? 'active' : ''}`}
+                    style={{ flex: 1, justifyContent: 'center', height: 27, fontSize: 11.5 }}
+                    onClick={() => setTopbarCompactMode('expanded')}
+                  >
+                    Hiện đủ tên
+                  </button>
+                </div>
+              </div>
+
+              {/* Currently Pinned Quick Links (Reorder + Unpin) */}
+              {pinnedQuickLinks.length > 0 && (
+                <div style={{ marginBottom: 10 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6 }}>
+                    Đang ghim trên Topbar
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {pinnedQuickLinks.map((entry, i) => (
+                      <div key={entry.id} className="g-topbar-pop-row pinned">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
+                          {entry.kind === 'official' ? (
+                            <OfficialAppGlyph brandId={entry.app.brandId} size={20} />
+                          ) : (
+                            <CustomAppGlyph app={entry.app} size={20} />
+                          )}
+                          <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {entry.name}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            style={{ width: 24, height: 24 }}
+                            disabled={i === 0}
+                            aria-label="Di chuyển lên"
+                            onClick={() => reorderTopbarPin(entry.id, 'up')}
+                          >
+                            <ArrowUp size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            style={{ width: 24, height: 24 }}
+                            disabled={i === pinnedQuickLinks.length - 1}
+                            aria-label="Di chuyển xuống"
+                            onClick={() => reorderTopbarPin(entry.id, 'down')}
+                          >
+                            <ArrowDown size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            style={{ width: 24, height: 24, color: 'var(--error-fg)' }}
+                            aria-label={`Gỡ ${entry.name}`}
+                            onClick={() => toggleTopbarPin(entry.id, entry.name)}
+                          >
+                            <X size={12.5} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Search & Add Quick Links */}
+              <div style={{ marginBottom: 8 }}>
+                <input
+                  className="input"
+                  style={{ height: 32, borderRadius: 'var(--r-full)', fontSize: 12, paddingLeft: 12 }}
+                  value={topbarQuery}
+                  onChange={(e) => setTopbarQuery(e.target.value)}
+                  placeholder="Tìm ứng dụng để ghim thêm..."
+                />
+              </div>
+
+              <div style={{ maxHeight: 170, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 3 }}>
+                {pinnableCatalog
+                  .filter(
+                    (e) =>
+                      !topbarPinnedIds.includes(e.id) &&
+                      (!topbarQuery.trim() ||
+                        (e.name + ' ' + e.subtitle).toLowerCase().includes(topbarQuery.trim().toLowerCase()))
+                  )
+                  .map((entry) => (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      className="g-topbar-pop-row"
+                      onClick={() => toggleTopbarPin(entry.id, entry.name)}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
+                        {entry.kind === 'official' ? (
+                          <OfficialAppGlyph brandId={entry.app.brandId} size={20} />
+                        ) : (
+                          <CustomAppGlyph app={entry.app} size={20} />
+                        )}
+                        <div style={{ minWidth: 0, textAlign: 'left' }}>
+                          <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {entry.name}
+                          </div>
+                          <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{entry.subtitle}</div>
+                        </div>
+                      </div>
+                      <span className="m3-mini-pill info">
+                        <Pin size={10} /> Ghim
+                      </span>
+                    </button>
+                  ))}
+              </div>
+
+              <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    setTopbarCustomOpen(false);
+                    navigate('/apps?create=1');
+                  }}
+                >
+                  <Plus size={13} /> Tạo Quick Link mới
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    setTopbarCustomOpen(false);
+                    navigate('/apps');
+                  }}
+                >
+                  Tất cả
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Right Google Workspace Utilities — Clean, Uniform & Balanced */}
         <div className="g-topbar-right" ref={topbarMenusRef}>
@@ -651,10 +972,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       type="button"
                       onClick={() => {
                         setLauncherOpen(false);
-                        if (app.id === 'app-icheck') navigate('/icheck');
-                        else if (app.id === 'app-igoal') navigate('/igoal/my-eks');
-                        else if (app.id === 'app-iwiki') navigate('/iwiki');
-                        else launchApp(app);
+                        if (app.internalRoute) {
+                          navigate(app.internalRoute);
+                        } else {
+                          launchApp(
+                            toLaunchableInternalApp({
+                              id: app.id,
+                              name: app.name,
+                              shortDesc: app.shortDesc,
+                              url: app.ssoUrl,
+                              category: app.category,
+                            })
+                          );
+                        }
                       }}
                       style={{
                         border: 'none',
@@ -669,18 +999,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       }}
                     >
                       <span
-                        style={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: 'var(--r-full)',
-                          background: app.accentBg,
-                          color: app.accentFg,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
+                        className="m3-logo-tile"
+                        style={{ width: 38, height: 38, borderRadius: 11 }}
                       >
-                        <AppIconGlyph iconKey={app.iconKey} size={16} />
+                        <OfficialAppGlyph brandId={app.brandId} size={27} />
                       </span>
                       <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-strong)' }}>
                         {app.name}

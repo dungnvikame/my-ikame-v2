@@ -13,6 +13,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { AppIconGlyph, Drawer, Modal, RichInlineText } from './UI';
 import { ActionProposalCard } from './ActionProposalCard';
+import { OFFICIAL_WORKSPACE_APPS, OfficialAppGlyph } from '../lib/workspaceApps';
 
 export const NotificationDrawer: React.FC = () => {
   const { notifDrawerOpen, setNotifDrawerOpen, notifications, unreadCount, markNotificationRead, markAllNotificationsRead } =
@@ -24,7 +25,7 @@ export const NotificationDrawer: React.FC = () => {
       open={notifDrawerOpen}
       onClose={() => setNotifDrawerOpen(false)}
       title="Thông báo"
-      subtitle={unreadCount > 0 ? `${unreadCount} chưa đọc · Hạ tầng notify()` : 'Bạn đã đọc hết thông báo'}
+      subtitle={unreadCount > 0 ? `${unreadCount} tin chưa đọc · Hệ sinh thái My iKame` : 'Bạn đã cập nhật toàn bộ thông báo'}
       headerActions={
         <>
           {unreadCount > 0 && (
@@ -146,8 +147,8 @@ export const QuickAskDrawer: React.FC = () => {
     <Drawer
       open={quickAskOpen}
       onClose={() => setQuickAskOpen(false)}
-      title="Hỏi iKame (Trợ lý AI)"
-      subtitle="MCP Client · Đề xuất → Duyệt → Thực thi → Biên nhận"
+      title="Trợ lý AI My iKame"
+      subtitle="Hỏi đáp tri thức iWiki & thực thi công việc có xác nhận"
       headerActions={
         <button
           type="button"
@@ -303,24 +304,36 @@ export const SsoHandoffModal: React.FC = () => {
       }
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-        <div
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: 'var(--r-12)',
-            background: handoffApp.accentBg,
-            color: handoffApp.accentFg,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-        >
-          <AppIconGlyph iconKey={handoffApp.iconKey} size={22} />
-        </div>
+        {(() => {
+          const official = OFFICIAL_WORKSPACE_APPS.find((a) => a.id === handoffApp.id);
+          if (official) {
+            return (
+              <span className="m3-logo-tile" style={{ width: 50, height: 50, borderRadius: 14 }}>
+                <OfficialAppGlyph brandId={official.brandId} size={35} />
+              </span>
+            );
+          }
+          return (
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 'var(--r-12)',
+                background: handoffApp.accentBg,
+                color: handoffApp.accentFg,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <AppIconGlyph iconKey={handoffApp.iconKey} size={22} />
+            </div>
+          );
+        })()}
         <div>
-          <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--text-strong)' }}>{handoffApp.name}</div>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{handoffApp.shortDesc}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15.5, color: 'var(--text-strong)' }}>{handoffApp.name}</div>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>{handoffApp.shortDesc}</div>
         </div>
       </div>
 

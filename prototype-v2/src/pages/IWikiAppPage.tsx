@@ -1,156 +1,588 @@
-import React, { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
+  ArrowRight,
+  Bookmark,
   BookOpen,
+  Check,
+  Clock,
   FileCheck2,
   PenLine,
   Search,
   Sparkles,
+  TrendingUp,
+  X,
+  Zap,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Modal } from '../components/UI';
+import { OfficialAppGlyph } from '../lib/workspaceApps';
+
+type WikiTopic =
+  | 'EKS & OKR'
+  | 'Chính sách'
+  | 'AI & Công nghệ'
+  | 'Văn hóa & Hội nhập'
+  | 'Sản phẩm & Vận hành';
+
+type CoverVariant = 'ai-mcp' | 'eks-manager' | 'onboarding' | 'leave-policy' | 'okr-cfr' | 'product-ai' | 'finance-guide' | 'games-ops';
+type ReadingTheme = 'light' | 'paper' | 'sepia' | 'dawn' | 'dark';
+type AiMode = 'Nhanh' | 'Tư duy' | 'Pro';
 
 interface WikiArticle {
   id: string;
   title: string;
   author: string;
-  topic: 'Checkpoint' | 'EKS' | 'Chính sách' | 'Văn hóa';
+  authorRole: string;
+  topic: WikiTopic;
   space: string;
-  emoji: string;
-  summary: string;
-  body: string[];
+  spaceLabel: string;
+  readMinutes: number;
   updatedAt: string;
+  cover: CoverVariant;
+  summary: string;
+  takeaways: string[];
+  body: string[];
+  recommendedFor: ('ikamer' | 'ikamer_new' | 'manager' | 'com_admin')[];
+  trending?: boolean;
+  relevanceLabel?: string;
 }
 
 const WIKI_ARTICLES: WikiArticle[] = [
   {
-    id: 'w-1',
-    title: 'Giờ làm việc, Chấm công, Ngày phép',
-    author: 'Nguyễn Thị Nguyệt',
-    topic: 'Chính sách',
-    space: 'pod',
-    emoji: '👩‍💼',
-    summary: 'Quy định đầy đủ về khung giờ làm việc chuẩn, WFH Hybrid, số ngày phép năm và cách chốt công trên iCheck.',
-    body: [
-      'Khung giờ làm việc tiêu chuẩn tại iKame là 08:30 – 17:30 từ Thứ 2 đến Thứ 6 (nghỉ trưa 12:00 – 13:30).',
-      'Nhân sự chính thức được hưởng 12–16 ngày phép năm theo thâm niên; tối đa 3 ngày phép dư được chuyển sang Q1 năm tiếp theo.',
-      'Đăng ký nghỉ phép, WFH, đi muộn/về sớm hoặc bổ sung quên chấm công trực tiếp trên iCheck hoặc qua Trợ lý AI My iKame.',
-    ],
-    updatedAt: '18/11/2026',
-  },
-  {
-    id: 'w-2',
-    title: 'Hỏi đáp OKRs #2 - CFRs và check-in trong OKRs và EKS',
-    author: 'Nguyễn Thị Nguyệt',
-    topic: 'EKS',
-    space: 'pod',
-    emoji: '👩‍💼',
-    summary: 'Giải đáp các câu hỏi thường gặp về tần suất check-in, cách dùng CFRs và cách liên kết EKS cá nhân với Team OKR.',
-    body: [
-      'Check-in tuần giúp phát hiện sớm rủi ro trước khi trễ mốc quý — không phải báo cáo hình thức.',
-      'Mỗi buổi CFRs (Conversation – Feedback – Recognition) nên kéo dài 20–30 phút, tập trung gỡ vướng ưu tiên.',
-    ],
-    updatedAt: '12/11/2026',
-  },
-  {
-    id: 'w-3',
-    title: 'Checklist viết và check-in EKS dành cho Managers',
-    author: 'Nguyễn Thị Nguyệt',
-    topic: 'EKS',
-    space: 'my-ikame',
-    emoji: '👩‍💼',
-    summary: '5 tiêu chí rà soát giúp Manager đồng bộ kỳ vọng rõ ràng ngay đầu kỳ H2 và chấm Checkpoint công bằng.',
-    body: [
-      'Đảm bảo mỗi thành viên có từ 2–3 Kỳ vọng (E) và mỗi E có tối đa 4 Kết quả then chốt (KS) đo lường được.',
-      'Đặt lịch review tiến độ định kỳ giữa kỳ để không có bất ngờ vào cuối chu kỳ.',
-    ],
-    updatedAt: '09/11/2026',
-  },
-  {
-    id: 'w-4',
-    title: 'EKS - Kỳ vọng về công việc và sự phát triển cá nhân',
-    author: 'Nguyễn Thị Nguyệt',
-    topic: 'Checkpoint',
-    space: 'pod',
-    emoji: '👩‍💼',
-    summary: 'Khung phương pháp EKS của iKame kết nối mục tiêu sản phẩm với lộ trình phát triển năng lực từng cá nhân.',
-    body: [
-      'EKS (Expectations & Key Standards) bổ trợ cho OKR bằng cách làm rõ chuẩn đầu ra cốt lõi ở từng vị trí.',
-      'Kết hợp cùng Feedback 360 trên iGoal để tổng hợp bức tranh phát triển toàn diện mỗi 6 tháng.',
-    ],
-    updatedAt: '02/11/2026',
-  },
-  {
-    id: 'w-5',
-    title: 'OKRs & EKS training - Quản trị mục tiêu cùng với OKRs & EKS',
-    author: 'Ngô Thị Thùy Linh',
-    topic: 'Văn hóa',
-    space: 'my-ikame',
-    emoji: '🎯',
-    summary: 'Slide bài giảng & ví dụ mẫu thực tế cho các team Product, Technology, iKame Apps và iKame Games.',
-    body: [
-      'Tài liệu đào tạo chuẩn hoá kèm ví dụ thực tế của khối Business Management, iKame Apps và iKame Games.',
-      'Bao gồm template chuẩn hoá quy trình AI-Native Product Operating System.',
-    ],
-    updatedAt: '28/10/2026',
-  },
-  {
-    id: 'w-6',
-    title: 'Kiến trúc MCP chuẩn hoá dùng chung toàn iKame',
+    id: 'w-ai-mcp',
+    title: 'Kiến trúc AI-Native & 7 MCP Server dùng chung toàn hệ sinh thái My iKame',
     author: 'Tâm Trần',
-    topic: 'Chính sách',
+    authorRole: 'Principal Architect · Technology',
+    topic: 'AI & Công nghệ',
     space: 'technology',
-    emoji: '💻',
-    summary: 'Đặc tả kết nối 7 MCP server (HRIS, iCheck, iGoal, iWiki, iRequest, Asana, Calendar) kèm nguyên tắc approval = human.',
-    body: [
-      'Mọi công cụ AI nội bộ đều đi qua MCP Gateway dùng chung, tuân thủ phân quyền HRIS và lưu vết audit.',
+    spaceLabel: 'Technology & AI',
+    readMinutes: 5,
+    updatedAt: '27/11/2026',
+    cover: 'ai-mcp',
+    summary:
+      'Cách My iKame kết nối chuẩn MCP tới HRIS, iCheck, iGoal, iWiki, ITPlatform, Asana và Google Calendar với nguyên tắc xác nhận từ con người (human-in-the-loop).',
+    takeaways: [
+      'Mọi AI Agent nội bộ đi qua 1 MCP Gateway thống nhất, tôn trọng phân quyền HRIS theo thời gian thực.',
+      'Mọi thao tác ghi dữ liệu (tạo đơn phép, đặt lịch, cập nhật EKS) luôn có bước preview & xác nhận.',
+      'iKamers có thể tái sử dụng prompt và mini-app AI nội bộ ngay trên App Hub.',
     ],
-    updatedAt: '26/10/2026',
+    body: [
+      'Trong chiến lược AI-Native 2026, iKame chuẩn hoá toàn bộ lớp tích hợp giữa các ứng dụng nội bộ thông qua Model Context Protocol (MCP). Thay vì mỗi sản phẩm viết từng connector rời rạc, 7 MCP Server cốt lõi cung cấp giao diện truy vấn và hành động nhất quán.',
+      'Khi bạn hỏi Trợ lý AI hoặc iWiki AI, hệ thống chỉ truy xuất đúng tập tài liệu và dữ liệu thuộc phạm vi quyền hạn của tài khoản iKame SSO, kèm trích nguồn minh bạch và tỷ lệ liên quan.',
+      'Đội ngũ Product & Engineering cũng đã mở bộ hướng dẫn Vibe Coding để bất kỳ iKamer nào có thể xây dựng mini-app AI cho nhóm và xuất bản Public lên App Hub.',
+    ],
+    recommendedFor: ['ikamer', 'manager'],
+    trending: true,
+    relevanceLabel: 'Phù hợp Product & Platform',
+  },
+  {
+    id: 'w-eks-mgr',
+    title: 'Checklist viết & Check-in EKS, chấm Checkpoint 6 bước chuẩn cho Managers',
+    author: 'Nguyễn Thị Nguyệt',
+    authorRole: 'P&OD Partner',
+    topic: 'EKS & OKR',
+    space: 'pod',
+    spaceLabel: 'P&OD · Chính sách',
+    readMinutes: 4,
+    updatedAt: '25/11/2026',
+    cover: 'eks-manager',
+    summary:
+      '5 tiêu chí rà soát giúp Manager đồng bộ kỳ vọng 3 hướng ngay đầu kỳ H2, duy trì nhịp CFRs và chấm Checkpoint 6 bước minh bạch, công bằng.',
+    takeaways: [
+      'Mỗi thành viên có 2–3 Kỳ vọng (E) theo 3 hướng: Bản thân, Team và Công ty.',
+      'Báo cáo 4 hạng mục trên iGoal V2 (Tuần, Tức thời, Cuộc họp, Check-in) giúp lưu dấu căn cứ rõ ràng.',
+      'Checkpoint 6 bước khép kín từ Tự đánh giá → Quản lý chấm 8 tiêu chí → Nhân viên xác nhận.',
+    ],
+    body: [
+      'Trên iGoal V2, EKS (Expectations & Key Standards) không chỉ là bảng giao chỉ tiêu cuối kỳ mà là ngôn ngữ chung để Quản lý và iKamer cùng tháo gỡ vướng mắc hàng tuần.',
+      'Trước khi bước vào kỳ Checkpoint 6 bước, Manager nên dành 25 phút đối thoại 1:1 đối chiếu Nhật ký đóng góp và Feedback 360 ẩn danh để đánh giá toàn diện trên 8 tiêu chí năng lực.',
+      'Các nhân sự mới gia nhập sẽ được mở kỳ EKS Onboarding riêng, bám sát mốc 30 ngày và 60 ngày thử việc.',
+    ],
+    recommendedFor: ['manager', 'ikamer'],
+    trending: true,
+    relevanceLabel: 'Đang vào mùa Checkpoint H2',
+  },
+  {
+    id: 'w-onboarding',
+    title: 'Sổ tay Hội nhập 60 ngày & Kỳ EKS Onboarding dành cho New iKamer',
+    author: 'Lê Bảo Ngọc',
+    authorRole: 'COM × P&OD Onboarding',
+    topic: 'Văn hóa & Hội nhập',
+    space: 'my-ikame',
+    spaceLabel: 'My iKame',
+    readMinutes: 4,
+    updatedAt: '24/11/2026',
+    cover: 'onboarding',
+    summary:
+      'Mọi mốc quan trọng từ Ngày 1 nhận máy, kết nối Buddy, hoàn thành bộ công cụ iCheck · iGoal · iWiki cho đến lễ tốt nghiệp 60 ngày.',
+    takeaways: [
+      '4 chặng rõ ràng: Ngày 1–7 (Khởi động), Ngày 8–30 (Hoà nhập), Ngày 31–45 (Tăng tốc), Ngày 46–60 (Về đích).',
+      'Kỳ EKS Onboarding trên iGoal giúp bạn hiểu rõ kỳ vọng đầu ra của thử việc ngay từ tuần đầu.',
+      'Mọi thắc mắc về Wi-Fi, thiết bị, gửi xe, ăn trưa hay chính sách đều có thể hỏi ngay iWiki AI.',
+    ],
+    body: [
+      'Chào mừng bạn gia nhập đại gia đình iKame! Hành trình 60 ngày được thiết kế tinh gọn ngay trên My iKame để bạn luôn biết bước tiếp theo cần làm mà không bị ngợp giữa hàng chục tài liệu rời rạc.',
+      'Trong 30 ngày đầu, hãy đặt lịch cà phê 1:1 cùng Buddy và Quản lý trực tiếp để đồng bộ mục tiêu EKS Onboarding, đồng thời làm quen cách chấm công trên iCheck và gửi yêu cầu thiết bị qua ITPlatform.',
+      'Khi hoàn thành mốc 30 ngày và 60 ngày, đừng quên chia sẻ cảm nhận 1 chạm để P&OD tiếp tục nâng cấp trải nghiệm hội nhập cho các thế hệ iKamer tiếp theo.',
+    ],
+    recommendedFor: ['ikamer_new', 'com_admin'],
+    trending: true,
+    relevanceLabel: 'Thiết yếu cho 60 ngày đầu',
+  },
+  {
+    id: 'w-leave-policy',
+    title: 'Giờ làm việc, Chấm công iCheck, WFH Hybrid và Quy định Ngày phép 2026',
+    author: 'Nguyễn Thị Nguyệt',
+    authorRole: 'P&OD Policy Team',
+    topic: 'Chính sách',
+    space: 'pod',
+    spaceLabel: 'P&OD · Chính sách',
+    readMinutes: 3,
+    updatedAt: '22/11/2026',
+    cover: 'leave-policy',
+    summary:
+      'Tra cứu nhanh khung giờ chuẩn 08:30–17:30, chính sách Hybrid 3 ngày văn phòng, số ngày phép theo thâm niên và duyệt đơn tức thì qua Slack.',
+    takeaways: [
+      'Giờ làm việc chuẩn: 08:30 – 17:30 từ T2–T6 (nghỉ trưa 12:00 – 13:30).',
+      'Nhân sự chính thức hưởng 12–16 ngày phép năm; bảo lưu tối đa 3 ngày phép dư sang Q1 năm sau.',
+      'Tạo đề xuất nghỉ phép, WFH hoặc bổ sung chấm công ngay trên iCheck — quản lý duyệt 1 chạm qua Slack.',
+    ],
+    body: [
+      'Khung giờ làm việc tiêu chuẩn tại iKame là 08:30 – 17:30 từ Thứ 2 đến Thứ 6. Với mô hình làm việc Hybrid linh hoạt, mỗi iKamer chính thức có tối đa 2 ngày WFH/tuần theo lịch thống nhất với trưởng nhóm.',
+      'Đơn nghỉ ≤ 2 ngày vui lòng gửi trước 24 giờ; đơn nghỉ từ 3 ngày trở lên gửi trước 3 ngày làm việc. Trường hợp WFH đột xuất, cần đăng ký trước 08:30 sáng cùng ngày.',
+      'Toàn bộ lịch sử công và số dư phép năm được đồng bộ thời gian thực từ iCheck sang bảng Quick Actions và Hồ sơ cá nhân trên My iKame.',
+    ],
+    recommendedFor: ['ikamer', 'ikamer_new', 'manager', 'com_admin'],
+    trending: true,
+    relevanceLabel: 'Tra cứu nhiều nhất tháng 11',
+  },
+  {
+    id: 'w-okr-cfr',
+    title: 'Hỏi đáp OKRs #2: CFRs thực chiến và nghệ thuật Check-in không hình thức',
+    author: 'Ngô Thị Thùy Linh',
+    authorRole: 'Organizational Development',
+    topic: 'EKS & OKR',
+    space: 'my-ikame',
+    spaceLabel: 'My iKame',
+    readMinutes: 5,
+    updatedAt: '19/11/2026',
+    cover: 'okr-cfr',
+    summary:
+      'Giải đáp tình huống thường gặp khi viết Key Results đo lường được, tổ chức buổi CFRs 25 phút hiệu quả và giữ nhịp check-in hàng tuần.',
+    takeaways: [
+      'Check-in tuần nhằm phát hiện sớm rủi ro trước khi trễ mốc quý — không phải báo cáo đối phó.',
+      'Một buổi CFRs hiệu quả tập trung vào 3 câu hỏi: Tiến độ? Vướng mắc? Hành động tuần tới?',
+      'Dùng Feedback 360 trên iGoal để ghi nhận kịp thời thay vì chờ đến cuối kỳ.',
+    ],
+    body: [
+      'Nhiều nhóm gặp tình trạng đặt OKR đầu quý rất hào hứng nhưng đến giữa quý lại rơi vào quên lãng. Chìa khoá của các team đạt hiệu suất cao tại iKame nằm ở nhịp Check-in ngắn 15 phút mỗi sáng Thứ 2.',
+      'CFRs (Conversation – Feedback – Recognition) giúp biến các con số khô khan thành cuộc trò chuyện hai chiều có giá trị giữa Quản lý và thành viên.',
+    ],
+    recommendedFor: ['ikamer', 'manager'],
+    relevanceLabel: 'Đề xuất theo kỳ OKR',
+  },
+  {
+    id: 'w-product-ai',
+    title: 'Hướng dẫn dùng iWiki AI đa chế độ (Nhanh · Tư duy · Pro) trích nguồn chuẩn',
+    author: 'Nguyễn Việt Dũng',
+    authorRole: 'Product Manager · BM Platform',
+    topic: 'AI & Công nghệ',
+    space: 'technology',
+    spaceLabel: 'Technology & AI',
+    readMinutes: 3,
+    updatedAt: '17/11/2026',
+    cover: 'product-ai',
+    summary:
+      'Khi nào nên dùng chế độ Nhanh, Tư duy hay Pro trên iWiki AI, cách tải tài liệu cho AI tổng hợp và kiểm chứng độ tin cậy từ nguồn trích dẫn.',
+    takeaways: [
+      'Chế độ Nhanh: tra cứu chính sách, biểu mẫu, thông tin cụ thể trong dưới 3 giây.',
+      'Chế độ Tư duy: tổng hợp chéo nhiều bài viết trong các Space khác nhau.',
+      'Chế độ Pro: phân tích sâu tài liệu dài tải lên và đề xuất dàn ý viết bài mới.',
+    ],
+    body: [
+      'iWiki AI được tích hợp trực tiếp trên kho tri thức chuẩn hoá của iKame. Mọi câu trả lời đều đi kèm danh sách bài viết nguồn và chỉ số độ liên quan để bạn kiểm chứng trong 1 cú click.',
+      'Mẹo hay: Khi tìm kiếm trên thanh Search của iWiki, bạn có thể gõ thẳng câu hỏi tự nhiên như "Quy định bảo lưu phép năm?" để nhận bản tóm tắt AI ngay phía trên danh sách bài viết.',
+    ],
+    recommendedFor: ['ikamer', 'ikamer_new', 'com_admin'],
+    relevanceLabel: 'Mẹo tăng tốc đọc & tìm',
+  },
+  {
+    id: 'w-finance',
+    title: 'Quy trình lập dự toán sự kiện, kiểm tra hạn mức & thanh toán trên iFinance',
+    author: 'Phạm Minh Châu',
+    authorRole: 'Finance & Accounting',
+    topic: 'Sản phẩm & Vận hành',
+    space: 'finance',
+    spaceLabel: 'Finance & Legal',
+    readMinutes: 4,
+    updatedAt: '15/11/2026',
+    cover: 'finance-guide',
+    summary:
+      'Hướng dẫn trọn vòng đời chứng từ trên iFinance v1.3: từ tạo dự toán sự kiện, đối chiếu hạn mức phòng ban đến phê duyệt giải ngân nhanh.',
+    takeaways: [
+      'Mọi khoản chi sự kiện/team cần khởi tạo dự toán trên iFinance trước tối thiểu 5 ngày làm việc.',
+      'Hệ thống tự động đối chiếu hạn mức ngân sách còn lại của phòng ban theo quý.',
+      'Đính kèm hoá đơn VAT điện tử trực tiếp để Kế toán xử lý thanh toán trong 48h.',
+    ],
+    body: [
+      'iFinance phiên bản v1.3 giúp minh bạch hoá toàn bộ quy trình đề nghị tạm ứng, thanh toán và quyết toán dự toán cho các team COM, P&OD, Apps và Games.',
+      'Người đề xuất có thể theo dõi trạng thái duyệt theo từng cấp (Trưởng bộ phận → Kiểm soát ngân sách → Kế toán trưởng) mà không cần nhắn tin hỏi thủ công.',
+    ],
+    recommendedFor: ['manager', 'com_admin'],
+    relevanceLabel: 'Quy trình tài chính chuẩn',
+  },
+  {
+    id: 'w-apps-launch',
+    title: 'Playbook Phát hành sản phẩm & Checklist QA trên iKame Apps & Games',
+    author: 'Phạm Gia Huy',
+    authorRole: 'Product Engineering · iKame Apps',
+    topic: 'Sản phẩm & Vận hành',
+    space: 'ikame-apps',
+    spaceLabel: 'Apps & Games',
+    readMinutes: 6,
+    updatedAt: '11/11/2026',
+    cover: 'games-ops',
+    summary:
+      'Tiêu chuẩn kiểm thử hiệu năng, Core Web Vitals, theo dõi pilot 4 tuần và cách phối hợp giữa Product, Design, Engineering và QA trước ngày Go-live.',
+    takeaways: [
+      'Mọi tính năng mới đều chạy Pilot 4 tuần với tiêu chí đo lường thành công rõ ràng.',
+      'Ưu tiên animation thuần GPU (translate3d/opacity), giữ độ mượt 60/120fps trên mọi thiết bị.',
+      'Ghi nhận phản hồi pilot hàng tuần và cập nhật trực tiếp lên Space sản phẩm trên iWiki.',
+    ],
+    body: [
+      'Chất lượng sản phẩm tại iKame Apps & Games bắt đầu từ sự chỉn chu trong từng chi tiết nhỏ nhất: tốc độ phản hồi, độ mượt chuyển động và tính nhất quán của hệ thống thiết kế.',
+      'Playbook này tổng hợp danh sách 18 hạng mục nghiệm thu trước khi mở rộng triển khai từ nhóm pilot ra toàn bộ người dùng.',
+    ],
+    recommendedFor: ['ikamer', 'ikamer_new'],
+    relevanceLabel: 'Đề xuất cho team Product',
   },
 ];
 
-const TOPIC_PILLS: { label: WikiArticle['topic']; bg: string; fg: string }[] = [
-  { label: 'Checkpoint', bg: 'var(--info-bg)', fg: 'var(--info-fg)' },
-  { label: 'EKS', bg: 'var(--warning-bg)', fg: 'var(--warning-fg)' },
-  { label: 'Chính sách', bg: 'var(--success-bg)', fg: 'var(--success-fg)' },
-  { label: 'Văn hóa', bg: 'var(--violet-bg)', fg: 'var(--violet-fg)' },
+const TOPIC_FILTERS: ('Tất cả' | 'Đề xuất cho bạn' | WikiTopic)[] = [
+  'Tất cả',
+  'Đề xuất cho bạn',
+  'EKS & OKR',
+  'Chính sách',
+  'AI & Công nghệ',
+  'Văn hóa & Hội nhập',
+  'Sản phẩm & Vận hành',
 ];
 
-const SPACE_LABELS: Record<string, string> = {
-  'my-ikame': 'My iKame',
-  'ikame-apps': 'iKame Apps',
-  'ikame-games': 'iKame Games',
-  technology: 'Technology',
-  pod: 'P&OD',
-  finance: 'Finance & Accounting',
-  legal: 'Legal & Compliance',
+const TOPIC_COLOR: Record<WikiTopic, { fg: string; bg: string }> = {
+  'EKS & OKR': { fg: '#1967D2', bg: 'rgba(26, 115, 232, 0.11)' },
+  'Chính sách': { fg: '#188038', bg: 'rgba(24, 128, 56, 0.11)' },
+  'AI & Công nghệ': { fg: '#7C3AED', bg: 'rgba(124, 58, 237, 0.12)' },
+  'Văn hóa & Hội nhập': { fg: '#D9531E', bg: 'rgba(247, 98, 38, 0.12)' },
+  'Sản phẩm & Vận hành': { fg: '#0284C7', bg: 'rgba(2, 132, 199, 0.11)' },
+};
+
+const SPACE_META: Record<string, { title: string; desc: string }> = {
+  'my-ikame': {
+    title: 'My iKame',
+    desc: 'Cẩm nang hội nhập, văn hoá, OKR/EKS và hướng dẫn sử dụng hệ sinh thái công việc chung.',
+  },
+  pod: {
+    title: 'P&OD · Chính sách',
+    desc: 'Chính sách nhân sự, chấm công iCheck, phép năm, phúc lợi và quy trình Checkpoint.',
+  },
+  technology: {
+    title: 'Technology & AI',
+    desc: 'Kiến trúc kỹ thuật, chuẩn MCP, iWiki AI và hướng dẫn Vibe Coding nội bộ.',
+  },
+  'ikame-apps': {
+    title: 'Apps & Games',
+    desc: 'Playbook phát hành sản phẩm, tiêu chuẩn QA, tăng trưởng và vận hành sản phẩm số.',
+  },
+  'ikame-games': {
+    title: 'Apps & Games',
+    desc: 'Playbook phát hành sản phẩm, tiêu chuẩn QA, tăng trưởng và vận hành sản phẩm số.',
+  },
+  finance: {
+    title: 'Finance & Legal',
+    desc: 'Dự toán iFinance, quy trình thanh toán, hạn mức ngân sách và tuân thủ pháp lý.',
+  },
+  legal: {
+    title: 'Finance & Legal',
+    desc: 'Dự toán iFinance, quy trình thanh toán, hạn mức ngân sách và tuân thủ pháp lý.',
+  },
+};
+
+const READING_THEMES: { id: ReadingTheme; label: string; bg: string; fg: string; border: string }[] = [
+  { id: 'light', label: 'Sáng', bg: '#FFFFFF', fg: '#1F2937', border: '#E5E7EB' },
+  { id: 'paper', label: 'Paper', bg: '#F8F9FA', fg: '#202124', border: '#DADCE0' },
+  { id: 'sepia', label: 'Sepia', bg: '#F6EFE2', fg: '#433422', border: '#E2D4BC' },
+  { id: 'dawn', label: 'Dawn', bg: '#EEF4FF', fg: '#1E293B', border: '#CBDDFB' },
+  { id: 'dark', label: 'Tối', bg: '#161B26', fg: '#E5E7EB', border: '#2A3347' },
+];
+
+/** Bespoke Minimalist Google Workspace Blog Editorial Cover Art (Pure SVG/CSS — Zero Emojis!) */
+const EditorialCoverArt: React.FC<{ variant: CoverVariant; large?: boolean }> = ({ variant, large }) => {
+  if (variant === 'ai-mcp') {
+    return (
+      <div className={`iw-cover-art v-ai ${large ? 'large' : ''}`}>
+        <div className="iw-cover-grid-bg" />
+        <div className="iw-art-card-stack">
+          <div className="iw-art-pill-row">
+            <span className="iw-art-dot" style={{ background: '#4285F4' }} />
+            <span className="iw-art-dot" style={{ background: '#34A853' }} />
+            <span className="iw-art-dot" style={{ background: '#FBBC04' }} />
+            <span className="iw-art-dot" style={{ background: '#EA4335' }} />
+            <span className="iw-art-code">MCP Gateway · 7/7 Active</span>
+          </div>
+          <div className="iw-art-nodes">
+            <span className="iw-art-chip blue">iWiki AI</span>
+            <span className="iw-art-chip violet">HRIS</span>
+            <span className="iw-art-chip green">iCheck</span>
+            <span className="iw-art-chip amber">iGoal</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (variant === 'eks-manager') {
+    return (
+      <div className={`iw-cover-art v-blue ${large ? 'large' : ''}`}>
+        <div className="iw-art-card-stack">
+          <div className="iw-art-code" style={{ color: '#1967D2' }}>iGoal V2 · Checkpoint 6 bước</div>
+          <div className="iw-art-bars">
+            <span style={{ width: '88%', background: '#4285F4' }} />
+            <span style={{ width: '74%', background: '#34A853' }} />
+            <span style={{ width: '62%', background: '#FBBC04' }} />
+          </div>
+          <div className="iw-art-pill-row">
+            <span className="iw-art-chip blue">3 hướng EKS</span>
+            <span className="iw-art-chip green">Feedback 360</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (variant === 'onboarding') {
+    return (
+      <div className={`iw-cover-art v-warm ${large ? 'large' : ''}`}>
+        <div className="iw-art-card-stack">
+          <div className="iw-art-code" style={{ color: '#C2410C' }}>Hành trình 60 ngày · New iKamer</div>
+          <div className="iw-art-steps">
+            <span className="done">D1</span>
+            <span className="done">D7</span>
+            <span className="active">D30</span>
+            <span>D60</span>
+          </div>
+          <div className="iw-art-pill-row">
+            <span className="iw-art-chip amber">Buddy 1:1</span>
+            <span className="iw-art-chip green">EKS Onboarding</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (variant === 'leave-policy') {
+    return (
+      <div className={`iw-cover-art v-green ${large ? 'large' : ''}`}>
+        <div className="iw-art-card-stack">
+          <div className="iw-art-code" style={{ color: '#188038' }}>iCheck · Chính sách 2026</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: large ? 30 : 24, fontWeight: 700, color: '#137333' }}>08:30</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: '#334155' }}>Hybrid · 12–16 ngày phép</span>
+          </div>
+          <div className="iw-art-pill-row">
+            <span className="iw-art-chip green">Duyệt qua Slack</span>
+            <span className="iw-art-chip blue">Chấm công 1 chạm</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (variant === 'okr-cfr') {
+    return (
+      <div className={`iw-cover-art v-blue ${large ? 'large' : ''}`}>
+        <div className="iw-art-card-stack">
+          <div className="iw-art-code" style={{ color: '#1967D2' }}>OKRs × CFRs Thực chiến</div>
+          <div className="iw-art-pill-row">
+            <span className="iw-art-chip blue">Conversation</span>
+            <span className="iw-art-chip green">Feedback</span>
+            <span className="iw-art-chip amber">Recognition</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (variant === 'product-ai') {
+    return (
+      <div className={`iw-cover-art v-ai ${large ? 'large' : ''}`}>
+        <div className="iw-art-card-stack">
+          <div className="iw-art-code" style={{ color: '#6D28D9' }}>✦ iWiki AI · Trích nguồn chuẩn</div>
+          <div className="iw-art-pill-row">
+            <span className="iw-art-chip blue">Nhanh</span>
+            <span className="iw-art-chip violet">Tư duy</span>
+            <span className="iw-art-chip amber">Pro</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (variant === 'finance-guide') {
+    return (
+      <div className={`iw-cover-art v-green ${large ? 'large' : ''}`}>
+        <div className="iw-art-card-stack">
+          <div className="iw-art-code" style={{ color: '#047857' }}>iFinance v1.3 · Ngân sách</div>
+          <div className="iw-art-bars">
+            <span style={{ width: '92%', background: '#34A853' }} />
+            <span style={{ width: '68%', background: '#4285F4' }} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={`iw-cover-art v-warm ${large ? 'large' : ''}`}>
+      <div className="iw-art-card-stack">
+        <div className="iw-art-code" style={{ color: '#0369A1' }}>iKame Apps & Games · QA Playbook</div>
+        <div className="iw-art-pill-row">
+          <span className="iw-art-chip blue">Pilot 4 tuần</span>
+          <span className="iw-art-chip green">60/120fps</span>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export const IWikiAppPage: React.FC = () => {
   const { section, space } = useParams();
-  const { currentPerson, openAiWithPrompt, pushToast } = useApp();
+  const navigate = useNavigate();
+  const { currentPerson, lens, openAiWithPrompt, pushToast } = useApp();
+
   const [articles, setArticles] = useState<WikiArticle[]>(WIKI_ARTICLES);
   const [query, setQuery] = useState('');
-  const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
+  const [selectedTopic, setSelectedTopic] = useState<'Tất cả' | 'Đề xuất cho bạn' | WikiTopic>('Tất cả');
   const [readingDoc, setReadingDoc] = useState<WikiArticle | null>(null);
+  const [readingTheme, setReadingTheme] = useState<ReadingTheme>('light');
+
+  // Persisted Bookmarks & Recently Read History
+  const [savedIds, setSavedIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('my-ikame-iwiki-saved-v1');
+      return raw ? JSON.parse(raw) : ['w-leave-policy', 'w-ai-mcp'];
+    } catch {
+      return ['w-leave-policy', 'w-ai-mcp'];
+    }
+  });
+  const [recentIds, setRecentIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('my-ikame-iwiki-recent-v1');
+      return raw ? JSON.parse(raw) : ['w-eks-mgr', 'w-product-ai'];
+    } catch {
+      return ['w-eks-mgr', 'w-product-ai'];
+    }
+  });
+
+  // iWiki AI Dedicated View State
+  const [aiMode, setAiMode] = useState<AiMode>('Nhanh');
+  const [aiQuestion, setAiQuestion] = useState('');
+  const [aiResult, setAiResult] = useState<{
+    question: string;
+    answer: string;
+    sources: WikiArticle[];
+    mode: AiMode;
+  } | null>(null);
+
+  // My Docs / Review Tab State
+  const [myDocsTab, setMyDocsTab] = useState<'mine' | 'review'>('mine');
+
+  // Write Article Modal State
   const [writeOpen, setWriteOpen] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
   const [draftSummary, setDraftSummary] = useState('');
-  const [draftTopic, setDraftTopic] = useState<WikiArticle['topic']>('Văn hóa');
+  const [draftTopic, setDraftTopic] = useState<WikiTopic>('AI & Công nghệ');
+
+  useEffect(() => {
+    localStorage.setItem('my-ikame-iwiki-saved-v1', JSON.stringify(savedIds));
+  }, [savedIds]);
+
+  useEffect(() => {
+    localStorage.setItem('my-ikame-iwiki-recent-v1', JSON.stringify(recentIds));
+  }, [recentIds]);
 
   const firstName = currentPerson.name.split(' ').slice(-1)[0];
 
+  const toggleSave = (docId: string, docTitle: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    const exists = savedIds.includes(docId);
+    setSavedIds((prev) => (exists ? prev.filter((id) => id !== docId) : [docId, ...prev]));
+    pushToast({
+      title: exists ? `Đã bỏ lưu "${docTitle}"` : `Đã lưu "${docTitle}"`,
+      description: exists ? undefined : 'Xem lại bất cứ lúc nào tại mục Đã lưu & Đọc tiếp.',
+      tone: 'info',
+    });
+  };
+
+  const openArticle = (doc: WikiArticle) => {
+    setReadingDoc(doc);
+    setRecentIds((prev) => [doc.id, ...prev.filter((id) => id !== doc.id)].slice(0, 6));
+  };
+
+  // Personalized Ranking Score per Persona Lens (ikamer / ikamer_new / manager / com_admin)
+  const personalizedArticles = useMemo(() => {
+    return [...articles].sort((a, b) => {
+      const aMatch = a.recommendedFor.includes(lens) ? 2 : 0;
+      const bMatch = b.recommendedFor.includes(lens) ? 2 : 0;
+      const aTrend = a.trending ? 1 : 0;
+      const bTrend = b.trending ? 1 : 0;
+      return bMatch + bTrend - (aMatch + aTrend);
+    });
+  }, [articles, lens]);
+
   const filteredArticles = useMemo(() => {
-    return articles.filter((a) => {
-      if (space && a.space !== space && space !== 'my-ikame') return false;
-      if (selectedTopic && a.topic !== selectedTopic) return false;
+    return personalizedArticles.filter((a) => {
+      if (space) {
+        if (space === 'ikame-apps' || space === 'ikame-games') {
+          if (a.space !== 'ikame-apps' && a.space !== 'my-ikame') return false;
+        } else if (space === 'finance' || space === 'legal') {
+          if (a.space !== 'finance' && a.space !== 'pod') return false;
+        } else if (space !== 'my-ikame' && a.space !== space) {
+          return false;
+        }
+      }
+      if (selectedTopic === 'Đề xuất cho bạn') {
+        if (!a.recommendedFor.includes(lens)) return false;
+      } else if (selectedTopic !== 'Tất cả') {
+        if (a.topic !== selectedTopic) return false;
+      }
       if (query.trim()) {
-        const q = query.toLowerCase();
-        return a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q);
+        const q = query.trim().toLowerCase();
+        return (
+          a.title.toLowerCase().includes(q) ||
+          a.summary.toLowerCase().includes(q) ||
+          a.topic.toLowerCase().includes(q) ||
+          a.author.toLowerCase().includes(q) ||
+          a.spaceLabel.toLowerCase().includes(q) ||
+          a.takeaways.some((t) => t.toLowerCase().includes(q))
+        );
       }
       return true;
     });
-  }, [articles, space, selectedTopic, query]);
+  }, [personalizedArticles, space, selectedTopic, query, lens]);
+
+  const handleAskInlineAi = (questionText: string) => {
+    const clean = questionText.trim();
+    if (!clean) return;
+    const q = clean.toLowerCase();
+    const matched = articles.filter(
+      (a) =>
+        a.title.toLowerCase().includes(q) ||
+        a.summary.toLowerCase().includes(q) ||
+        a.topic.toLowerCase().includes(q) ||
+        a.takeaways.some((t) => t.toLowerCase().includes(q))
+    );
+    const sources = (matched.length > 0 ? matched : personalizedArticles).slice(0, 3);
+    const summaryText =
+      sources.length > 0
+        ? `Tổng hợp nhanh (${aiMode}) từ ${sources.length} tài liệu chuẩn trên iWiki: ${sources[0].takeaways[0]} ${sources[0].takeaways[1] || ''}`
+        : 'Hiện chưa có tài liệu khớp chính xác, bạn có thể thử mở Trợ lý AI toàn hệ thống.';
+    setAiQuestion(clean);
+    setAiResult({ question: clean, answer: summaryText, sources, mode: aiMode });
+  };
 
   const handlePublishDraft = (e: React.FormEvent) => {
     e.preventDefault();
@@ -159,12 +591,18 @@ export const IWikiAppPage: React.FC = () => {
       id: `w-${Date.now()}`,
       title: draftTitle.trim(),
       author: currentPerson.name,
+      authorRole: `${currentPerson.title} · ${currentPerson.team}`,
       topic: draftTopic,
       space: space || 'my-ikame',
-      emoji: '📝',
-      summary: draftSummary.trim() || 'Tài liệu mới được chia sẻ trên iWiki.',
-      body: [draftSummary.trim() || 'Nội dung tài liệu đang được cập nhật chi tiết.'],
+      spaceLabel: SPACE_META[space || 'my-ikame']?.title || 'My iKame',
+      readMinutes: 3,
       updatedAt: 'Vừa xong',
+      cover: 'product-ai',
+      summary: draftSummary.trim() || 'Tài liệu mới được chia sẻ trên kho tri thức iWiki.',
+      takeaways: [draftSummary.trim() || 'Bài viết mới đóng góp cho kho tri thức chung của iKame.'],
+      body: [draftSummary.trim() || 'Nội dung tài liệu đang được cập nhật chi tiết.'],
+      recommendedFor: ['ikamer', 'manager', 'ikamer_new', 'com_admin'],
+      relevanceLabel: 'Mới xuất bản',
     };
     setArticles((prev) => [next, ...prev]);
     setDraftTitle('');
@@ -173,268 +611,734 @@ export const IWikiAppPage: React.FC = () => {
     pushToast({ title: 'Đã xuất bản bài viết lên iWiki', tone: 'success' });
   };
 
-  // Special iWiki Sidebar sections (iWiki AI, Review queue, Notifications, My Docs...)
+  const activeReaderTheme = READING_THEMES.find((t) => t.id === readingTheme) || READING_THEMES[0];
+
+  /* ========================================================================
+     VIEW A: Dedicated iWiki AI Studio (/iwiki/ai)
+     ======================================================================== */
   if (section === 'ai') {
+    const quickPrompts = [
+      'Quy định nghỉ phép năm & WFH Hybrid?',
+      'Quy trình Checkpoint 6 bước trên iGoal V2?',
+      'Kiến trúc 7 MCP Server của My iKame?',
+      'Lộ trình 60 ngày hội nhập cho New iKamer?',
+    ];
+
     return (
-      <div style={{ maxWidth: 740, margin: '24px auto', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--brand-primary-fg)', fontWeight: 700 }}>
-          <Sparkles size={20} /> iWiki AI
-        </div>
-        <h1 className="page-title" style={{ fontSize: 28 }}>Hỏi đáp tri thức iKame có trích nguồn</h1>
-        <p className="page-desc">Tra cứu ngay chính sách, hướng dẫn OKR/EKS, quy trình kỹ thuật từ toàn bộ không gian iWiki</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
-          {['Chính sách nghỉ phép thế nào?', 'Quy định WFH Hybrid?', 'Cách viết EKS chuẩn H2/2026?'].map((q) => (
-            <button key={q} type="button" className="btn btn-dim" onClick={() => openAiWithPrompt(q)}>
-              {q}
+      <div className="iw-page" style={{ maxWidth: 860, margin: '0 auto' }}>
+        <div className="iw-ai-studio-hero">
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <span className="m3-logo-tile" style={{ width: 40, height: 40, borderRadius: 12 }}>
+              <OfficialAppGlyph brandId="iwiki" size={28} />
+            </span>
+            <span className="m3-ai-pill" style={{ height: 26, fontSize: 12 }}>
+              <Sparkles size={12} /> iWiki AI · Trích nguồn chuẩn
+            </span>
+          </div>
+
+          <h1 className="iw-masthead-title" style={{ textAlign: 'center', marginTop: 4 }}>
+            Hỏi bất cứ điều gì về tri thức & quy trình iKame
+          </h1>
+          <p className="iw-masthead-sub" style={{ textAlign: 'center', maxWidth: 560 }}>
+            Tổng hợp tức thì từ mọi Space trên iWiki, đính kèm bài viết gốc để bạn kiểm chứng trong 1 chạm.
+          </p>
+
+          {/* 3 Authentic iWiki AI Modes: Nhanh / Tư duy / Pro */}
+          <div className="m3-segmented" role="tablist" aria-label="Chế độ iWiki AI">
+            {(['Nhanh', 'Tư duy', 'Pro'] as AiMode[]).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={aiMode === m}
+                className={`m3-seg-btn ${aiMode === m ? 'active' : ''}`}
+                onClick={() => setAiMode(m)}
+              >
+                {m === 'Nhanh' && <Zap size={13} />}
+                {m === 'Tư duy' && <BookOpen size={13} />}
+                {m === 'Pro' && <Sparkles size={13} />}
+                <span>{m}</span>
+              </button>
+            ))}
+          </div>
+
+          <form
+            className="iw-search-shell"
+            style={{ maxWidth: 660, width: '100%' }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleAskInlineAi(aiQuestion);
+            }}
+          >
+            <Search size={17} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
+            <input
+              className="iw-search-input"
+              value={aiQuestion}
+              onChange={(e) => setAiQuestion(e.target.value)}
+              placeholder={`Hỏi iWiki AI (chế độ ${aiMode})... VD: Bảo lưu phép năm tối đa mấy ngày?`}
+            />
+            <button type="submit" className="iw-ai-submit">
+              <Sparkles size={14} /> Hỏi AI
             </button>
+          </form>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+            {quickPrompts.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="iw-topic-pill"
+                onClick={() => handleAskInlineAi(p)}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {aiResult && (
+          <section className="iw-ai-answer-card">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <span className="m3-ai-pill">
+                <Sparkles size={11} /> Trả lời · Chế độ {aiResult.mode}
+              </span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => openAiWithPrompt(aiResult.question)}
+              >
+                Mở hội thoại sâu <ArrowRight size={13} />
+              </button>
+            </div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 700, color: 'var(--text-strong)' }}>
+              {aiResult.question}
+            </div>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: 'var(--text-primary)' }}>
+              {aiResult.answer}
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 6, borderTop: '1px solid var(--border-subtle)' }}>
+              <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                Nguồn trích dẫn từ iWiki
+              </span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+                {aiResult.sources.map((src, idx) => (
+                  <button
+                    key={src.id}
+                    type="button"
+                    className="iw-cite-chip"
+                    onClick={() => openArticle(src)}
+                  >
+                    <span className="iw-cite-score">{96 - idx * 5}% khớp</span>
+                    <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)', textAlign: 'left', lineHeight: 1.35 }}>
+                      {src.title}
+                    </span>
+                    <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>{src.spaceLabel} · {src.readMinutes} phút đọc</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  /* ========================================================================
+     VIEW B: Đã lưu & Đọc tiếp (/iwiki/saved)
+     ======================================================================== */
+  if (section === 'saved') {
+    const savedDocs = articles.filter((a) => savedIds.includes(a.id));
+    const recentDocs = recentIds
+      .map((id) => articles.find((a) => a.id === id))
+      .filter((d): d is WikiArticle => Boolean(d));
+
+    return (
+      <div className="iw-page">
+        <header className="iw-subhead">
+          <div>
+            <h1 className="iw-masthead-title">Đã lưu & Đọc tiếp</h1>
+            <p className="iw-masthead-sub">
+              Thư viện tài liệu cá nhân của {firstName} — mở lại trong 1 chạm không cần tìm lại.
+            </p>
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigate('/iwiki')}>
+            Khám phá thêm bài mới <ArrowRight size={13} />
+          </button>
+        </header>
+
+        <section className="iw-section">
+          <div className="iw-section-head">
+            <h2 className="iw-section-title">Bài viết bạn đã đánh dấu ({savedDocs.length})</h2>
+          </div>
+          {savedDocs.length === 0 ? (
+            <div className="card empty-state">
+              Bạn chưa lưu bài viết nào. Bấm biểu tượng đánh dấu trên bất kỳ bài viết iWiki nào để lưu vào đây!
+            </div>
+          ) : (
+            <div className="iw-grid-3">
+              {savedDocs.map((doc) => (
+                <article key={doc.id} className="iw-story-card" onClick={() => openArticle(doc)}>
+                  <EditorialCoverArt variant={doc.cover} />
+                  <div className="iw-story-body">
+                    <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[doc.topic].fg }}>
+                      {doc.topic}
+                    </span>
+                    <h3 className="iw-story-title">{doc.title}</h3>
+                    <p className="iw-story-excerpt">{doc.summary}</p>
+                    <div className="iw-story-meta">
+                      <span>{doc.author} · {doc.readMinutes} phút đọc</span>
+                      <button
+                        type="button"
+                        className="iw-bookmark-btn saved"
+                        title="Bỏ lưu"
+                        onClick={(e) => toggleSave(doc.id, doc.title, e)}
+                      >
+                        <Bookmark size={14} fill="currentColor" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {recentDocs.length > 0 && (
+          <section className="iw-section">
+            <div className="iw-section-head">
+              <h2 className="iw-section-title">Đọc gần đây</h2>
+            </div>
+            <div className="iw-latest-list">
+              {recentDocs.map((doc) => (
+                <div key={doc.id} className="iw-latest-row" onClick={() => openArticle(doc)}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                      <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[doc.topic].fg }}>
+                        {doc.topic}
+                      </span>
+                      <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{doc.spaceLabel}</span>
+                    </div>
+                    <div className="iw-latest-title">{doc.title}</div>
+                  </div>
+                  <span style={{ fontSize: 12, color: 'var(--text-tertiary)', flexShrink: 0 }}>
+                    {doc.readMinutes} phút đọc
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  /* ========================================================================
+     VIEW C: Đóng góp của tôi & Duyệt bài (/iwiki/my-docs, /iwiki/review, etc.)
+     ======================================================================== */
+  if (section === 'my-docs' || section === 'review' || section === 'delete-requests' || section === 'archived' || section === 'notifications') {
+    const activeTab = section === 'review' ? 'review' : myDocsTab;
+    return (
+      <div className="iw-page">
+        <header className="iw-subhead">
+          <div>
+            <h1 className="iw-masthead-title">Đóng góp tri thức</h1>
+            <p className="iw-masthead-sub">
+              Quản lý bài viết bạn chia sẻ lên iWiki và hỗ trợ duyệt bài cùng cộng đồng.
+            </p>
+          </div>
+          <button type="button" className="m3-cta-primary" style={{ height: 38, padding: '0 16px', fontSize: 13 }} onClick={() => setWriteOpen(true)}>
+            <PenLine size={14} /> Viết bài mới
+          </button>
+        </header>
+
+        <div className="m3-segmented" style={{ alignSelf: 'flex-start' }}>
+          <button
+            type="button"
+            className={`m3-seg-btn ${activeTab === 'mine' ? 'active' : ''}`}
+            onClick={() => setMyDocsTab('mine')}
+          >
+            Bài viết của tôi
+          </button>
+          <button
+            type="button"
+            className={`m3-seg-btn ${activeTab === 'review' ? 'active' : ''}`}
+            onClick={() => setMyDocsTab('review')}
+          >
+            <FileCheck2 size={13} /> Chờ duyệt (3)
+          </button>
+        </div>
+
+        <div className="iw-latest-list">
+          {articles.slice(0, 4).map((a) => (
+            <div key={a.id} className="iw-latest-row" onClick={() => openArticle(a)}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[a.topic].fg }}>{a.topic}</span>
+                <div className="iw-latest-title" style={{ marginTop: 3 }}>{a.title}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>
+                  {a.author} · Cập nhật {a.updatedAt} · {a.spaceLabel}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={(e) => { e.stopPropagation(); openArticle(a); }}>
+                  Đọc
+                </button>
+                {activeTab === 'review' && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pushToast({ title: `Đã duyệt bài "${a.title}"`, tone: 'success' });
+                    }}
+                  >
+                    <Check size={13} /> Duyệt
+                  </button>
+                )}
+              </div>
+            </div>
           ))}
         </div>
       </div>
     );
   }
 
-  if (section === 'review' || section === 'delete-requests' || section === 'my-docs' || section === 'archived' || section === 'notifications') {
-    const titleMap: Record<string, string> = {
-      review: 'Duyệt bài viết (90)',
-      'delete-requests': 'Duyệt yêu cầu xóa (2)',
-      'my-docs': 'Bài viết của tôi',
-      archived: 'Bài viết lưu trữ',
-      notifications: 'Thông báo iWiki (20)',
-    };
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div className="page-header" style={{ marginBottom: 0 }}>
-          <h1 className="page-title">{titleMap[section]}</h1>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setWriteOpen(true)}>
-            <PenLine size={14} /> Viết bài mới
-          </button>
-        </div>
-        <section className="card">
-          <div className="clean-list">
-            {articles.slice(0, 4).map((a) => (
-              <div key={a.id} className="clean-row">
-                <div>
-                  <div style={{ fontWeight: 600, color: 'var(--text-strong)' }}>{a.title}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{a.author} · {a.updatedAt}</div>
-                </div>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" className="btn btn-dim btn-sm" onClick={() => setReadingDoc(a)}>Xem</button>
-                  {section === 'review' && (
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() => pushToast({ title: `Đã duyệt bài "${a.title}"`, tone: 'success' })}
-                    >
-                      <FileCheck2 size={13} /> Duyệt
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-    );
-  }
+  /* ========================================================================
+     VIEW D: MAIN GOOGLE WORKSPACE BLOG EDITORIAL HOME & SPACES (/iwiki)
+     ======================================================================== */
+  const heroArticle = filteredArticles[0] || null;
+  const featuredRow = filteredArticles.slice(1, 4);
+  const latestRows = filteredArticles.slice(4);
+  const spaceInfo = space ? SPACE_META[space] : null;
 
-  // Main iWiki Home & Department Spaces (Exact Google-clean layout matching Screenshot 3!)
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      {/* Centered Google-style Hero Search (Screenshot 3!) */}
-      <section style={{ maxWidth: 680, width: '100%', margin: '12px auto 0', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <h1 className="page-title" style={{ fontSize: 28 }}>
-          {space ? `Không gian tri thức · ${SPACE_LABELS[space] || space}` : `Chào ${firstName}, bạn muốn tìm hiểu gì hôm nay?`}
-        </h1>
+    <div className="iw-page">
+      {/* 1. Google Workspace Blog Editorial Masthead + Instant Search & AI Bar */}
+      <header className="iw-masthead">
+        <div className="iw-masthead-top">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span className="m3-logo-tile" style={{ width: 40, height: 40, borderRadius: 12 }}>
+              <OfficialAppGlyph brandId="iwiki" size={28} />
+            </span>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h1 className="iw-masthead-title">
+                  {spaceInfo ? spaceInfo.title : 'iWiki · Tri thức iKame'}
+                </h1>
+                {!spaceInfo && (
+                  <span className="iw-persona-pill">
+                    <Sparkles size={11} /> Cá nhân hoá cho {firstName}
+                  </span>
+                )}
+              </div>
+              <p className="iw-masthead-sub">
+                {spaceInfo
+                  ? spaceInfo.desc
+                  : `Đề xuất ưu tiên theo vai trò ${currentPerson.title} · Tìm kiếm tức thì hoặc hỏi iWiki AI có trích nguồn`}
+              </p>
+            </div>
+          </div>
 
-        <div style={{ position: 'relative' }}>
-          <input
-            className="input"
-            style={{
-              height: 50,
-              borderRadius: 'var(--r-full)',
-              paddingLeft: 22,
-              paddingRight: 56,
-              fontSize: 15,
-              boxShadow: 'var(--shadow-card)',
-              borderColor: 'var(--border-primary)',
-            }}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Những điều cần biết về performance, EKS, chính sách..."
-          />
           <button
             type="button"
-            aria-label="Tìm trong iWiki"
-            onClick={() => {
-              if (query.trim()) openAiWithPrompt(`Chính sách ${query}`);
-            }}
-            style={{
-              position: 'absolute',
-              right: 6,
-              top: 6,
-              width: 38,
-              height: 38,
-              borderRadius: 'var(--r-full)',
-              border: 'none',
-              background: 'var(--brand-primary)',
-              color: 'var(--text-on-brand)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            className="btn btn-secondary btn-sm"
+            onClick={() => setWriteOpen(true)}
           >
-            <Search size={17} />
+            <PenLine size={14} /> Chia sẻ bài viết
           </button>
         </div>
 
-        {/* 4 Soft Tonal Topic Pills matching Screenshot 3 */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-          {TOPIC_PILLS.map((pill) => {
-            const active = selectedTopic === pill.label;
+        {/* Sleek Instant Search + 1-Click iWiki AI Ask Bar */}
+        <form
+          className="iw-search-shell"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (query.trim()) handleAskInlineAi(query);
+          }}
+        >
+          <Search size={17} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
+          <input
+            className="iw-search-input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm chính sách phép năm, hướng dẫn EKS, kiến trúc MCP, quy trình iFinance..."
+          />
+          {query && (
+            <button
+              type="button"
+              className="btn-icon"
+              style={{ width: 28, height: 28 }}
+              aria-label="Xoá tìm kiếm"
+              onClick={() => {
+                setQuery('');
+                setAiResult(null);
+              }}
+            >
+              <X size={14} />
+            </button>
+          )}
+          <button
+            type="button"
+            className="iw-ai-submit"
+            onClick={() => {
+              if (query.trim()) {
+                handleAskInlineAi(query);
+              } else {
+                navigate('/iwiki/ai');
+              }
+            }}
+          >
+            <Sparkles size={13.5} /> {query.trim() ? 'Tóm tắt AI' : 'Hỏi iWiki AI'}
+          </button>
+        </form>
+
+        {/* Google Workspace Blog Horizontal Topic Pill Strip */}
+        <div className="iw-topic-strip" role="tablist" aria-label="Chủ đề tri thức">
+          {TOPIC_FILTERS.map((topic) => {
+            const active = selectedTopic === topic;
             return (
               <button
-                key={pill.label}
+                key={topic}
                 type="button"
-                onClick={() => setSelectedTopic(active ? null : pill.label)}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: 'var(--r-full)',
-                  border: `1.5px solid ${active ? pill.fg : 'transparent'}`,
-                  background: pill.bg,
-                  color: pill.fg,
-                  fontSize: 13,
-                  fontWeight: 600,
-                }}
+                role="tab"
+                aria-selected={active}
+                className={`iw-topic-pill ${active ? 'active' : ''}`}
+                onClick={() => setSelectedTopic(topic)}
               >
-                {pill.label}
+                {topic === 'Đề xuất cho bạn' && <Sparkles size={12} />}
+                <span>{topic}</span>
               </button>
             );
           })}
         </div>
-      </section>
+      </header>
 
-      {/* "Dành cho bạn" Horizontal Card Grid (Screenshot 3!) */}
-      <section>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-          <h2 className="card-title" style={{ fontSize: 15 }}>
-            {selectedTopic ? `Chủ đề: ${selectedTopic}` : 'Dành cho bạn'}
-          </h2>
-          {selectedTopic && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelectedTopic(null)}>
-              Xem tất cả
+      {/* Optional Inline iWiki AI Instant Synthesis Banner when searching */}
+      {aiResult && query.trim() && (
+        <section className="iw-ai-answer-card">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <span className="m3-ai-pill">
+              <Sparkles size={11} /> Tóm tắt nhanh từ iWiki AI
+            </span>
+            <button type="button" className="btn-icon" style={{ width: 26, height: 26 }} onClick={() => setAiResult(null)}>
+              <X size={13} />
             </button>
-          )}
-        </div>
+          </div>
+          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--text-primary)' }}>
+            {aiResult.answer}
+          </p>
+        </section>
+      )}
 
-        {filteredArticles.length === 0 ? (
-          <div className="card empty-state">Không tìm thấy tài liệu khớp bộ lọc.</div>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 14 }}>
-            {filteredArticles.map((doc) => (
-              <button
-                key={doc.id}
-                type="button"
-                className="card"
-                onClick={() => setReadingDoc(doc)}
-                style={{
-                  textAlign: 'left',
-                  padding: '18px 18px',
-                  minHeight: 176,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: 14,
-                  transition: 'border-color 150ms, box-shadow 150ms',
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: 22, marginBottom: 10 }}>{doc.emoji}</div>
-                  <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-strong)', lineHeight: 1.45 }}>
-                    {doc.title}
+      {filteredArticles.length === 0 ? (
+        <div className="card empty-state">
+          Không tìm thấy bài viết khớp "{query}". Bấm <strong>Tóm tắt AI</strong> để hỏi trực tiếp iWiki AI nhé!
+        </div>
+      ) : (
+        <>
+          {/* 2. SIGNATURE GOOGLE WORKSPACE BLOG ASYMMETRIC HERO FEATURE STORY */}
+          {heroArticle && (
+            <article className="iw-hero-story" onClick={() => openArticle(heroArticle)}>
+              <EditorialCoverArt variant={heroArticle.cover} large />
+
+              <div className="iw-hero-story-body">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[heroArticle.topic].fg }}>
+                    {heroArticle.topic}
+                  </span>
+                  {heroArticle.relevanceLabel && (
+                    <span className="iw-reco-chip">
+                      <Sparkles size={10.5} /> {heroArticle.relevanceLabel}
+                    </span>
+                  )}
+                </div>
+
+                <h2 className="iw-hero-headline">{heroArticle.title}</h2>
+                <p className="iw-hero-excerpt">{heroArticle.summary}</p>
+
+                <div className="iw-hero-meta-row">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12.5, color: 'var(--text-tertiary)' }}>
+                    <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{heroArticle.author}</span>
+                    <span>·</span>
+                    <span>{heroArticle.readMinutes} phút đọc</span>
+                    <span>·</span>
+                    <span>{heroArticle.updatedAt}</span>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <button
+                      type="button"
+                      className={`iw-bookmark-btn ${savedIds.includes(heroArticle.id) ? 'saved' : ''}`}
+                      title={savedIds.includes(heroArticle.id) ? 'Đã lưu' : 'Lưu để đọc sau'}
+                      onClick={(e) => toggleSave(heroArticle.id, heroArticle.title, e)}
+                    >
+                      <Bookmark size={14} fill={savedIds.includes(heroArticle.id) ? 'currentColor' : 'none'} />
+                    </button>
+                    <span className="iw-read-link">
+                      Đọc bài viết <ArrowRight size={14} />
+                    </span>
                   </div>
                 </div>
-                <div style={{ fontSize: 12, color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <BookOpen size={13} /> {doc.author}
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
+              </div>
+            </article>
+          )}
 
-      {/* Bottom CTA Banner matching Screenshot 3 ("Đừng để kiến thức của bạn ngừng chảy") */}
-      <section
-        className="card-tonal"
-        style={{
-          padding: '28px 32px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 20,
-          borderRadius: 'var(--r-16)',
-        }}
-      >
-        <div style={{ maxWidth: 460 }}>
-          <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700, color: 'var(--text-strong)' }}>
-            Đừng để kiến thức của bạn ngừng chảy
+          {/* 3. "ĐỀ XUẤT HÀNG ĐẦU CHO BẠN" — 3-COLUMN GOOGLE BLOG STORY GRID */}
+          {featuredRow.length > 0 && (
+            <section className="iw-section">
+              <div className="iw-section-head">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <h2 className="iw-section-title">
+                    {selectedTopic === 'Tất cả' ? `Đề xuất nổi bật cho ${firstName}` : `Nổi bật · ${selectedTopic}`}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  style={{ color: 'var(--brand-primary-fg)' }}
+                  onClick={() => navigate('/iwiki/saved')}
+                >
+                  <Bookmark size={13} /> Đã lưu ({savedIds.length})
+                </button>
+              </div>
+
+              <div className="iw-grid-3">
+                {featuredRow.map((doc) => {
+                  const isSaved = savedIds.includes(doc.id);
+                  return (
+                    <article key={doc.id} className="iw-story-card" onClick={() => openArticle(doc)}>
+                      <EditorialCoverArt variant={doc.cover} />
+                      <div className="iw-story-body">
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                          <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[doc.topic].fg }}>
+                            {doc.topic}
+                          </span>
+                          <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <Clock size={11} /> {doc.readMinutes}p
+                          </span>
+                        </div>
+                        <h3 className="iw-story-title">{doc.title}</h3>
+                        <p className="iw-story-excerpt">{doc.summary}</p>
+                        <div className="iw-story-meta">
+                          <span>{doc.author} · {doc.spaceLabel}</span>
+                          <button
+                            type="button"
+                            className={`iw-bookmark-btn ${isSaved ? 'saved' : ''}`}
+                            title={isSaved ? 'Đã lưu' : 'Lưu bài viết'}
+                            onClick={(e) => toggleSave(doc.id, doc.title, e)}
+                          >
+                            <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* 4. CHRONOLOGICAL LATEST STORIES + TRENDING READS (Google Workspace Blog Rhythm) */}
+          {latestRows.length > 0 && (
+            <section className="iw-section">
+              <div className="iw-section-head">
+                <h2 className="iw-section-title">Cập nhật mới nhất trên iWiki</h2>
+                <span style={{ fontSize: 12.5, color: 'var(--text-tertiary)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <TrendingUp size={13} /> Sắp xếp theo mức độ liên quan & cập nhật
+                </span>
+              </div>
+
+              <div className="iw-latest-list">
+                {latestRows.map((doc) => {
+                  const isSaved = savedIds.includes(doc.id);
+                  return (
+                    <article key={doc.id} className="iw-latest-row" onClick={() => openArticle(doc)}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                          <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[doc.topic].fg }}>
+                            {doc.topic}
+                          </span>
+                          <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{doc.spaceLabel}</span>
+                          <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>· {doc.updatedAt}</span>
+                        </div>
+                        <h3 className="iw-latest-title">{doc.title}</h3>
+                        <p className="iw-latest-excerpt">{doc.summary}</p>
+                        <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 6 }}>
+                          {doc.author} · {doc.readMinutes} phút đọc
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                        <button
+                          type="button"
+                          className={`iw-bookmark-btn ${isSaved ? 'saved' : ''}`}
+                          title={isSaved ? 'Đã lưu' : 'Lưu bài viết'}
+                          onClick={(e) => toggleSave(doc.id, doc.title, e)}
+                        >
+                          <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} />
+                        </button>
+                        <span className="iw-read-link">
+                          Đọc <ArrowRight size={13} />
+                        </span>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+
+      {/* 5. CLEAN GOOGLE BLOG CLOSING CONTRIBUTOR BANNER */}
+      <section className="iw-closing-banner">
+        <div style={{ maxWidth: 540 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--brand-primary-fg)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>
+            Cộng đồng tri thức iKame
+          </div>
+          <h2 className="iw-section-title" style={{ fontSize: 21 }}>
+            Đừng để bí kíp quý giá của bạn ngừng chảy
           </h2>
-          <p style={{ margin: '0 0 18px', fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            Đó chính là kho báu mà đồng nghiệp đang tìm kiếm. Viết lại hôm nay để ngày mai không ai phải "mò kim đáy bể" nữa.
+          <p style={{ margin: '6px 0 0', fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+            Viết lại kinh nghiệm hôm nay để ngày mai cả trăm đồng nghiệp tìm thấy ngay lập tức qua iWiki & iWiki AI.
           </p>
-          <button type="button" className="btn btn-primary" onClick={() => setWriteOpen(true)}>
-            <PenLine size={15} /> Chia sẻ bí kíp ngay
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="m3-cta-primary" onClick={() => setWriteOpen(true)}>
+            <PenLine size={15} /> Chia sẻ bài viết mới
+          </button>
+          <button type="button" className="m3-cta-tonal" onClick={() => navigate('/iwiki/ai')}>
+            <Sparkles size={15} /> Hỏi iWiki AI
           </button>
         </div>
-
-        <div
-          style={{
-            width: 148,
-            height: 112,
-            borderRadius: 'var(--r-16)',
-            background: 'var(--bg-surface)',
-            border: '1px solid var(--border-primary)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-            fontSize: 36,
-          }}
-        >
-          <span>💡📚</span>
-          <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-tertiary)' }}>iWiki Knowledge</span>
-        </div>
       </section>
 
-      {/* Document Reader Modal */}
+      {/* IMMERSIVE EDITORIAL READER MODAL WITH 5 IWIKI READING THEMES */}
       <Modal
         open={Boolean(readingDoc)}
         onClose={() => setReadingDoc(null)}
         title={readingDoc?.title || ''}
-        subtitle={readingDoc ? `${readingDoc.author} · Cập nhật ${readingDoc.updatedAt} · Chủ đề ${readingDoc.topic}` : ''}
-        maxWidth={620}
+        subtitle={
+          readingDoc
+            ? `${readingDoc.author} (${readingDoc.authorRole}) · ${readingDoc.readMinutes} phút đọc · Cập nhật ${readingDoc.updatedAt}`
+            : ''
+        }
+        maxWidth={720}
         footer={
-          <button type="button" className="btn btn-primary" onClick={() => setReadingDoc(null)}>
-            Đóng tài liệu
-          </button>
+          readingDoc ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 10, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  const title = readingDoc.title;
+                  setReadingDoc(null);
+                  openAiWithPrompt(`Tóm tắt những điểm quan trọng nhất từ bài viết "${title}"`);
+                }}
+              >
+                <Sparkles size={13} /> Hỏi iWiki AI về bài này
+              </button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={(e) => toggleSave(readingDoc.id, readingDoc.title, e)}
+                >
+                  <Bookmark size={13} fill={savedIds.includes(readingDoc.id) ? 'currentColor' : 'none'} />
+                  {savedIds.includes(readingDoc.id) ? 'Đã lưu' : 'Lưu bài'}
+                </button>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setReadingDoc(null)}>
+                  Đóng
+                </button>
+              </div>
+            </div>
+          ) : undefined
         }
       >
         {readingDoc && (
-          <div className="prose-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <p style={{ fontWeight: 500, color: 'var(--text-strong)' }}>{readingDoc.summary}</p>
-            {readingDoc.body.map((para, i) => (
-              <p key={i} style={{ margin: 0 }}>{para}</p>
-            ))}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* 5 Authentic iWiki Reading Surface Swatches (Sáng / Paper / Sepia / Dawn / Tối) */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+              <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[readingDoc.topic].fg }}>
+                {readingDoc.topic} · {readingDoc.spaceLabel}
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)', marginRight: 2 }}>Nền đọc:</span>
+                {READING_THEMES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setReadingTheme(t.id)}
+                    title={`Chế độ đọc ${t.label}`}
+                    style={{
+                      height: 24,
+                      padding: '0 9px',
+                      borderRadius: 'var(--r-full)',
+                      background: t.bg,
+                      color: t.fg,
+                      border: `1.5px solid ${readingTheme === t.id ? '#1A73E8' : t.border}`,
+                      fontSize: 11,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Paper Reading Surface */}
+            <div
+              style={{
+                padding: '22px 24px',
+                borderRadius: 18,
+                background: activeReaderTheme.bg,
+                color: activeReaderTheme.fg,
+                border: `1px solid ${activeReaderTheme.border}`,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 14,
+                transition: 'background 200ms ease, color 200ms ease',
+              }}
+            >
+              <p style={{ margin: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.65 }}>
+                {readingDoc.summary}
+              </p>
+
+              {/* Key Takeaways Box */}
+              <div
+                style={{
+                  padding: '13px 16px',
+                  borderRadius: 12,
+                  background: readingTheme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(26, 115, 232, 0.06)',
+                  borderLeft: '3px solid #1A73E8',
+                }}
+              >
+                <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6, color: readingTheme === 'dark' ? '#93C5FD' : '#1967D2' }}>
+                  Tóm tắt ý chính (Đọc nhanh 15 giây)
+                </div>
+                <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 5, fontSize: 13.5, lineHeight: 1.55 }}>
+                  {readingDoc.takeaways.map((tk, idx) => (
+                    <li key={idx}>{tk}</li>
+                  ))}
+                </ul>
+              </div>
+
+              {readingDoc.body.map((para, i) => (
+                <p key={i} style={{ margin: 0, fontSize: 14.5, lineHeight: 1.75, opacity: 0.92 }}>
+                  {para}
+                </p>
+              ))}
+            </div>
           </div>
         )}
       </Modal>
 
-      {/* Share Knowledge Modal */}
+      {/* SHARE KNOWLEDGE MODAL */}
       <Modal
         open={writeOpen}
         onClose={() => setWriteOpen(false)}
-        title="Chia sẻ bí kíp lên iWiki"
+        title="Chia sẻ bài viết lên iWiki"
+        subtitle="Bài viết mới sẽ xuất hiện ngay trong không gian tri thức và hỗ trợ tìm kiếm qua iWiki AI"
         footer={
           <>
             <button type="button" className="btn btn-secondary" onClick={() => setWriteOpen(false)}>Huỷ</button>
@@ -444,21 +1348,39 @@ export const IWikiAppPage: React.FC = () => {
       >
         <form id="wiki-create-form" onSubmit={handlePublishDraft} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
-            <label className="field-label">Tiêu đề tài liệu</label>
-            <input className="input" required value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} placeholder="VD: Checklist review thiết kế Material 3 tại iKame" />
+            <label className="field-label">Tiêu đề tài liệu *</label>
+            <input
+              className="input"
+              required
+              value={draftTitle}
+              onChange={(e) => setDraftTitle(e.target.value)}
+              placeholder="VD: Checklist review thiết kế Material 3 tại iKame"
+            />
           </div>
           <div>
             <label className="field-label">Chủ đề</label>
-            <select className="select" value={draftTopic} onChange={(e) => setDraftTopic(e.target.value as WikiArticle['topic'])}>
-              <option value="Checkpoint">Checkpoint</option>
-              <option value="EKS">EKS</option>
+            <select
+              className="select"
+              value={draftTopic}
+              onChange={(e) => setDraftTopic(e.target.value as WikiTopic)}
+            >
+              <option value="AI & Công nghệ">AI & Công nghệ</option>
+              <option value="EKS & OKR">EKS & OKR</option>
               <option value="Chính sách">Chính sách</option>
-              <option value="Văn hóa">Văn hóa</option>
+              <option value="Văn hóa & Hội nhập">Văn hóa & Hội nhập</option>
+              <option value="Sản phẩm & Vận hành">Sản phẩm & Vận hành</option>
             </select>
           </div>
           <div>
-            <label className="field-label">Tóm tắt & nội dung chính</label>
-            <textarea className="textarea" required value={draftSummary} onChange={(e) => setDraftSummary(e.target.value)} placeholder="Viết hướng dẫn ngắn gọn, rõ ràng cho đồng nghiệp..." />
+            <label className="field-label">Tóm tắt & nội dung chính *</label>
+            <textarea
+              className="textarea"
+              rows={4}
+              required
+              value={draftSummary}
+              onChange={(e) => setDraftSummary(e.target.value)}
+              placeholder="Viết hướng dẫn ngắn gọn, rõ ràng để đồng nghiệp dễ tra cứu..."
+            />
           </div>
         </form>
       </Modal>

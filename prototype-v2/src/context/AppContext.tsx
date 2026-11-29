@@ -31,6 +31,7 @@ import {
 import { buildTodayItems } from '../lib/ranking';
 import { INITIAL_MCP_SERVERS, routeAiPrompt } from '../lib/mcp';
 import { DEFAULT_QUICK_ACTION_IDS } from '../lib/quickActions';
+import { CustomWorkspaceApp, INITIAL_CUSTOM_APPS } from '../lib/workspaceApps';
 
 export interface ToastItem {
   id: string;
@@ -97,11 +98,22 @@ interface AppContextValue {
   isCheckedInToday: boolean;
   performCheckIn: () => void;
 
-  // Customizable Quick Actions & Pinned Apps (persisted per person)
+  // Customizable Quick Actions, Starred (Favorites), Topbar Pinned Quick Links & Custom Apps (persisted)
   quickActionIds: string[];
   setQuickActionIds: (ids: string[]) => void;
   pinnedAppIds: string[];
-  togglePinApp: (appId: string) => void;
+  pinnedAppsByPerson: Record<string, string[]>;
+  togglePinApp: (appId: string, appName?: string) => void;
+  topbarPinnedIds: string[];
+  maxTopbarPins: number;
+  toggleTopbarPin: (appId: string, appName?: string) => void;
+  reorderTopbarPin: (appId: string, dir: 'up' | 'down') => void;
+  topbarCompactMode: 'auto' | 'compact' | 'expanded';
+  setTopbarCompactMode: (mode: 'auto' | 'compact' | 'expanded') => void;
+  customApps: CustomWorkspaceApp[];
+  createCustomApp: (app: Omit<CustomWorkspaceApp, 'id' | 'createdBy' | 'createdByName' | 'baseStars' | 'createdAt'>) => void;
+  updateCustomApp: (appId: string, patch: Partial<Omit<CustomWorkspaceApp, 'id' | 'createdBy' | 'createdByName'>>) => void;
+  deleteCustomApp: (appId: string) => void;
 
   // Feed Actions
   acknowledgePost: (postId: string) => void;
@@ -266,16 +278,76 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [pinnedAppsByPerson, setPinnedAppsByPerson] = useState<Record<string, string[]>>(() => {
     const defaults: Record<string, string[]> = {
-      'u-an': ['app-icheck', 'app-igoal', 'app-iwiki'],
-      'u-huy': ['app-icheck', 'app-iwiki', 'app-irequest'],
-      'u-mai': ['app-igoal', 'app-bmops', 'app-ihiring'],
-      'u-ngoc': ['app-icheck', 'app-ihiring', 'app-iwiki'],
+      'u-an': ['app-icheck', 'app-igoal', 'capp-ai-prompts'],
+      'u-huy': ['app-icheck', 'app-iwiki', 'capp-meeting-action-ai'],
+      'u-mai': ['app-igoal', 'app-ihiring', 'capp-ai-prompts'],
+      'u-ngoc': ['app-icom', 'app-iwiki', 'capp-lunch-order'],
     };
     try {
-      const saved = localStorage.getItem('my-ikame-pinned-apps');
+      const saved = localStorage.getItem('my-ikame-pinned-apps-v2');
       return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
     } catch {
       return defaults;
+    }
+  });
+
+  const MAX_TOPBAR_PINS = 4;
+  const FIXED_INAPP_IDS = useMemo(() => new Set(['app-icheck', 'app-igoal', 'app-icom', 'app-iwiki']), []);
+
+  const [topbarPinnedByPerson, setTopbarPinnedByPerson] = useState<Record<string, string[]>>(() => {
+    const defaults: Record<string, string[]> = {
+      'u-an': ['app-itplatform', 'capp-ai-prompts'],
+      'u-huy': ['app-itplatform', 'capp-meeting-action-ai'],
+      'u-mai': ['app-ifinance', 'app-ihiring'],
+      'u-ngoc': ['app-irefer', 'capp-lunch-order'],
+    };
+    try {
+      const saved = localStorage.getItem('my-ikame-topbar-pinned-v1');
+      return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
+    } catch {
+      return defaults;
+    }
+  });
+
+  const [topbarCompactMode, setTopbarCompactModeState] = useState<'auto' | 'compact' | 'expanded'>(() => {
+    const saved = localStorage.getItem('my-ikame-topbar-compact-v1');
+    if (saved === 'auto' || saved === 'compact' || saved === 'expanded') return saved;
+    return 'compact';
+  });
+
+  const setTopbarCompactMode = useCallback((mode: 'auto' | 'compact' | 'expanded') => {
+    setTopbarCompactModeState(mode);
+    try {
+      localStorage.setItem('my-ikame-topbar-compact-v1', mode);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const [customApps, setCustomApps] = useState<CustomWorkspaceApp[]>(() => {
+    try {
+      const saved = localStorage.getItem('my-ikame-custom-apps-v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const existingIds = new Set(parsed.map((item: CustomWorkspaceApp) => item.id));
+          const enriched = parsed.map((item: CustomWorkspaceApp) => {
+            const seed = INITIAL_CUSTOM_APPS.find((s) => s.id === item.id);
+            return seed
+              ? {
+                  ...item,
+                  builtWithAI: item.builtWithAI ?? seed.builtWithAI,
+                  impactTag: item.impactTag ?? seed.impactTag,
+                }
+              : item;
+          });
+          const newlySeeded = INITIAL_CUSTOM_APPS.filter((s) => !existingIds.has(s.id));
+          return [...enriched, ...newlySeeded];
+        }
+      }
+      return INITIAL_CUSTOM_APPS;
+    } catch {
+      return INITIAL_CUSTOM_APPS;
     }
   });
 
@@ -442,19 +514,103 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const pinnedAppIds = useMemo(
-    () => pinnedAppsByPerson[currentPerson.id] || ['app-icheck', 'app-igoal', 'app-iwiki'],
+    () => pinnedAppsByPerson[currentPerson.id] || ['app-icheck', 'app-igoal'],
     [pinnedAppsByPerson, currentPerson.id]
   );
 
   const togglePinApp = useCallback(
-    (appId: string) => {
+    (appId: string, appName?: string) => {
+      let added = false;
       setPinnedAppsByPerson((prev) => {
         const list = prev[currentPerson.id] || [];
         const exists = list.includes(appId);
+        added = !exists;
         const nextList = exists ? list.filter((id) => id !== appId) : [...list, appId];
         const next = { ...prev, [currentPerson.id]: nextList };
         try {
-          localStorage.setItem('my-ikame-pinned-apps', JSON.stringify(next));
+          localStorage.setItem('my-ikame-pinned-apps-v2', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      pushToast({
+        title: added
+          ? `Đã thêm${appName ? ` ${appName}` : ''} vào Yêu thích ★`
+          : `Đã bỏ yêu thích${appName ? ` ${appName}` : ''}`,
+        description: added
+          ? 'Hiển thị tại Ứng dụng của tôi → Yêu thích & cộng điểm xếp hạng App Hub.'
+          : 'Đã gỡ khỏi danh sách Yêu thích của bạn.',
+        tone: added ? 'success' : 'info',
+      });
+    },
+    [currentPerson.id, pushToast]
+  );
+
+  const topbarPinnedIds = useMemo(
+    () => topbarPinnedByPerson[currentPerson.id] || [],
+    [topbarPinnedByPerson, currentPerson.id]
+  );
+
+  const toggleTopbarPin = useCallback(
+    (appId: string, appName?: string) => {
+      if (FIXED_INAPP_IDS.has(appId)) {
+        pushToast({
+          title: `${appName || 'Ứng dụng này'} đã cố định sẵn trên Topbar`,
+          description: '5 trải nghiệm in-app lõi luôn hiển thị sẵn để chuyển nhanh.',
+          tone: 'info',
+        });
+        return;
+      }
+
+      const currentList = topbarPinnedByPerson[currentPerson.id] || [];
+      const exists = currentList.includes(appId);
+      if (!exists && currentList.length >= MAX_TOPBAR_PINS) {
+        pushToast({
+          title: `Topbar chỉ ghim tối đa ${MAX_TOPBAR_PINS} Quick Link`,
+          description: 'Gỡ bớt 1 ứng dụng đang ghim trên Topbar trước khi thêm ứng dụng mới nhé.',
+          tone: 'warning',
+        });
+        return;
+      }
+
+      setTopbarPinnedByPerson((prev) => {
+        const list = prev[currentPerson.id] || [];
+        const nextList = exists ? list.filter((id) => id !== appId) : [...list, appId];
+        const next = { ...prev, [currentPerson.id]: nextList };
+        try {
+          localStorage.setItem('my-ikame-topbar-pinned-v1', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+
+      pushToast({
+        title: exists
+          ? `Đã gỡ${appName ? ` ${appName}` : ''} khỏi Topbar`
+          : `Đã ghim${appName ? ` ${appName}` : ''} lên Topbar 📌`,
+        description: exists
+          ? 'Bạn có thể ghim lại bất cứ lúc nào từ mục Tất cả ứng dụng hoặc nút + trên Topbar.'
+          : 'Bấm trực tiếp trên thanh Topbar để mở nhanh từ mọi màn hình.',
+        tone: exists ? 'info' : 'success',
+      });
+    },
+    [FIXED_INAPP_IDS, topbarPinnedByPerson, currentPerson.id, pushToast]
+  );
+
+  const reorderTopbarPin = useCallback(
+    (appId: string, dir: 'up' | 'down') => {
+      setTopbarPinnedByPerson((prev) => {
+        const list = [...(prev[currentPerson.id] || [])];
+        const idx = list.indexOf(appId);
+        if (idx === -1) return prev;
+        const swap = dir === 'up' ? idx - 1 : idx + 1;
+        if (swap < 0 || swap >= list.length) return prev;
+        [list[idx], list[swap]] = [list[swap], list[idx]];
+        const next = { ...prev, [currentPerson.id]: list };
+        try {
+          localStorage.setItem('my-ikame-topbar-pinned-v1', JSON.stringify(next));
         } catch {
           // ignore
         }
@@ -462,6 +618,92 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
     },
     [currentPerson.id]
+  );
+
+  const persistCustomApps = (next: CustomWorkspaceApp[]) => {
+    try {
+      localStorage.setItem('my-ikame-custom-apps-v1', JSON.stringify(next));
+    } catch {
+      // ignore quota error
+    }
+  };
+
+  const createCustomApp = useCallback(
+    (app: Omit<CustomWorkspaceApp, 'id' | 'createdBy' | 'createdByName' | 'baseStars' | 'createdAt'>) => {
+      const created: CustomWorkspaceApp = {
+        ...app,
+        id: `capp-${Date.now()}`,
+        createdBy: currentPerson.id,
+        createdByName: currentPerson.name,
+        baseStars: 0,
+        createdAt: 'Hôm nay',
+      };
+      setCustomApps((prev) => {
+        const next = [created, ...prev];
+        persistCustomApps(next);
+        return next;
+      });
+      pushToast({
+        title: `Đã tạo ứng dụng "${created.name}"`,
+        description:
+          created.visibility === 'public'
+            ? 'Đã hiển thị trên App Hub toàn công ty.'
+            : created.visibility === 'shared'
+              ? `Đã chia sẻ cho ${created.sharedWithIds.length} đồng nghiệp.`
+              : 'Đã lưu trong mục Ứng dụng của tôi (Riêng tư).',
+        tone: 'success',
+      });
+    },
+    [currentPerson.id, currentPerson.name, pushToast]
+  );
+
+  const updateCustomApp = useCallback(
+    (appId: string, patch: Partial<Omit<CustomWorkspaceApp, 'id' | 'createdBy' | 'createdByName'>>) => {
+      setCustomApps((prev) => {
+        const next = prev.map((item) => (item.id === appId ? { ...item, ...patch } : item));
+        persistCustomApps(next);
+        return next;
+      });
+      pushToast({ title: 'Đã cập nhật ứng dụng của bạn', tone: 'success' });
+    },
+    [pushToast]
+  );
+
+  const deleteCustomApp = useCallback(
+    (appId: string) => {
+      setCustomApps((prev) => {
+        const next = prev.filter((item) => item.id !== appId);
+        persistCustomApps(next);
+        return next;
+      });
+      // Also clean up any star and topbar pin references
+      setPinnedAppsByPerson((prev) => {
+        const next: Record<string, string[]> = {};
+        for (const [k, list] of Object.entries(prev)) {
+          next[k] = list.filter((id) => id !== appId);
+        }
+        try {
+          localStorage.setItem('my-ikame-pinned-apps-v2', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      setTopbarPinnedByPerson((prev) => {
+        const next: Record<string, string[]> = {};
+        for (const [k, list] of Object.entries(prev)) {
+          next[k] = list.filter((id) => id !== appId);
+        }
+        try {
+          localStorage.setItem('my-ikame-topbar-pinned-v1', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      pushToast({ title: 'Đã xoá ứng dụng tuỳ chỉnh', tone: 'info' });
+    },
+    [pushToast]
   );
 
   const todayItems = useMemo(() => {
@@ -1432,7 +1674,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     quickActionIds,
     setQuickActionIds,
     pinnedAppIds,
+    pinnedAppsByPerson,
     togglePinApp,
+    topbarPinnedIds,
+    maxTopbarPins: MAX_TOPBAR_PINS,
+    toggleTopbarPin,
+    reorderTopbarPin,
+    topbarCompactMode,
+    setTopbarCompactMode,
+    customApps,
+    createCustomApp,
+    updateCustomApp,
+    deleteCustomApp,
     acknowledgePost,
     toggleReaction,
     toggleSavePost,

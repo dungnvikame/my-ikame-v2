@@ -11,6 +11,7 @@ import {
   Compass,
   HeartHandshake,
   Info,
+  PartyPopper,
   Sparkles,
   TrendingUp,
   X,
@@ -22,12 +23,12 @@ import { ICheckWidget } from '../components/ICheckWidget';
 import { QuickActionsBar } from '../components/QuickActionsBar';
 
 export const ManagerOverviewPage: React.FC = () => {
-  const { teamMembers, requests, quests, resolveRequest, schedule1on1, openAiWithPrompt } = useApp();
+  const { currentPerson, teamMembers, requests, quests, resolveRequest, schedule1on1, openAiWithPrompt } = useApp();
   const [dismissedAttention, setDismissedAttention] = useState<string[]>([]);
 
   const pendingApprovals = requests.filter((r) => r.status === 'Chờ duyệt');
   const activeCount = teamMembers.filter((m) => m.pulse?.activeThisWeek).length;
-  const teamWaer = Math.round((activeCount / teamMembers.length) * 100);
+  const teamWaer = Math.round((activeCount / Math.max(1, teamMembers.length)) * 100);
   const totalKudosWeek = teamMembers.reduce((sum, m) => sum + (m.pulse?.kudosGivenWeek || 0), 0);
   const okrOnTime = teamMembers.filter((m) => m.pulse?.okrCheckinStatus === 'on_time').length;
 
@@ -41,16 +42,14 @@ export const ManagerOverviewPage: React.FC = () => {
   const attentionQueue = [
     {
       id: 'att-1',
-      urgent: true,
       title: 'Đặng Quốc Minh trễ check-in OKR tuần 48 (hơn 10 ngày chưa tương tác)',
-      source: 'iGoal + Engagement',
+      source: 'iGoal V2 + Engagement',
       actionLabel: 'Mở 360°',
       route: '/manager/team/u-minh',
     },
     {
       id: 'att-2',
-      urgent: false,
-      title: 'Review mốc 30 ngày cho người mới Phạm Gia Huy (Ngày 32/60)',
+      title: 'Review mốc 30 ngày cho New iKamer Phạm Gia Huy (Ngày 32/60)',
       source: 'Hành trình 60 ngày',
       actionLabel: 'Xem tiến độ',
       route: '/manager/team/u-huy',
@@ -60,83 +59,92 @@ export const ManagerOverviewPage: React.FC = () => {
   const totalWaiting = pendingApprovals.length + attentionQueue.length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Header (MG-1) */}
-      <div className="page-header" style={{ marginBottom: 0 }}>
+    <div className="ux-page">
+      {/* 1. Executive Manager Header */}
+      <header className="ux-header">
         <div>
-          <h1 className="page-title">
-            Team có <span style={{ color: totalWaiting > 0 ? 'var(--brand-primary-fg)' : 'var(--success-fg)' }}>{totalWaiting} việc</span> chờ bạn
+          <h1 className="ux-title">
+            Đội ngũ có{' '}
+            <span style={{ color: totalWaiting > 0 ? 'var(--ikame-orange)' : 'var(--success-fg)' }}>
+              {totalWaiting} điểm chạm
+            </span>{' '}
+            cần bạn
           </h1>
-          <p className="page-desc">Trần Thanh Mai · 5 thành viên trực tiếp</p>
+          <p className="ux-sub">
+            {currentPerson.name} · {teamMembers.length} thành viên trực tiếp · Chỉ số đội ngũ theo thời gian thực
+          </p>
         </div>
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className="m3-cta-primary"
+          style={{ height: 38, padding: '0 16px', fontSize: 13 }}
           onClick={() => openAiWithPrompt('Tình hình team tuần này')}
         >
-          <Sparkles size={14} style={{ color: 'var(--brand-primary-fg)' }} /> Hỏi AI về team
+          <Sparkles size={14} /> Hỏi AI về đội ngũ
         </button>
-      </div>
+      </header>
 
-      {/* Team Pulse KPI Strip (MG-2) */}
       <QuickActionsBar />
 
-      <section className="grid-3">
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+      {/* 2. M3 Executive KPI Strip */}
+      <section className="ux-grid-3">
+        <div className="ux-card" style={{ gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>Team WAER tuần 48</span>
-            <span className="badge badge-success">
-              <TrendingUp size={12} /> +6% vs tuần trước
+            <span className="m3-mini-pill success">
+              <TrendingUp size={11} /> +6%
             </span>
           </div>
-          <div className="tabular" style={{ fontSize: 28, fontWeight: 700, color: 'var(--text-strong)' }}>
+          <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1.1 }}>
             {teamWaer}%{' '}
             <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-tertiary)' }}>
-              ({activeCount}/{teamMembers.length} người)
+              ({activeCount}/{teamMembers.length})
             </span>
           </div>
-          <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 4 }}>
-            Hoạt động có nghĩa (không tính chấm công)
+          <div className="progress-track" style={{ height: 6 }}>
+            <div className="progress-fill" style={{ width: `${teamWaer}%`, background: '#34A853' }} />
           </div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>Hoạt động có nghĩa (không tính chấm công)</div>
         </div>
 
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+        <div className="ux-card" style={{ gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>Kudos cho / nhận tuần này</span>
-            <span className="badge badge-violet">+2 lượt</span>
+            <span className="m3-mini-pill spark">+2 lượt</span>
           </div>
-          <div className="tabular" style={{ fontSize: 28, fontWeight: 700, color: 'var(--text-strong)' }}>
+          <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1.1 }}>
             {totalKudosWeek} / 7
           </div>
-          <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 4 }}>
-            2 thành viên chưa nhận Kudos trong 2 tuần
+          <div className="progress-track" style={{ height: 6 }}>
+            <div className="progress-fill" style={{ width: '72%', background: '#F76226' }} />
           </div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>2 thành viên chưa nhận Kudos trong 2 tuần</div>
         </div>
 
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+        <div className="ux-card" style={{ gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>Check-in OKR đúng hạn</span>
-            <span className="source-chip">iGoal</span>
+            <span className="m3-mini-pill info">iGoal V2</span>
           </div>
-          <div className="tabular" style={{ fontSize: 28, fontWeight: 700, color: 'var(--text-strong)' }}>
+          <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1.1 }}>
             {okrOnTime}/{teamMembers.length}
           </div>
-          <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 4 }}>
-            Minh & Linh cần nhắc nhẹ trước 17:00
+          <div className="progress-track" style={{ height: 6 }}>
+            <div className="progress-fill" style={{ width: `${Math.round((okrOnTime / Math.max(1, teamMembers.length)) * 100)}%`, background: '#1A73E8' }} />
           </div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>Minh & Linh cần nhắc nhẹ trước 17:00</div>
         </div>
       </section>
 
-      {/* Weekly AI Brief Banner (MG-6) */}
-      <section className="card" style={{ borderColor: 'var(--brand-primary-border)', background: 'var(--brand-primary-subtle)' }}>
+      {/* 3. Weekly AI Brief Banner */}
+      <section className="iw-ai-answer-card">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
           <div style={{ flex: 1, minWidth: 260 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 13.5, color: 'var(--brand-primary-fg)', marginBottom: 5 }}>
-              <Sparkles size={15} /> Bản tin AI đầu tuần · Gợi ý cho Trần Thanh Mai
-            </div>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-strong)', lineHeight: 1.55 }}>
-              Nhịp đội ngũ nhìn chung ổn định (<strong>{teamWaer}% WAER</strong>). Tuy nhiên,{' '}
-              <strong>Đặng Quốc Minh</strong> đang có 3 tín hiệu cần quan tâm sớm (chưa hoạt động tuần này, chưa nhận Kudos 2 tuần và trễ check-in OKR). Ngoài ra, <strong>Phạm Gia Huy</strong> vừa qua Ngày 30 — nên đặt 1 buổi 1:1 ngắn 20 phút trong tuần này.
+            <span className="m3-ai-pill" style={{ marginBottom: 8 }}>
+              <Sparkles size={11} /> Bản tin AI đầu tuần cho Quản lý
+            </span>
+            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-strong)', lineHeight: 1.6 }}>
+              Nhịp đội ngũ ổn định (<strong>{teamWaer}% WAER</strong>). <strong>Đặng Quốc Minh</strong> có 3 tín hiệu cần quan tâm sớm (chưa tương tác tuần này, trễ check-in OKR). <strong>Phạm Gia Huy</strong> vừa qua Ngày 30 — nên đặt 1:1 ngắn 20 phút tuần này.
             </p>
           </div>
           <button
@@ -149,27 +157,27 @@ export const ManagerOverviewPage: React.FC = () => {
         </div>
       </section>
 
+      {/* 4. Main Content + Right Rail */}
       <div className="layout-with-rail">
-        {/* Left Column: Early Signals + Approvals + Attention Queue */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {/* Early Signals (MG-3) */}
-          <section className="card">
-            <div className="card-header">
+          {/* Early Signals */}
+          <section className="ux-card" style={{ gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
               <div>
-                <h2 className="card-title">
-                  <HeartHandshake size={16} style={{ color: 'var(--brand-primary-fg)' }} /> Tín hiệu sớm cần quan tâm ({signals.length})
+                <h2 className="ux-card-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                  <HeartHandshake size={16} style={{ color: 'var(--ikame-orange)' }} /> Tín hiệu sớm cần quan tâm ({signals.length})
                 </h2>
-                <p className="card-subtitle">Hành động 2 phút: Gửi ghi nhận hoặc Đặt lịch 1:1 hỗ trợ</p>
+                <p className="ux-sub" style={{ fontSize: 12.5 }}>Hành động 2 phút: Gửi ghi nhận hoặc Đặt lịch 1:1 hỗ trợ</p>
               </div>
-              <Link to="/manager/team" className="btn btn-ghost btn-sm">
-                Xem cả 5 thành viên <ArrowRight size={14} />
+              <Link to="/manager/team" className="btn btn-ghost btn-sm" style={{ color: 'var(--brand-primary-fg)' }}>
+                Xem cả {teamMembers.length} thành viên <ArrowRight size={13} />
               </Link>
             </div>
 
-            <div className="card-sunk" style={{ marginBottom: 12, display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
-              <Info size={15} style={{ flexShrink: 0, marginTop: 1, color: 'var(--info-fg)' }} />
+            <div className="ux-tonal-box" style={{ padding: '10px 14px', display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
+              <Info size={14} style={{ flexShrink: 0, marginTop: 1, color: 'var(--info-fg)' }} />
               <span>
-                <strong>Đạo đức dữ liệu (P&OD):</strong> Tín hiệu sớm chỉ là gợi ý để quản lý <em>quan tâm và gỡ vướng kịp thời</em>, tuyệt đối không phải điểm đánh giá hiệu suất hay căn cứ kỷ luật.
+                <strong>Đạo đức dữ liệu (P&OD):</strong> Tín hiệu sớm chỉ gợi ý để quản lý <em>quan tâm và gỡ vướng kịp thời</em>, không phải điểm đánh giá hiệu suất.
               </span>
             </div>
 
@@ -177,7 +185,7 @@ export const ManagerOverviewPage: React.FC = () => {
               {signals.map(({ member, signal }) => (
                 <div
                   key={member.id}
-                  className="card-compact"
+                  className="ux-tonal-box"
                   style={{
                     borderColor: signal.level === 'risk' ? 'var(--error-border)' : 'var(--warning-border)',
                     display: 'flex',
@@ -187,7 +195,7 @@ export const ManagerOverviewPage: React.FC = () => {
                     gap: 12,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 11, flex: 1, minWidth: 230 }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 11, flex: 1, minWidth: 220 }}>
                     <Avatar person={member} size={38} />
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
@@ -198,25 +206,20 @@ export const ManagerOverviewPage: React.FC = () => {
                           {signal.label}
                         </span>
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginBottom: 4 }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginBottom: 5 }}>
                         {member.title} · 1:1 gần nhất {member.pulse?.last1on1}
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                         {signal.reasons.map((r) => (
-                          <span key={r} className="source-chip">
-                            {r}
-                          </span>
+                          <span key={r} className="m3-mini-pill neutral">{r}</span>
                         ))}
                       </div>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <Link
-                      to={`/feed?compose=kudos&to=${member.id}`}
-                      className="btn btn-dim btn-sm"
-                    >
-                      <Award size={13} /> Gửi ghi nhận
+                    <Link to={`/feed?compose=kudos&to=${member.id}`} className="btn btn-secondary btn-sm">
+                      <Award size={13} /> Gửi Kudos
                     </Link>
                     <button
                       type="button"
@@ -231,13 +234,13 @@ export const ManagerOverviewPage: React.FC = () => {
             </div>
           </section>
 
-          {/* Pending Approvals (MG-5) */}
-          <section className="card">
-            <div className="card-header" style={{ marginBottom: 8 }}>
-              <h2 className="card-title">
-                Chờ bạn duyệt <span className="tab-count">{pendingApprovals.length}</span>
+          {/* Pending Approvals */}
+          <section className="ux-card" style={{ gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <h2 className="ux-card-title">
+                Đơn chờ bạn duyệt <span className="tab-count">{pendingApprovals.length}</span>
               </h2>
-              <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>iCheck · iRequest</span>
+              <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>iCheck · ITPlatform</span>
             </div>
 
             {pendingApprovals.length === 0 ? (
@@ -251,19 +254,15 @@ export const ManagerOverviewPage: React.FC = () => {
                   <div key={req.id} className="clean-row">
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                        <span style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)' }}>{req.personName}</span>
-                        <span className="badge badge-neutral" style={{ height: 20, fontSize: 11 }}>{req.type}</span>
+                        <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-strong)' }}>{req.personName}</span>
+                        <span className="m3-mini-pill neutral">{req.type}</span>
                       </div>
                       <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
                         {req.dateRange} · {req.summary}
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        onClick={() => resolveRequest(req.id, 'Từ chối')}
-                      >
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => resolveRequest(req.id, 'Từ chối')}>
                         <X size={14} />
                       </button>
                       <button
@@ -281,13 +280,11 @@ export const ManagerOverviewPage: React.FC = () => {
             )}
           </section>
 
-          {/* Attention Queue (MG-4) */}
-          <section className="card">
-            <div className="card-header" style={{ marginBottom: 8 }}>
-              <h2 className="card-title">
-                <AlertCircle size={15} /> Cần bạn chú ý <span className="tab-count">{attentionQueue.length}</span>
-              </h2>
-            </div>
+          {/* Attention Queue */}
+          <section className="ux-card" style={{ gap: 10 }}>
+            <h2 className="ux-card-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+              <AlertCircle size={15} /> Cần bạn chú ý <span className="tab-count">{attentionQueue.length}</span>
+            </h2>
             {attentionQueue.length === 0 ? (
               <div style={{ fontSize: 13, color: 'var(--text-tertiary)' }}>Không còn mục tồn đọng.</div>
             ) : (
@@ -306,7 +303,7 @@ export const ManagerOverviewPage: React.FC = () => {
                       >
                         Bỏ qua
                       </button>
-                      <Link to={item.route} className="btn btn-dim btn-sm">
+                      <Link to={item.route} className="m3-open-pill">
                         {item.actionLabel}
                       </Link>
                     </div>
@@ -317,16 +314,16 @@ export const ManagerOverviewPage: React.FC = () => {
           </section>
         </div>
 
-        {/* Right Rail: Manager's own iCheck + New Joiner Card + Team Moments (MG-1, MG-7, OB-8) */}
+        {/* Right Rail */}
         <aside style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <ICheckWidget compact />
 
           {newJoiner && (
-            <section className="card-compact" style={{ borderColor: 'var(--info-border)', background: 'var(--info-bg)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: 13.5, color: 'var(--info-fg)', marginBottom: 8 }}>
+            <section className="ux-card" style={{ gap: 10, padding: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: 13.5, color: 'var(--brand-primary-fg)' }}>
                 <Compass size={15} /> Người mới trong team
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Avatar person={newJoiner} size={36} />
                 <div>
                   <Link to={`/manager/team/${newJoiner.id}`} style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-strong)' }}>
@@ -337,8 +334,8 @@ export const ManagerOverviewPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="progress-track" style={{ marginBottom: 10 }}>
-                <div className="progress-fill" style={{ width: `${Math.round((doneQuests / quests.length) * 100)}%`, background: 'var(--info-solid)' }} />
+              <div className="progress-track" style={{ height: 6 }}>
+                <div className="progress-fill" style={{ width: `${Math.round((doneQuests / Math.max(1, quests.length)) * 100)}%`, background: '#F76226' }} />
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
@@ -356,18 +353,22 @@ export const ManagerOverviewPage: React.FC = () => {
             </section>
           )}
 
-          <section className="card-compact">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 13.5, color: 'var(--text-strong)', marginBottom: 10 }}>
-              <Cake size={15} style={{ color: 'var(--brand-primary-fg)' }} /> Khoảnh khắc của team
+          <section className="ux-card" style={{ gap: 10, padding: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 13.5, color: 'var(--text-strong)' }}>
+              <Cake size={15} style={{ color: 'var(--ikame-orange)' }} /> Khoảnh khắc của team
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div className="card-sunk">
-                <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)' }}>🎉 Ngô Minh Khoa — Tròn 2 năm</div>
-                <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Hôm nay 27/11 · Đã tự đăng bài trên Feed</div>
+            <div className="ux-tonal-box" style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 9 }}>
+              <PartyPopper size={16} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+              <div>
+                <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)' }}>Ngô Minh Khoa · Tròn 2 năm</div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>Hôm nay 27/11 · Đã đăng bài trên Feed</div>
               </div>
-              <div className="card-sunk">
-                <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)' }}>🎂 Vũ Khánh Linh — Sinh nhật</div>
-                <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Còn 2 ngày nữa (29/11)</div>
+            </div>
+            <div className="ux-tonal-box" style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 9 }}>
+              <Cake size={16} style={{ color: '#7C3AED', flexShrink: 0 }} />
+              <div>
+                <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)' }}>Vũ Khánh Linh · Sinh nhật</div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>Còn 2 ngày nữa (29/11)</div>
               </div>
             </div>
           </section>

@@ -13,20 +13,20 @@ export const ManagerTasksPage: React.FC = () => {
     .filter((x) => x.signal.level !== 'healthy' || Boolean(x.member.onboardingDay));
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <div className="page-header" style={{ marginBottom: 0 }}>
+    <div className="ux-page">
+      <header className="ux-header">
         <div>
-          <h1 className="page-title">Việc cần làm · Quản lý</h1>
-          <p className="page-desc">Duyệt yêu cầu đội ngũ và các điểm chạm 1:1 quan trọng trong tuần</p>
+          <h1 className="ux-title">Việc cần làm · Quản lý</h1>
+          <p className="ux-sub">Phê duyệt nhanh đề xuất đội ngũ và các điểm chạm 1:1 quan trọng trong tuần</p>
         </div>
-      </div>
+      </header>
 
-      {/* Pending Approvals */}
-      <section className="card">
-        <div className="card-header" style={{ marginBottom: 8 }}>
-          <h2 className="card-title">
+      <section className="ux-card" style={{ gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <h2 className="ux-card-title">
             Đơn chờ duyệt <span className="tab-count">{pending.length}</span>
           </h2>
+          <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>Đồng bộ iCheck & Slack</span>
         </div>
 
         {pending.length === 0 ? (
@@ -39,15 +39,15 @@ export const ManagerTasksPage: React.FC = () => {
             {pending.map((req) => (
               <div key={req.id} className="clean-row">
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <strong style={{ color: 'var(--text-strong)' }}>{req.personName}</strong>
-                    <span className="badge badge-neutral">{req.type}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <strong style={{ color: 'var(--text-strong)', fontSize: 14.5 }}>{req.personName}</strong>
+                    <span className="m3-mini-pill neutral">{req.type}</span>
                   </div>
                   <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
                     {req.dateRange} · {req.summary} — {req.reason}
                   </div>
                 </div>
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => resolveRequest(req.id, 'Từ chối')}>
                     <X size={14} /> Từ chối
                   </button>
@@ -61,21 +61,18 @@ export const ManagerTasksPage: React.FC = () => {
         )}
       </section>
 
-      {/* Follow-up 1:1 & Onboarding Check-ins */}
-      <section className="card">
-        <div className="card-header" style={{ marginBottom: 8 }}>
-          <h2 className="card-title">
-            Cần trao đổi 1:1 / Đồng hành <span className="tab-count">{followUps.length}</span>
-          </h2>
-        </div>
+      <section className="ux-card" style={{ gap: 10 }}>
+        <h2 className="ux-card-title">
+          Cần trao đổi 1:1 / Đồng hành <span className="tab-count">{followUps.length}</span>
+        </h2>
         <div className="clean-list">
           {followUps.map(({ member, signal }) => (
             <div key={member.id} className="clean-row">
               <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0, flex: 1 }}>
-                <Avatar person={member} size={36} />
+                <Avatar person={member} size={38} />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Link to={`/manager/team/${member.id}`} style={{ fontWeight: 600, color: 'var(--text-strong)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <Link to={`/manager/team/${member.id}`} style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-strong)' }}>
                       {member.name}
                     </Link>
                     {member.onboardingDay ? (
@@ -86,7 +83,7 @@ export const ManagerTasksPage: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: 12.5, color: 'var(--text-tertiary)', marginTop: 1 }}>
+                  <div style={{ fontSize: 12.5, color: 'var(--text-tertiary)', marginTop: 2 }}>
                     {member.onboardingDay
                       ? 'Đặt 1:1 review mốc 30 ngày thử việc'
                       : signal.reasons.join(' · ')}
