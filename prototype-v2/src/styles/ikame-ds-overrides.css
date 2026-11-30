@@ -585,7 +585,9 @@ h1, h2, h3, h4, .page-title, .card-title {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *:not(.gprod-marquee-track),
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;

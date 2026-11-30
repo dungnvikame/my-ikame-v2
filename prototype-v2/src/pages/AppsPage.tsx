@@ -2,21 +2,33 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
+  BookOpen,
   Check,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  Crown,
   ExternalLink,
+  Flame,
   Globe,
   ImagePlus,
+  Layers,
   LayoutGrid,
+  Link2,
   Lock,
+  Palette,
   Pause,
   Pencil,
   Pin,
   Play,
   Plus,
+  Rocket,
   Search,
+  ShieldCheck,
   Sparkles,
   Star,
   Trash2,
+  TrendingUp,
   Trophy,
   Upload,
   User,
@@ -25,7 +37,6 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
-  AI_STARTER_BLUEPRINTS,
   AiStarterBlueprint,
   AppVisibility,
   CustomAppGlyph,
@@ -42,14 +53,103 @@ import {
   toLaunchableInternalApp,
 } from '../lib/workspaceApps';
 import { Avatar, Modal } from '../components/UI';
-import { HOME_OVERVIEW_SHOT, PRODUCT_MEDIA } from '../lib/productScreenshots';
+import { PRODUCT_MEDIA } from '../lib/productScreenshots';
 
 type DirectoryScope = 'all' | 'official' | 'community' | 'mine' | 'leaderboard';
 type CategoryFilter = 'Tất cả' | WorkspaceAppCategory;
 type MyAppsTab = 'all' | 'favorites' | 'shared' | 'mine';
 
 const FIXED_TOPBAR_APP_IDS = new Set(['app-icheck', 'app-igoal', 'app-icom', 'app-iwiki']);
-const FEATURED_BRAND_IDS: OfficialWorkspaceApp['brandId'][] = ['icheck', 'igoal', 'iwiki'];
+
+const NATIVE_SHOWCASE_META: Record<
+  'icheck' | 'igoal' | 'iwiki' | 'icom',
+  {
+    stageBg: string;
+    highlights: string[];
+    ctaLabel: string;
+  }
+> = {
+  icheck: {
+    stageBg: 'linear-gradient(145deg, #1b2432 0%, #2c1e16 100%)',
+    highlights: ['Chấm công 1 chạm', 'Quỹ phép theo thời gian thực', 'Duyệt đơn qua Slack'],
+    ctaLabel: 'Mở iCheck ngay',
+  },
+  igoal: {
+    stageBg: 'linear-gradient(145deg, #1e1b2e 0%, #2b1d14 100%)',
+    highlights: ['My EKS 3 hướng', 'Báo cáo 4 hạng mục', 'Checkpoint & Feedback 360'],
+    ctaLabel: 'Mở iGoal ngay',
+  },
+  iwiki: {
+    stageBg: 'linear-gradient(145deg, #152238 0%, #1d2d27 100%)',
+    highlights: ['Tìm kiếm theo Space', 'iWiki AI 3 chế độ', 'Trích nguồn chuẩn HRIS'],
+    ctaLabel: 'Khám phá iWiki',
+  },
+  icom: {
+    stageBg: 'linear-gradient(145deg, #251a2e 0%, #1b2434 100%)',
+    highlights: ['Bản tin chính thống', 'Sự kiện & Kudos', 'Không gian riêng từng CLB'],
+    ctaLabel: 'Vào không gian iCom',
+  },
+};
+
+type PastelTone = 'sky' | 'butter' | 'mint' | 'rose' | 'lavender';
+
+const SATELLITE_BENTO_META: Record<
+  string,
+  {
+    tone: PastelTone;
+    col: 'left' | 'right';
+    order: number;
+    tallVisual: boolean;
+    eyebrow: string;
+    editorialDesc: string;
+  }
+> = {
+  'app-itplatform': {
+    tone: 'sky',
+    col: 'left',
+    order: 1,
+    tallVisual: true,
+    eyebrow: 'ITPLATFORM · VẬN HÀNH & THIẾT BỊ',
+    editorialDesc:
+      'Gửi yêu cầu hỗ trợ IT, cấp phát thiết bị và mở tài khoản công cụ tập trung với quy trình xử lý minh bạch.',
+  },
+  'app-ifinance': {
+    tone: 'butter',
+    col: 'left',
+    order: 2,
+    tallVisual: true,
+    eyebrow: 'IFINANCE · TÀI CHÍNH & DỰ TOÁN',
+    editorialDesc:
+      'Lập dự toán sự kiện, kiểm tra hạn mức ngân sách, gửi đề nghị thanh toán và theo dõi chứng từ đồng bộ SSO.',
+  },
+  'app-ihrm': {
+    tone: 'mint',
+    col: 'right',
+    order: 1,
+    tallVisual: false,
+    eyebrow: 'HỒ SƠ HRIS · NHÂN SỰ GỐC',
+    editorialDesc:
+      'Tra cứu hồ sơ cá nhân, hợp đồng lao động, cơ cấu phòng ban và tài sản đang bàn giao trên một nguồn dữ liệu chuẩn.',
+  },
+  'app-irefer': {
+    tone: 'rose',
+    col: 'right',
+    order: 2,
+    tallVisual: true,
+    eyebrow: 'IREFER · ĐẠI SỨ TUYỂN DỤNG',
+    editorialDesc:
+      'Giới thiệu ứng viên tài năng cho các vị trí Hot Jobs, theo dõi tiến độ từng vòng phỏng vấn và nhận thưởng minh bạch.',
+  },
+  'app-ihiring': {
+    tone: 'lavender',
+    col: 'right',
+    order: 3,
+    tallVisual: false,
+    eyebrow: 'IHIRING · TUYỂN DỤNG SỐ HOÁ',
+    editorialDesc:
+      'Quản lý phễu ứng viên, chấm điểm CV cùng đội ngũ TA và điều phối lịch phỏng vấn dành riêng cho Hiring Manager.',
+  },
+};
 
 type UnifiedApp =
   | {
@@ -106,18 +206,31 @@ export const AppsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const directoryRef = useRef<HTMLElement>(null);
 
-  const [scope, setScope] = useState<DirectoryScope>('all');
+  const initialScopeParam = searchParams.get('scope');
+  const [scope, setScope] = useState<DirectoryScope>(
+    initialScopeParam === 'official' ||
+      initialScopeParam === 'community' ||
+      initialScopeParam === 'mine' ||
+      initialScopeParam === 'leaderboard'
+      ? initialScopeParam
+      : 'all'
+  );
   const [category, setCategory] = useState<CategoryFilter>('Tất cả');
   const [myAppsTab, setMyAppsTab] = useState<MyAppsTab>('all');
+  const [leaderboardAiOnly, setLeaderboardAiOnly] = useState(false);
   const [query, setQuery] = useState('');
   const [isMarqueePaused, setIsMarqueePaused] = useState(false);
+  const [activeNativeIdx, setActiveNativeIdx] = useState(0);
 
-  // Create / Edit Modal state
+  // Create / Edit Modal & Native Standards Modal state
   const [modalOpen, setModalOpen] = useState(false);
+  const [nativeKitOpen, setNativeKitOpen] = useState(false);
   const [editingAppId, setEditingAppId] = useState<string | null>(null);
+  const [formIntegrationMode, setFormIntegrationMode] = useState<'quicklink' | 'native'>('quicklink');
   const [formName, setFormName] = useState('');
   const [formUrl, setFormUrl] = useState('');
   const [formDesc, setFormDesc] = useState('');
+  const [formImpact, setFormImpact] = useState('');
   const [formBuiltWithAI, setFormBuiltWithAI] = useState(true);
   const [formCategory, setFormCategory] = useState<WorkspaceAppCategory>('Công việc');
   const [formVisibility, setFormVisibility] = useState<AppVisibility>('public');
@@ -219,11 +332,20 @@ export const AppsPage: React.FC = () => {
     );
   }, [accessibleOfficialApps, category, query]);
 
-  const featuredOfficialApps = useMemo<UnifiedApp[]>(() => {
-    return FEATURED_BRAND_IDS.map((brandId) =>
-      accessibleOfficialApps.find((a) => a.kind === 'official' && a.raw.brandId === brandId)
-    ).filter((x): x is UnifiedApp => Boolean(x));
-  }, [accessibleOfficialApps]);
+  // Split Official Apps into Native In-App Flagships (iCheck, iGoal, iWiki, iCom) vs SSO Satellite Systems
+  const nativeFlagshipApps = useMemo(
+    () =>
+      accessibleOfficialApps.filter(
+        (a): a is Extract<UnifiedApp, { kind: 'official' }> =>
+          a.kind === 'official' && FIXED_TOPBAR_APP_IDS.has(a.id)
+      ),
+    [accessibleOfficialApps]
+  );
+
+  const satelliteOfficialApps = useMemo(
+    () => officialApps.filter((a) => !FIXED_TOPBAR_APP_IDS.has(a.id)),
+    [officialApps]
+  );
 
   const myCreatedApps = useMemo<UnifiedApp[]>(() => {
     return customApps
@@ -315,6 +437,73 @@ export const AppsPage: React.FC = () => {
       .sort((a, b) => b.starCount - a.starCount);
   }, [customApps, category, query, pinnedAppIds, pinnedAppsByPerson]);
 
+  const leaderboardApps = useMemo(() => {
+    if (!leaderboardAiOnly) return communityPublicApps;
+    return communityPublicApps.filter((item) => item.kind === 'custom' && item.raw.builtWithAI);
+  }, [communityPublicApps, leaderboardAiOnly]);
+
+  const leaderboardMaxStars = useMemo(
+    () => Math.max(1, ...leaderboardApps.map((a) => a.starCount)),
+    [leaderboardApps]
+  );
+
+  const topBuilders = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        personId: string;
+        name: string;
+        person?: (typeof people)[number];
+        totalStars: number;
+        appCount: number;
+        aiAppCount: number;
+        topAppName: string;
+        topAppStars: number;
+      }
+    >();
+
+    for (const item of communityPublicApps) {
+      if (item.kind !== 'custom') continue;
+      const pid = item.raw.createdBy;
+      const existing = map.get(pid);
+      if (!existing) {
+        map.set(pid, {
+          personId: pid,
+          name: item.raw.createdByName,
+          person: peopleMap.get(pid),
+          totalStars: item.starCount,
+          appCount: 1,
+          aiAppCount: item.raw.builtWithAI ? 1 : 0,
+          topAppName: item.name,
+          topAppStars: item.starCount,
+        });
+      } else {
+        existing.totalStars += item.starCount;
+        existing.appCount += 1;
+        if (item.raw.builtWithAI) existing.aiAppCount += 1;
+        if (item.starCount > existing.topAppStars) {
+          existing.topAppName = item.name;
+          existing.topAppStars = item.starCount;
+        }
+      }
+    }
+
+    return Array.from(map.values()).sort((a, b) => b.totalStars - a.totalStars);
+  }, [communityPublicApps, peopleMap]);
+
+  const getWeeklyDelta = (appId: string, rank: number): number => {
+    const map: Record<string, number> = {
+      'capp-imarket': 19,
+      'capp-ikamera': 16,
+      'capp-nms': 14,
+      'capp-bi-platform': 11,
+      'capp-iqa-triage': 9,
+      'capp-ai-prompts': 8,
+      'capp-mentors-day-app': 6,
+    };
+    return map[appId] ?? Math.max(3, 12 - rank);
+  };
+
   // Interleaved marquee strip: official products + top public AI/community apps
   const marqueeItems = useMemo<UnifiedApp[]>(() => {
     const publicSorted = customApps
@@ -340,11 +529,13 @@ export const AppsPage: React.FC = () => {
     return mixed;
   }, [accessibleOfficialApps, customApps, pinnedAppIds, pinnedAppsByPerson]);
 
-  const openCreateModal = (preset?: Partial<AiStarterBlueprint>) => {
+  const openCreateModal = (preset?: Partial<AiStarterBlueprint>, mode: 'quicklink' | 'native' = 'quicklink') => {
     setEditingAppId(null);
+    setFormIntegrationMode(mode);
     setFormName(preset?.defaultName ?? '');
     setFormUrl(preset?.defaultUrl ?? 'https://');
     setFormDesc(preset?.defaultDesc ?? '');
+    setFormImpact(preset?.defaultImpact ?? '');
     setFormBuiltWithAI(preset?.builtWithAI ?? true);
     setFormCategory(preset?.category ?? 'Công việc');
     setFormVisibility('public');
@@ -361,6 +552,7 @@ export const AppsPage: React.FC = () => {
     setFormName(app.name);
     setFormUrl(app.url);
     setFormDesc(app.shortDesc);
+    setFormImpact(app.impactTag ?? '');
     setFormBuiltWithAI(Boolean(app.builtWithAI));
     setFormCategory(app.category);
     setFormVisibility(app.visibility);
@@ -414,10 +606,20 @@ export const AppsPage: React.FC = () => {
       presetColor: formPresetColor,
       uploadedIconDataUrl: formUploadedIcon,
       builtWithAI: formBuiltWithAI,
+      impactTag: formImpact.trim() || undefined,
     };
 
     if (editingAppId) updateCustomApp(editingAppId, payload);
-    else createCustomApp(payload);
+    else {
+      createCustomApp(payload);
+      if (formIntegrationMode === 'native') {
+        pushToast({
+          title: `Đã đăng "${cleanName}" & gửi yêu cầu xét duyệt Native`,
+          description: 'Team Platform sẽ đối chiếu chuẩn iKame App Kit (Design System, SSO) để mở chạy trực tiếp trên My iKame.',
+          tone: 'success',
+        });
+      }
+    }
     setModalOpen(false);
   };
 
@@ -522,7 +724,14 @@ export const AppsPage: React.FC = () => {
           <h3 className="gprod-card-title">{item.name}</h3>
           <div className="gapp-card-meta">
             <span>{item.category}</span>
-            {item.kind === 'custom' && item.raw.builtWithAI && <span>· AI</span>}
+            {item.kind === 'official' ? (
+              <span>· {item.raw.internalRoute ? 'Native trên My iKame' : 'Đồng bộ SSO'}</span>
+            ) : (
+              <>
+                <span>· Quick Link</span>
+                {item.raw.builtWithAI && <span>· AI</span>}
+              </>
+            )}
             {showOwnerControls && <span>· {visText}</span>}
           </div>
           <p className="gprod-card-desc">{item.shortDesc}</p>
@@ -553,31 +762,26 @@ export const AppsPage: React.FC = () => {
     );
   };
 
-  const scrollToDirectory = () => {
-    directoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const colleagues = people.filter((p) => p.id !== currentPerson.id);
-  const showFeaturedTrio = scope === 'all' && category === 'Tất cả' && !query.trim();
   const isDefaultExplore = scope === 'all' && category === 'Tất cả' && !query.trim();
 
   return (
     <div className="gprod-page">
-      {/* 1. Centered Editorial Hero (about.google/products/ aesthetic) */}
-      <header className="gprod-hero">
+      {/* 1. Centered Editorial Hero — Open Internal Platform & AI Innovation Vision */}
+      <header className="gprod-hero" style={{ paddingTop: 12, paddingBottom: 0 }}>
         <h1 className="gprod-hero-title">
-          Mọi công cụ làm việc &amp; sáng tạo AI tại một nơi.
+          Nền tảng ứng dụng mở cho mọi sáng tạo tại iKame.
         </h1>
         <p className="gprod-hero-sub">
-          Khám phá các sản phẩm lõi của iKame, tiện ích AI do đồng đội xây dựng và ghim nhanh những ứng dụng hay dùng lên thanh điều hướng.
+          Hội tụ các sản phẩm lõi quản trị công ty cùng những công cụ do chính iKamers và các team tự xây dựng bằng AI — dễ dàng chia sẻ làm Quick Link và tiến tới tích hợp Native ngay trong My iKame.
         </p>
 
         <div className="gprod-hero-actions">
-          <button type="button" className="gp-btn-primary" onClick={scrollToDirectory}>
-            Khám phá danh mục <ArrowRight size={15} />
+          <button type="button" className="gp-btn-primary" onClick={() => openCreateModal()}>
+            <Plus size={15} /> Đưa ứng dụng lên My iKame
           </button>
-          <button type="button" className="gp-btn-outline" onClick={() => openCreateModal()}>
-            <Plus size={15} /> Tạo ứng dụng
+          <button type="button" className="gp-btn-outline" onClick={() => setNativeKitOpen(true)}>
+            <Layers size={15} /> Chuẩn tích hợp Native
           </button>
         </div>
       </header>
@@ -632,146 +836,191 @@ export const AppsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Visual-First Flagship Showcase (Exact about.google/products/ Screenshot Cards) */}
-      {showFeaturedTrio && featuredOfficialApps.length > 0 && (
-        <section className="gprod-group" aria-label="Tiêu điểm hệ sinh thái">
-          {/* Flagship Editorial Spotlight Card */}
-          <article className="gprod-spotlight-banner" onClick={() => navigate('/support')}>
-            <div className="gprod-spotlight-copy">
-              <span className="gp-bento-kicker">My iKame Workspace</span>
-              <h2 className="gprod-spotlight-title">
-                Một điểm khởi đầu duy nhất cho cả ngày làm việc
-              </h2>
-              <p className="gprod-spotlight-desc">
-                Chấm công 1 chạm, xem việc ưu tiên, tra cứu iWiki AI và chuyển mượt tới 9 ứng dụng lõi qua một tài khoản SSO.
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 4 }}>
-                <span className="gprod-link-open">
-                  Khám phá hệ sinh thái <ArrowRight size={14} />
-                </span>
-              </div>
-            </div>
-            <div className="gprod-spotlight-media">
-              <img
-                src={HOME_OVERVIEW_SHOT}
-                alt="Giao diện Trang chủ My iKame Workspace"
-                className="gprod-shot-img"
-                loading="eager"
-              />
-            </div>
-          </article>
-
-          <div className="gprod-group-head" style={{ marginTop: 18 }}>
-            <h2 className="gprod-group-title">Sản phẩm nổi bật</h2>
-            <span className="gprod-group-sub">Trải nghiệm mượt ngay trong My iKame</span>
+      {/* 3. Google about.google/products/ Editorial Spotlight Peek Carousel for Native Apps */}
+      {isDefaultExplore && nativeFlagshipApps.length > 0 && (
+        <section className="gprod-nat-section" aria-label="Ứng dụng Native trực tiếp trên My iKame">
+          <div className="gprod-nat-header">
+            <span className="gprod-nat-badge">
+              <Layers size={14} /> Trải nghiệm Native trực tiếp
+            </span>
+            <h2 className="gprod-nat-title">
+              Sản phẩm lõi chạy mượt ngay trong My iKame
+            </h2>
+            <p className="gprod-nat-sub">
+              Không mở tab rời — được xây dựng theo bộ chuẩn iKame App Kit với giao diện, điều hướng và phân quyền thống nhất.
+            </p>
           </div>
 
-          <div className="gprod-featured-grid">
-            {featuredOfficialApps.map((item) => {
-              if (item.kind !== 'official') return null;
-              const media = PRODUCT_MEDIA[item.raw.brandId];
-              return (
-                <article
-                  key={item.id}
-                  className="gprod-visual-card"
-                  onClick={() => navigate(`/product/${item.raw.brandId}`)}
-                >
-                  <div className="gprod-visual-thumb">
-                    <img
-                      src={media.heroImage}
-                      alt={`Giao diện ${item.name}`}
-                      className="gprod-shot-img"
-                      loading="lazy"
-                    />
-                  </div>
+          <div className="gprod-nat-viewport">
+            <div
+              className="gprod-nat-track"
+              style={{
+                transform:
+                  activeNativeIdx === nativeFlagshipApps.length - 1
+                    ? `translate3d(calc(-1 * (${activeNativeIdx} * 76% + ${activeNativeIdx} * 20px - 24%)), 0, 0)`
+                    : `translate3d(calc(-1 * (${activeNativeIdx} * 76% + ${activeNativeIdx} * 20px)), 0, 0)`,
+              }}
+            >
+              {nativeFlagshipApps.map((item, idx) => {
+                const brand = item.raw.brandId as 'icheck' | 'igoal' | 'iwiki' | 'icom';
+                const meta = NATIVE_SHOWCASE_META[brand];
+                const media = PRODUCT_MEDIA[brand];
+                const isActive = idx === activeNativeIdx;
 
-                  <div className="gprod-visual-body">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <OfficialAppGlyph brandId={item.raw.brandId} size={24} />
-                      <h3 className="gprod-featured-title" style={{ fontSize: 18 }}>{item.name}</h3>
+                return (
+                  <article
+                    key={item.id}
+                    className={`gprod-nat-card ${isActive ? 'is-active' : 'is-peek'}`}
+                    onClick={() => {
+                      if (!isActive) {
+                        setActiveNativeIdx(idx);
+                      } else {
+                        openAppItem(item);
+                      }
+                    }}
+                  >
+                    <div className="gprod-nat-visual" style={{ background: meta.stageBg }}>
+                      <span className="gprod-nat-pill-overlay">
+                        <Sparkles size={11} /> Native trên My iKame
+                      </span>
+                      <div className="gprod-nat-frame">
+                        <img
+                          src={media.heroImage}
+                          alt={`Giao diện ${item.name}`}
+                          className="gprod-nat-img"
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                        />
+                      </div>
                     </div>
-                    <p className="gprod-visual-desc">{item.shortDesc}</p>
 
-                    <div className="gprod-featured-links">
-                      <Link
-                        to={`/product/${item.raw.brandId}`}
-                        className="gprod-link-open"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        Tìm hiểu thêm <ArrowRight size={14} />
-                      </Link>
-                      <button
-                        type="button"
-                        className="gprod-link-subtle"
-                        style={{ border: 'none', background: 'transparent', padding: 0 }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openAppItem(item);
-                        }}
-                      >
-                        Mở ứng dụng
-                      </button>
+                    <div className="gprod-nat-copy">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+                        <span className="m3-logo-tile" style={{ width: 42, height: 42, borderRadius: 12 }}>
+                          <OfficialAppGlyph brandId={brand} size={27} />
+                        </span>
+                        <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-tertiary)' }}>
+                          {item.category}
+                        </span>
+                      </div>
+
+                      <h3 className="gprod-nat-card-title">{item.name}</h3>
+                      <p className="gprod-nat-card-desc">{item.shortDesc}</p>
+
+                      <div className="gprod-nat-tags">
+                        {meta.highlights.map((h) => (
+                          <span key={h}>{h}</span>
+                        ))}
+                      </div>
+
+                      <div className="gprod-nat-actions" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          className="gp-btn-primary"
+                          style={{ height: 40, padding: '0 20px', fontSize: 13.5 }}
+                          onClick={() => openAppItem(item)}
+                        >
+                          {meta.ctaLabel} <ArrowRight size={14} />
+                        </button>
+                        <Link
+                          to={`/product/${brand}`}
+                          className="gprod-link-subtle"
+                          style={{ fontSize: 13.5, fontWeight: 600 }}
+                        >
+                          Tìm hiểu thêm
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+                  </article>
+                );
+              })}
+            </div>
+
+            {activeNativeIdx > 0 && (
+              <button
+                type="button"
+                className="gprod-nat-arrow prev"
+                aria-label="Ứng dụng Native trước"
+                onClick={() => setActiveNativeIdx((i) => Math.max(0, i - 1))}
+              >
+                <ChevronLeft size={20} />
+              </button>
+            )}
+            {activeNativeIdx < nativeFlagshipApps.length - 1 && (
+              <button
+                type="button"
+                className="gprod-nat-arrow next"
+                aria-label="Ứng dụng Native tiếp theo"
+                onClick={() => setActiveNativeIdx((i) => Math.min(nativeFlagshipApps.length - 1, i + 1))}
+              >
+                <ChevronRight size={20} />
+              </button>
+            )}
+          </div>
+
+          <div className="gprod-nat-dots" role="tablist" aria-label="Chọn ứng dụng Native nổi bật">
+            {nativeFlagshipApps.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeNativeIdx}
+                aria-label={item.name}
+                className={`gprod-nat-dot ${idx === activeNativeIdx ? 'active' : ''}`}
+                onClick={() => setActiveNativeIdx(idx)}
+              />
+            ))}
           </div>
         </section>
       )}
 
-      {/* 4. Unified Airy Directory */}
+      {/* 4. Clean Single-Bar Airy Directory */}
       <section ref={directoryRef} id="gprod-directory" className="gprod-dir-section">
-        <div className="gprod-dir-top">
-          <div className="gprod-scope-bar">
-            <div className="gprod-scope-tabs" role="tablist" aria-label="Phạm vi ứng dụng">
-              {(
-                [
-                  { id: 'all', label: 'Tất cả', icon: <LayoutGrid size={14} /> },
-                  { id: 'official', label: `Sản phẩm lõi (${officialApps.length})` },
-                  { id: 'community', label: `Cộng đồng & AI (${communityPublicApps.length})` },
-                  { id: 'mine', label: `Của tôi (${myAllApps.length})` },
-                  { id: 'leaderboard', label: 'Bảng xếp hạng', icon: <Trophy size={14} /> },
-                ] as { id: DirectoryScope; label: string; icon?: React.ReactNode }[]
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={scope === tab.id}
-                  className={`gprod-scope-tab ${scope === tab.id ? 'active' : ''}`}
-                  onClick={() => setScope(tab.id)}
-                >
-                  {tab.icon}
-                  <span>{tab.label}</span>
-                </button>
-              ))}
-            </div>
+        <div className="gprod-clean-toolbar">
+          <div className="gprod-scope-tabs" role="tablist" aria-label="Phạm vi ứng dụng">
+            {(
+              [
+                { id: 'all', label: 'Tất cả', icon: <LayoutGrid size={14} /> },
+                { id: 'official', label: `Sản phẩm iKame (${officialApps.length})` },
+                { id: 'community', label: `Cộng đồng & AI (${communityPublicApps.length})` },
+                { id: 'mine', label: `Của tôi (${myAllApps.length})` },
+                { id: 'leaderboard', label: 'Xếp hạng', icon: <Trophy size={14} /> },
+              ] as { id: DirectoryScope; label: string; icon?: React.ReactNode }[]
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={scope === tab.id}
+                className={`gprod-scope-tab ${scope === tab.id ? 'active' : ''}`}
+                onClick={() => setScope(tab.id)}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            ))}
           </div>
 
-          <div className="gprod-filter-row">
-            <div className="gprod-cat-pills" role="tablist" aria-label="Lọc danh mục">
-              {(['Tất cả', ...WORKSPACE_APP_CATEGORIES] as CategoryFilter[]).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={category === cat}
-                  className={`gprod-cat-pill ${category === cat ? 'active' : ''}`}
-                  onClick={() => setCategory(cat)}
-                >
-                  {category === cat && <Check size={12} />}
-                  <span>{cat}</span>
-                </button>
+          <div className="gprod-toolbar-right">
+            <select
+              className="gprod-cat-select"
+              aria-label="Lọc theo lĩnh vực"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as CategoryFilter)}
+            >
+              <option value="Tất cả">Mọi lĩnh vực</option>
+              {WORKSPACE_APP_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
               ))}
-            </div>
+            </select>
 
-            <div className="gprod-search-wrap">
+            <div className="gprod-search-wrap" style={{ width: 215, minWidth: 180, flex: '0 0 auto' }}>
               <Search
                 size={15}
                 style={{
                   position: 'absolute',
-                  left: 15,
+                  left: 14,
                   top: '50%',
                   transform: 'translateY(-50%)',
                   color: 'var(--text-tertiary)',
@@ -791,7 +1040,7 @@ export const AppsPage: React.FC = () => {
                   aria-label="Xoá tìm kiếm"
                   style={{
                     position: 'absolute',
-                    right: 12,
+                    right: 11,
                     top: '50%',
                     transform: 'translateY(-50%)',
                     border: 'none',
@@ -816,63 +1065,89 @@ export const AppsPage: React.FC = () => {
               <>
                 <div className="gprod-group">
                   <div className="gprod-group-head">
-                    <h2 className="gprod-group-title">Tất cả sản phẩm lõi My iKame</h2>
-                    <span className="gprod-group-sub">
-                      {officialApps.length} nền tảng chính thức · Đồng bộ SSO toàn công ty
-                    </span>
+                    <div>
+                      <h2 className="gprod-group-title">Hệ sinh thái nghiệp vụ iKame</h2>
+                      <div className="gprod-group-sub" style={{ marginTop: 2 }}>
+                        {satelliteOfficialApps.length} hệ thống chuyên sâu kết nối chung tài khoản · Bấm để xem trước hoặc mở nhanh
+                      </div>
+                    </div>
                   </div>
-                  <div className="gprod-directory-rows">
-                    {officialApps.map((item) => {
-                      if (item.kind !== 'official') return null;
+                  <div className="gprod-bento" aria-label="Hệ sinh thái nghiệp vụ iKame">
+                    {(['left', 'right'] as const).map((colKey) => {
+                      const colItems = satelliteOfficialApps
+                        .filter((item) => (SATELLITE_BENTO_META[item.id]?.col ?? 'left') === colKey)
+                        .sort(
+                          (a, b) =>
+                            (SATELLITE_BENTO_META[a.id]?.order ?? 99) -
+                            (SATELLITE_BENTO_META[b.id]?.order ?? 99)
+                        );
                       return (
-                        <article
-                          key={item.id}
-                          className="gprod-dir-item"
-                          onClick={() => navigate(`/product/${item.raw.brandId}`)}
-                        >
-                          <span className="m3-logo-tile" style={{ width: 46, height: 46, borderRadius: 14, flexShrink: 0 }}>
-                            <OfficialAppGlyph brandId={item.raw.brandId} size={30} />
-                          </span>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                              <h3 className="gprod-dir-name">{item.name}</h3>
-                              <div className="gprod-dir-hover-actions" onClick={(e) => e.stopPropagation()}>
-                                {renderPinControl(item)}
-                                <button
-                                  type="button"
-                                  className={`m3-star-pill ${item.isStarred ? 'starred' : ''}`}
-                                  title={item.isStarred ? 'Bỏ yêu thích' : 'Đánh sao yêu thích'}
-                                  onClick={() => togglePinApp(item.id, item.name)}
-                                >
-                                  <Star size={11.5} fill={item.isStarred ? 'currentColor' : 'none'} />
-                                  <span>{item.starCount}</span>
-                                </button>
-                              </div>
-                            </div>
-                            <p className="gprod-dir-desc">{item.shortDesc}</p>
-                            <div className="gprod-dir-links">
-                              <Link
-                                to={`/product/${item.raw.brandId}`}
-                                className="gprod-link-open"
-                                style={{ fontSize: 12.5 }}
-                                onClick={(e) => e.stopPropagation()}
+                        <div key={colKey} className="gprod-bento-col">
+                          {colItems.map((item) => {
+                            if (item.kind !== 'official') return null;
+                            const meta = SATELLITE_BENTO_META[item.id] ?? {
+                              tone: 'sky' as PastelTone,
+                              col: colKey,
+                              order: 1,
+                              tallVisual: false,
+                              eyebrow: `${item.name.toUpperCase()} · ${item.category.toUpperCase()}`,
+                              editorialDesc: item.shortDesc,
+                            };
+                            const media = PRODUCT_MEDIA[item.raw.brandId];
+                            const isExternal = !item.raw.internalRoute;
+
+                            return (
+                              <article
+                                key={item.id}
+                                className={`gprod-bento-card tone-${meta.tone} ${meta.tallVisual ? 'is-tall' : 'is-compact'}`}
+                                onClick={() => openAppItem(item)}
                               >
-                                Tìm hiểu thêm <ArrowRight size={12.5} />
-                              </Link>
-                              <button
-                                type="button"
-                                className="gprod-link-subtle"
-                                style={{ border: 'none', background: 'transparent', padding: 0, fontSize: 12.5 }}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openAppItem(item);
-                                }}
-                              >
-                                Mở ứng dụng
-                              </button>
-                            </div>
-                          </div>
-                        </article>
+                                <div className="gprod-bento-tools">
+                                  {renderPinControl(item)}
+                                  <button
+                                    type="button"
+                                    className={`m3-star-pill ${item.isStarred ? 'starred' : ''}`}
+                                    title={item.isStarred ? 'Bỏ yêu thích' : 'Đánh sao yêu thích'}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      togglePinApp(item.id, item.name);
+                                    }}
+                                  >
+                                    <Star size={12} fill={item.isStarred ? 'currentColor' : 'none'} />
+                                    <span>{item.starCount}</span>
+                                  </button>
+                                </div>
+
+                                {meta.tallVisual && media && (
+                                  <div className="gprod-bento-stage">
+                                    <img
+                                      src={media.heroImage}
+                                      alt={media.heroCaption}
+                                      className="gprod-bento-img"
+                                    />
+                                  </div>
+                                )}
+
+                                <div className="gprod-bento-copy">
+                                  <div className="gprod-bento-eyebrow">
+                                    <span className="gprod-bento-logo" aria-hidden="true">
+                                      <OfficialAppGlyph brandId={item.raw.brandId} size={18} />
+                                    </span>
+                                    <span>{meta.eyebrow}</span>
+                                  </div>
+                                  <p className="gprod-bento-desc">{meta.editorialDesc}</p>
+                                  <span
+                                    className="gprod-bento-launch"
+                                    aria-label={`Mở ${item.name}`}
+                                    title={isExternal ? 'Xem trước & mở qua SSO' : `Mở ${item.name}`}
+                                  >
+                                    {isExternal ? <ExternalLink size={17} /> : <ArrowRight size={17} />}
+                                  </span>
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
                       );
                     })}
                   </div>
@@ -880,7 +1155,12 @@ export const AppsPage: React.FC = () => {
 
                 <div className="gprod-group">
                   <div className="gprod-group-head">
-                    <h2 className="gprod-group-title">Sáng tạo từ iKamers &amp; AI</h2>
+                    <div>
+                      <h2 className="gprod-group-title">Quick Link do iKamers &amp; Team xây dựng</h2>
+                      <div className="gprod-group-sub" style={{ marginTop: 2 }}>
+                        Công cụ AI Coding &amp; tiện ích cộng đồng · Bấm để xem điểm nổi bật, đánh sao hoặc ghim lên Topbar
+                      </div>
+                    </div>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
@@ -967,391 +1247,629 @@ export const AppsPage: React.FC = () => {
         )}
 
         {scope === 'leaderboard' && (
-          <div className="gprod-group" style={{ gap: 22 }}>
-            <div className="gprod-group-head">
-              <h2 className="gprod-group-title">Bảng xếp hạng cộng đồng &amp; AI</h2>
-              <span className="gprod-group-sub">
-                Xếp hạng theo lượt đánh sao của iKamers (không tính sản phẩm lõi)
-              </span>
+          <div className="glb-shell">
+            {/* Editorial Header & Quick AI Filter */}
+            <div className="glb-header">
+              <div>
+                <div className="glb-kicker">
+                  <Trophy size={13} /> Vinh danh sáng tạo iKame · Tháng 11/2026
+                </div>
+                <h2 className="glb-title">Bảng xếp hạng Cộng đồng &amp; AI</h2>
+                <p className="glb-sub">
+                  Bình chọn trực tiếp bằng lượt đánh sao của iKamers (tách biệt với các sản phẩm lõi của Platform).
+                </p>
+              </div>
+
+              <div className="glb-header-controls">
+                <div className="glb-seg" role="tablist" aria-label="Lọc bảng xếp hạng">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={!leaderboardAiOnly}
+                    className={`glb-seg-btn ${!leaderboardAiOnly ? 'active' : ''}`}
+                    onClick={() => setLeaderboardAiOnly(false)}
+                  >
+                    Tất cả ({communityPublicApps.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={leaderboardAiOnly}
+                    className={`glb-seg-btn ${leaderboardAiOnly ? 'active' : ''}`}
+                    onClick={() => setLeaderboardAiOnly(true)}
+                  >
+                    <Sparkles size={12.5} /> Chỉ ứng dụng AI (
+                    {communityPublicApps.filter((a) => a.kind === 'custom' && a.raw.builtWithAI).length})
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => openCreateModal(undefined, 'quicklink')}
+                >
+                  <Plus size={14} /> Đóng góp công cụ
+                </button>
+              </div>
             </div>
 
-            {communityPublicApps.length === 0 ? (
-              <div className="gapp-empty">Chưa có ứng dụng cộng đồng nào trong danh mục này.</div>
+            {leaderboardApps.length === 0 ? (
+              <div className="gapp-empty">Chưa có ứng dụng cộng đồng nào khớp với bộ lọc hiện tại.</div>
             ) : (
               <>
-                <div className="ghub-top3">
-                  {communityPublicApps.slice(0, 3).map((item, idx) => {
+                {/* True Olympic Spotlight Podium: #2 Left · #1 Center Elevated · #3 Right */}
+                <div className="glb-podium" aria-label="Top 3 ứng dụng được yêu thích nhất">
+                  {leaderboardApps.slice(0, 3).map((item, idx) => {
                     const rank = idx + 1;
                     const maker = item.kind === 'custom' ? peopleMap.get(item.raw.createdBy) : undefined;
+                    const impactTag = item.kind === 'custom' ? item.raw.impactTag : undefined;
+                    const weeklyDelta = getWeeklyDelta(item.id, rank);
+                    const medalLabel =
+                      rank === 1 ? 'Quán quân · #1' : rank === 2 ? 'Á quân · #2' : 'Hạng 3 · #3';
+
                     return (
                       <article
                         key={item.id}
-                        className={`ghub-top-card ${rank === 1 ? 'is-first' : ''}`}
+                        className={`glb-podium-card rank-${rank}`}
                         onClick={() => openAppItem(item)}
                       >
-                        <div className="ghub-top-head">
-                          <span className={`ghub-rank-pill ${rank === 1 ? 'first' : ''}`}>#{rank}</span>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                        <div className="glb-podium-top">
+                          <span className={`glb-medal rank-${rank}`}>
+                            {rank === 1 ? <Crown size={13} /> : <Trophy size={12.5} />}
+                            {medalLabel}
+                          </span>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                            <span className="glb-trend-pill" title="Lượt đánh sao tăng thêm tuần này">
+                              <TrendingUp size={11.5} /> +{weeklyDelta}
+                            </span>
                             {renderPinControl(item)}
-                            <button
-                              type="button"
-                              className={`m3-star-pill ${item.isStarred ? 'starred' : ''}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                togglePinApp(item.id, item.name);
-                              }}
-                            >
-                              <Star size={12} fill={item.isStarred ? 'currentColor' : 'none'} />
-                              <span>{item.starCount}</span>
-                            </button>
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-                          {renderAppIcon(item, 48)}
-                          <div style={{ minWidth: 0 }}>
-                            <div className="gapp-card-name" style={{ fontSize: 16 }}>{item.name}</div>
-                            <div className="gapp-card-meta">
+                        <div className="glb-podium-app">
+                          {renderAppIcon(item, rank === 1 ? 56 : 48)}
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <h3 className="glb-podium-name">{item.name}</h3>
+                            <div className="gapp-card-meta" style={{ marginTop: 3 }}>
                               <span>{item.category}</span>
-                              {item.kind === 'custom' && item.raw.builtWithAI && <span>· AI</span>}
+                              {item.kind === 'custom' && item.raw.builtWithAI && (
+                                <span className="glb-ai-inline">· Xây bằng AI</span>
+                              )}
                             </div>
                           </div>
                         </div>
 
-                        <p className="gapp-card-desc">{item.shortDesc}</p>
-
-                        <div className="gapp-card-foot" style={{ borderTop: 'none', paddingTop: 4 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                            {maker && <Avatar person={maker} size={20} />}
-                            <span className="gapp-creator">
-                              {item.kind === 'custom' ? item.raw.createdByName : 'My iKame'}
-                            </span>
+                        {impactTag && (
+                          <div className="glb-impact-chip">
+                            <Sparkles size={11.5} />
+                            <span>{impactTag}</span>
                           </div>
-                          <span className="gapp-open-link">
-                            Mở <ExternalLink size={11} />
-                          </span>
+                        )}
+
+                        <p className="glb-podium-desc">{item.shortDesc}</p>
+
+                        <div className="glb-podium-foot">
+                          <div className="glb-maker-inline">
+                            {maker && <Avatar person={maker} size={24} />}
+                            <div style={{ minWidth: 0 }}>
+                              <div className="glb-maker-name">
+                                {item.kind === 'custom' ? item.raw.createdByName : 'My iKame'}
+                              </div>
+                              {maker && <div className="glb-maker-dept">{maker.department}</div>}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            className={`glb-vote-btn ${item.isStarred ? 'starred' : ''}`}
+                            title={item.isStarred ? 'Bỏ đánh sao' : 'Bình chọn đánh sao'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              togglePinApp(item.id, item.name);
+                            }}
+                          >
+                            <Star size={14} fill={item.isStarred ? 'currentColor' : 'none'} />
+                            <span className="tabular">{item.starCount}</span>
+                          </button>
                         </div>
                       </article>
                     );
                   })}
                 </div>
 
-                {communityPublicApps.length > 3 && (
-                  <div className="ghub-list">
-                    {communityPublicApps.slice(3).map((item, i) => {
-                      const rank = i + 4;
-                      const maker = item.kind === 'custom' ? peopleMap.get(item.raw.createdBy) : undefined;
-                      return (
-                        <div key={item.id} className="ghub-row" onClick={() => openAppItem(item)}>
-                          <span className="ghub-row-rank tabular">{rank}</span>
-                          {renderAppIcon(item, 40)}
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
-                              <span className="gapp-card-name">{item.name}</span>
-                              <span className="gapp-card-meta">
-                                · {item.category}{item.kind === 'custom' && item.raw.builtWithAI ? ' · AI' : ''}
-                              </span>
-                            </div>
-                            <div className="ghub-row-sub">
-                              {item.shortDesc}
-                              {maker ? ` · ${maker.name}` : ''}
-                            </div>
-                          </div>
+                {/* 2-Column Workspace: Detailed Chart (#4+) + Top Builders Rail */}
+                <div className="glb-workspace">
+                  <div className="glb-chart-card">
+                    <div className="glb-chart-head">
+                      <div>
+                        <h3 className="glb-section-title">
+                          {leaderboardApps.length > 3 ? 'Các ứng dụng theo sát (#4 trở đi)' : 'Chi tiết toàn bộ bảng xếp hạng'}
+                        </h3>
+                        <p className="glb-section-sub">
+                          Bấm vào bất kỳ công cụ nào để xem điểm nổi bật, ghim lên Topbar hoặc mở dùng ngay.
+                        </p>
+                      </div>
+                      <span className="glb-count-badge">
+                        <Flame size={12.5} /> Cập nhật trực tiếp
+                      </span>
+                    </div>
 
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                            {renderPinControl(item)}
-                            <button
-                              type="button"
-                              className={`m3-star-pill ${item.isStarred ? 'starred' : ''}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                togglePinApp(item.id, item.name);
-                              }}
-                            >
-                              <Star size={12} fill={item.isStarred ? 'currentColor' : 'none'} />
-                              <span>{item.starCount}</span>
-                            </button>
-                            <span className="gapp-open-link" style={{ marginLeft: 4 }}>Mở</span>
-                          </div>
-                        </div>
-                      );
-                    })}
+                    {leaderboardApps.length <= 3 ? (
+                      <div className="glb-chart-empty">
+                        Tất cả {leaderboardApps.length} ứng dụng trong bộ lọc này đang góp mặt trên Bục vinh danh Top 3 phía trên.
+                      </div>
+                    ) : (
+                      <div className="glb-chart-list">
+                        {leaderboardApps.slice(3).map((item, i) => {
+                          const rank = i + 4;
+                          const maker = item.kind === 'custom' ? peopleMap.get(item.raw.createdBy) : undefined;
+                          const impactTag = item.kind === 'custom' ? item.raw.impactTag : undefined;
+                          const pct = Math.max(16, Math.round((item.starCount / leaderboardMaxStars) * 100));
+                          const weeklyDelta = getWeeklyDelta(item.id, rank);
+
+                          return (
+                            <div key={item.id} className="glb-chart-row" onClick={() => openAppItem(item)}>
+                              <span className="glb-chart-rank tabular">
+                                {String(rank).padStart(2, '0')}
+                              </span>
+
+                              {renderAppIcon(item, 44)}
+
+                              <div className="glb-chart-main">
+                                <div className="glb-chart-title-row">
+                                  <span className="glb-chart-name">{item.name}</span>
+                                  <span className="glb-mini-tag">{item.category}</span>
+                                  {item.kind === 'custom' && item.raw.builtWithAI && (
+                                    <span className="glb-mini-tag ai">AI</span>
+                                  )}
+                                  {impactTag && (
+                                    <span className="glb-mini-impact">{impactTag}</span>
+                                  )}
+                                </div>
+                                <p className="glb-chart-desc">{item.shortDesc}</p>
+                                <div className="glb-chart-meta-row">
+                                  {maker && (
+                                    <span className="glb-row-maker">
+                                      <Avatar person={maker} size={18} />
+                                      <span>{maker.name}</span>
+                                    </span>
+                                  )}
+                                  <div className="glb-meter-wrap" title={`${pct}% so với vị trí #1`}>
+                                    <div className="glb-meter-track">
+                                      <div className="glb-meter-fill" style={{ width: `${pct}%` }} />
+                                    </div>
+                                    <span className="glb-meter-delta">+{weeklyDelta} tuần này</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="glb-chart-actions">
+                                {renderPinControl(item)}
+                                <button
+                                  type="button"
+                                  className={`glb-vote-btn compact ${item.isStarred ? 'starred' : ''}`}
+                                  title={item.isStarred ? 'Bỏ đánh sao' : 'Bình chọn đánh sao'}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    togglePinApp(item.id, item.name);
+                                  }}
+                                >
+                                  <Star size={13} fill={item.isStarred ? 'currentColor' : 'none'} />
+                                  <span className="tabular">{item.starCount}</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                )}
+
+                  {/* Right Rail: Top iKame Builders (Aggregated Live) */}
+                  <aside className="glb-makers-card" aria-label="Tác giả nổi bật tháng này">
+                    <div className="glb-makers-head">
+                      <h3 className="glb-section-title">Tác giả tiêu biểu</h3>
+                      <p className="glb-section-sub">
+                        Tổng lượt đánh sao từ các công cụ cộng đồng đã chia sẻ.
+                      </p>
+                    </div>
+
+                    <div className="glb-makers-list">
+                      {topBuilders.map((b, bIdx) => (
+                        <button
+                          key={b.personId}
+                          type="button"
+                          className="glb-builder-row"
+                          title={`Xem các ứng dụng của ${b.name}`}
+                          onClick={() => {
+                            setQuery(b.name);
+                            setScope('community');
+                          }}
+                        >
+                          <span className={`glb-builder-rank ${bIdx === 0 ? 'top' : ''}`}>
+                            {bIdx + 1}
+                          </span>
+                          {b.person && <Avatar person={b.person} size={34} />}
+                          <div className="glb-builder-info">
+                            <div className="glb-builder-name">{b.name}</div>
+                            <div className="glb-builder-meta">
+                              {b.appCount} ứng dụng · Nổi bật: {b.topAppName}
+                            </div>
+                          </div>
+                          <div className="glb-builder-stars tabular">
+                            <Star size={12} fill="currentColor" />
+                            <span>{b.totalStars}</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="glb-makers-cta">
+                      <div className="glb-makers-cta-title">Bạn vừa build công cụ bằng AI?</div>
+                      <p className="glb-makers-cta-desc">
+                        Chia sẻ dưới dạng Quick Link để đồng đội dùng thử, đánh sao và góp mặt trên bảng vàng tháng này.
+                      </p>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ width: '100%', justifyContent: 'center' }}
+                        onClick={() => openCreateModal(undefined, 'quicklink')}
+                      >
+                        Đưa ứng dụng lên bảng xếp hạng <ArrowRight size={13.5} />
+                      </button>
+                    </div>
+                  </aside>
+                </div>
               </>
             )}
           </div>
         )}
       </section>
 
-      {/* 5. Serene Closing AI Maker Studio Banner */}
-      <section className="gprod-maker-banner">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 620 }}>
-          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-strong)' }}>
-            Biến ý tưởng Vibe Coding &amp; Gemini Gem thành ứng dụng cho cả team
-          </h2>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--text-secondary)' }}>
-            Chọn nhanh một mẫu khởi tạo dưới đây hoặc gắn liên kết công cụ bạn vừa xây để chia sẻ lên hệ sinh thái My iKame.
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-            {AI_STARTER_BLUEPRINTS.map((bp) => (
-              <button
-                key={bp.id}
-                type="button"
-                className="gprod-cat-pill"
-                style={{ height: 32, fontSize: 12.5 }}
-                onClick={() => openCreateModal(bp)}
-              >
-                <span>{bp.title}</span>
-              </button>
-            ))}
+      {/* 5. Clean 2-Stage Open Platform Pathway (Quick Link -> Native Integration) */}
+      <section className="gprod-pathway" aria-label="Lộ trình đưa ứng dụng lên My iKame">
+        <div className="gprod-pathway-head">
+          <div>
+            <span className="gprod-pathway-kicker">Nền tảng mở rộng cho mọi iKamer</span>
+            <h2 className="gprod-pathway-title">
+              Từ công cụ tự build bằng AI đến ứng dụng dùng chung toàn công ty
+            </h2>
           </div>
+          <p className="gprod-pathway-sub">
+            Không giới hạn ở các sản phẩm của team Platform — mọi cá nhân &amp; team đều có thể đóng góp công cụ lên My iKame theo 2 mức tích hợp.
+          </p>
         </div>
 
-        <button type="button" className="gp-btn-primary" onClick={() => openCreateModal()}>
-          <Plus size={15} /> Tạo ứng dụng mới
-        </button>
+        <div className="gprod-pathway-grid">
+          <article className="gprod-pathway-card">
+            <div className="gprod-pathway-top">
+              <span className="gprod-stage-badge ready">
+                <Link2 size={12} /> Mức 1 · Đang mở ngay
+              </span>
+              <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>Quick Link</span>
+            </div>
+            <h3 className="gprod-pathway-card-title">Đưa lên dạng Quick Link</h3>
+            <p className="gprod-pathway-card-desc">
+              Làm xong sản phẩm bằng công cụ AI coding? Chỉ cần dán đường dẫn, chọn icon và phạm vi chia sẻ (Riêng tư / Nhóm / Toàn công ty) — đồng nghiệp có thể ghim thẳng lên thanh Topbar để dùng mỗi ngày.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 'auto', paddingTop: 4 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => openCreateModal(undefined, 'quicklink')}
+              >
+                <Plus size={14} /> Đăng Quick Link ngay
+              </button>
+            </div>
+          </article>
+
+          <article className="gprod-pathway-card native">
+            <div className="gprod-pathway-top">
+              <span className="gprod-stage-badge native">
+                <Layers size={12} /> Mức 2 · Chuẩn iKame App Kit
+              </span>
+              <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>Trải nghiệm Native</span>
+            </div>
+            <h3 className="gprod-pathway-card-title">Chạy trực tiếp trên My iKame như sản phẩm lõi</h3>
+            <p className="gprod-pathway-card-desc">
+              Áp dụng bộ tiêu chuẩn đóng gói sẵn của team Platform để ứng dụng chạy liền mạch ngay bên trong My iKame giống như iCheck, iGoal, iWiki — không cần mở tab ngoài.
+            </p>
+            <div className="gprod-kit-chips">
+              <span><Palette size={11.5} /> Design System</span>
+              <span><LayoutGrid size={11.5} /> Chuẩn UI/UX</span>
+              <span><Code2 size={11.5} /> Codebase mẫu</span>
+              <span><ShieldCheck size={11.5} /> SSO &amp; Phân quyền</span>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 'auto', paddingTop: 4 }}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setNativeKitOpen(true)}
+              >
+                Xem bộ tiêu chuẩn phát triển <ArrowRight size={14} />
+              </button>
+            </div>
+          </article>
+        </div>
       </section>
 
-      {/* 6. Create / Edit Custom App Modal */}
-      <Modal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editingAppId ? 'Chỉnh sửa ứng dụng' : 'Tạo ứng dụng mới'}
-        subtitle="Thêm Quick Link riêng, chia sẻ cho đồng đội hoặc xuất bản Public lên App Hub"
-        maxWidth={560}
-        footer={
-          <>
-            <button type="button" className="btn btn-secondary" onClick={() => setModalOpen(false)}>
-              Huỷ
+      {/* 6. Grand Finale: Inspiring iKame Maker Movement */}
+      <section className="gprod-inspire" aria-label="Truyền cảm hứng sáng tạo ứng dụng cùng My iKame">
+        <div className="gprod-inspire-glow" aria-hidden="true" />
+
+        <div className="gprod-inspire-head">
+          <span className="gprod-inspire-kicker">
+            <Sparkles size={13} /> Thời đại AI · Kiến tạo cùng My iKame
+          </span>
+          <h2 className="gprod-inspire-title">
+            Mỗi iKamer đều có thể tạo ra một công cụ khiến cả công ty làm việc tốt hơn.
+          </h2>
+          <p className="gprod-inspire-sub">
+            Với các công cụ AI Coding ngày nay, khoảng cách từ một ý tưởng nhỏ trong buổi sáng đến một sản phẩm giúp hàng trăm đồng đội chỉ còn tính bằng vài giờ. Hãy bắt đầu thử nghiệm — ý tưởng tiếp theo trên My iKame có thể mang tên bạn.
+          </p>
+
+          <div className="gprod-inspire-actions" style={{ justifyContent: 'center', marginTop: 10 }}>
+            <button
+              type="button"
+              className="gprod-inspire-btn-primary"
+              onClick={() => openCreateModal(undefined, 'quicklink')}
+            >
+              <Rocket size={15} /> Đưa sản phẩm của bạn lên My iKame
             </button>
             <button
-              type="submit"
-              form="custom-app-form"
-              className="btn btn-primary"
-              disabled={!formName.trim()}
+              type="button"
+              className="gprod-inspire-btn-ghost"
+              onClick={() => {
+                setScope('leaderboard');
+                directoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
             >
-              {editingAppId ? 'Lưu thay đổi' : 'Tạo ứng dụng'}
+              <Trophy size={14} /> Xem Bảng xếp hạng
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Native Standards Modal (iKame App Kit) */}
+      <Modal
+        open={nativeKitOpen}
+        onClose={() => setNativeKitOpen(false)}
+        title="Bộ tiêu chuẩn tích hợp Native (iKame App Kit)"
+        subtitle="Quy chuẩn đóng gói để mọi cá nhân & team phát triển ứng dụng chạy trực tiếp trên My iKame như iCheck, iGoal, iWiki"
+        maxWidth={620}
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setNativeKitOpen(false);
+                navigate('/iwiki?article=w-app-kit');
+              }}
+            >
+              <BookOpen size={14} /> Đọc tài liệu trên iWiki
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setNativeKitOpen(false);
+                openCreateModal(undefined, 'native');
+              }}
+            >
+              <Plus size={14} /> Đăng ký ứng dụng chuẩn Native
             </button>
           </>
         }
       >
-        <form id="custom-app-form" onSubmit={handleSaveCustomApp} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {!editingAppId && (
-            <div>
-              <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: 6 }}>
-                Gợi ý mẫu nhanh:
-              </div>
-              <div className="m3-chips">
-                {AI_STARTER_BLUEPRINTS.map((bp) => (
-                  <button
-                    key={bp.id}
-                    type="button"
-                    className="m3-chip"
-                    style={{ height: 28, fontSize: 12 }}
-                    onClick={() => {
-                      setFormName(bp.defaultName);
-                      setFormUrl(bp.defaultUrl);
-                      setFormDesc(bp.defaultDesc);
-                      setFormCategory(bp.category);
-                      setFormPresetIcon(bp.presetIcon);
-                      setFormPresetColor(bp.presetColor);
-                      setFormBuiltWithAI(bp.builtWithAI);
-                    }}
-                  >
-                    <Sparkles size={11} style={{ color: 'var(--ikame-orange)' }} />
-                    {bp.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="gprod-kit-grid">
+            {[
+              {
+                icon: Palette,
+                title: '1. Design System & UI Tokens',
+                desc: 'Dùng chung bảng màu Cam iKame + Google Quiet Neutrals, hỗ trợ tự động chế độ Sáng/Tối và bộ component chuẩn (Card, Modal, Table, Pill).',
+              },
+              {
+                icon: LayoutGrid,
+                title: '2. Chuẩn trải nghiệm UI/UX',
+                desc: 'Đồng bộ bố cục khung trắng bo tròn, điều hướng sidebar theo ngữ cảnh, thông báo Toast nhất quán và tương thích Mobile.',
+              },
+              {
+                icon: Code2,
+                title: '3. Codebase & AI Coding Rules',
+                desc: 'Template React/TypeScript sẵn cấu hình module, kèm file rules để các công cụ AI coding sinh giao diện đúng chuẩn ngay từ đầu.',
+              },
+              {
+                icon: ShieldCheck,
+                title: '4. SSO & Phân quyền HRIS',
+                desc: 'Tự động thừa hưởng phiên đăng nhập iKame SSO và phân quyền theo phòng ban/vai trò từ HRIS mà không phải tự xây lại auth.',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="gprod-kit-item">
+                  <span className="gprod-kit-icon">
+                    <Icon size={16} />
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-strong)' }}>{item.title}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: 3 }}>
+                      {item.desc}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
 
           <div
             style={{
-              padding: '12px 14px',
-              borderRadius: 14,
+              padding: '11px 14px',
+              borderRadius: 12,
               background: 'var(--bg-subtle)',
-              border: '1px solid var(--border-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
+              border: '1px solid var(--border-subtle)',
+              fontSize: 12.5,
+              color: 'var(--text-secondary)',
+              lineHeight: 1.55,
             }}
           >
-            <CustomAppGlyph
-              app={{
-                name: formName || 'Ứng dụng mới',
-                iconMode: formIconMode,
-                presetIcon: formPresetIcon,
-                presetColor: formPresetColor,
-                uploadedIconDataUrl: formUploadedIcon,
-              }}
-              size={44}
-            />
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--text-strong)' }}>
-                  {formName.trim() || 'Tên ứng dụng của bạn'}
-                </span>
-                <span className="gapp-card-meta">· {formCategory}</span>
-                {formBuiltWithAI && <span className="gapp-ai-tag">AI</span>}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: 2 }}>
-                {formDesc.trim() || 'Mô tả ngắn gọn về ứng dụng...'}
-              </div>
+            <strong style={{ color: 'var(--text-strong)' }}>Cách bắt đầu nhanh:</strong> Bạn có thể đưa ứng dụng lên dưới dạng <strong>Quick Link</strong> ngay hôm nay để đồng nghiệp dùng thử và đánh sao; khi muốn trải nghiệm Native trực tiếp trên My iKame, chỉ cần áp dụng <strong>iKame App Kit</strong> và gửi duyệt tích hợp.
+          </div>
+        </div>
+      </Modal>
+
+      {/* 6. Create / Edit Custom App Modal — 2-Column Publishing Studio */}
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingAppId ? 'Chỉnh sửa ứng dụng' : 'Đưa ứng dụng lên My iKame'}
+        subtitle="Chia sẻ công cụ bạn hoặc team vừa xây dựng để đồng nghiệp dùng thử, đánh sao và ghim lên Topbar"
+        maxWidth={840}
+        footer={
+          <div className="app-studio-footer">
+            <span className="app-studio-foot-hint">
+              <Pin size={13} />
+              <span>
+                {formIntegrationMode === 'native' && !editingAppId
+                  ? 'Đăng trước dưới dạng Quick Link & gửi yêu cầu xét duyệt chuẩn Native'
+                  : 'Đồng nghiệp có thể ghim thẳng lên thanh Topbar ngay sau khi đăng'}
+              </span>
+            </span>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <button type="button" className="btn btn-secondary" onClick={() => setModalOpen(false)}>
+                Huỷ
+              </button>
+              <button
+                type="submit"
+                form="custom-app-form"
+                className="btn btn-primary"
+                disabled={!formName.trim()}
+              >
+                {editingAppId
+                  ? 'Lưu thay đổi'
+                  : formIntegrationMode === 'native'
+                    ? 'Đăng & gửi duyệt Native'
+                    : 'Đưa lên My iKame'}
+              </button>
             </div>
           </div>
-
-          <div className="grid-2" style={{ gap: 10 }}>
-            <div>
-              <label className="field-label">Tên ứng dụng *</label>
-              <input
-                className="input"
-                required
-                value={formName}
-                onChange={(e) => setFormName(e.target.value)}
-                placeholder="VD: Trợ lý AI Review PRD"
-              />
-            </div>
-            <div>
-              <label className="field-label">Đường dẫn (URL) *</label>
-              <input
-                className="input"
-                required
-                value={formUrl}
-                onChange={(e) => setFormUrl(e.target.value)}
-                placeholder="https://..."
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="field-label">Mô tả ngắn</label>
-            <textarea
-              className="textarea"
-              rows={2}
-              value={formDesc}
-              onChange={(e) => setFormDesc(e.target.value)}
-              placeholder="Ứng dụng này giúp giải quyết việc gì?"
-            />
-          </div>
-
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <label className="field-label" style={{ marginBottom: 0 }}>Biểu tượng (Icon)</label>
-              <div className="m3-segmented" style={{ padding: 2 }}>
-                <button
-                  type="button"
-                  className={`m3-seg-btn ${formIconMode === 'preset' ? 'active' : ''}`}
-                  style={{ height: 26, fontSize: 11.5, padding: '0 10px' }}
-                  onClick={() => setFormIconMode('preset')}
-                >
-                  Icon có sẵn
-                </button>
-                <button
-                  type="button"
-                  className={`m3-seg-btn ${formIconMode === 'upload' ? 'active' : ''}`}
-                  style={{ height: 26, fontSize: 11.5, padding: '0 10px' }}
-                  onClick={() => setFormIconMode('upload')}
-                >
-                  <Upload size={11} /> Tải ảnh lên
-                </button>
-              </div>
-            </div>
-
-            {formIconMode === 'preset' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {(Object.keys(PRESET_COLORS) as PresetColorKey[]).map((colKey) => (
-                    <button
-                      key={colKey}
-                      type="button"
-                      title={PRESET_COLORS[colKey].label}
-                      onClick={() => setFormPresetColor(colKey)}
-                      style={{
-                        width: 24,
-                        height: 24,
-                        borderRadius: 'var(--r-full)',
-                        background: PRESET_COLORS[colKey].grad,
-                        border: formPresetColor === colKey ? '2.5px solid var(--text-strong)' : '2px solid transparent',
-                        padding: 0,
-                      }}
-                    />
-                  ))}
+        }
+      >
+        <form id="custom-app-form" onSubmit={handleSaveCustomApp} className="app-studio-grid">
+          {/* LEFT COLUMN: Clean Structured Inputs */}
+          <div className="app-studio-main">
+            {/* 1. Integration Mode */}
+            {!editingAppId && (
+              <div className="app-studio-block">
+                <label className="field-label">Hình thức đưa lên My iKame</label>
+                <div className="app-studio-mode-grid">
+                  <button
+                    type="button"
+                    className={`app-studio-mode-card ${formIntegrationMode === 'quicklink' ? 'active' : ''}`}
+                    onClick={() => setFormIntegrationMode('quicklink')}
+                  >
+                    <div className="app-studio-mode-head">
+                      <Link2 size={14} />
+                      <span>Quick Link</span>
+                      <span className="app-studio-mode-pill">Sẵn sàng ngay</span>
+                    </div>
+                    <p>Dán link web app để mở nhanh &amp; ghim lên Topbar ngay lập tức.</p>
+                  </button>
+                  <button
+                    type="button"
+                    className={`app-studio-mode-card ${formIntegrationMode === 'native' ? 'active' : ''}`}
+                    onClick={() => setFormIntegrationMode('native')}
+                  >
+                    <div className="app-studio-mode-head">
+                      <Layers size={14} />
+                      <span>Tích hợp Native</span>
+                      <span className="app-studio-mode-pill">App Kit</span>
+                    </div>
+                    <p>Chạy trực tiếp trên My iKame theo bộ chuẩn Design System &amp; SSO.</p>
+                  </button>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 6 }}>
-                  {PRESET_ICONS.map((ic) => (
+
+                {formIntegrationMode === 'native' && (
+                  <div className="app-studio-native-tip">
+                    <span>
+                      Áp dụng <strong>iKame App Kit</strong> để đồng bộ giao diện và phân quyền HRIS.
+                    </span>
                     <button
-                      key={ic.key}
                       type="button"
-                      title={ic.label}
-                      onClick={() => setFormPresetIcon(ic.key)}
-                      style={{
-                        height: 38,
-                        borderRadius: 10,
-                        border: `1.5px solid ${formPresetIcon === ic.key ? 'var(--brand-primary)' : 'var(--border-primary)'}`,
-                        background: formPresetIcon === ic.key ? 'var(--brand-primary-subtle)' : 'var(--bg-subtle)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
+                      className="btn btn-ghost btn-sm"
+                      style={{ height: 24, padding: '0 8px', fontSize: 12, color: 'var(--brand-primary-fg)' }}
+                      onClick={() => {
+                        setModalOpen(false);
+                        setNativeKitOpen(true);
                       }}
                     >
-                      <CustomAppGlyph
-                        app={{
-                          name: ic.label,
-                          iconMode: 'preset',
-                          presetIcon: ic.key,
-                          presetColor: formPresetColor,
-                        }}
-                        size={24}
-                      />
+                      Xem chuẩn App Kit <ArrowRight size={12} />
                     </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div
-                style={{
-                  padding: 12,
-                  borderRadius: 12,
-                  border: '1.5px dashed var(--border-strong)',
-                  background: 'var(--bg-subtle)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  {formUploadedIcon ? (
-                    <img src={formUploadedIcon} alt="Preview" style={{ width: 40, height: 40, borderRadius: 10, objectFit: 'cover' }} />
-                  ) : (
-                    <span style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--bg-surface)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)' }}>
-                      <ImagePlus size={18} />
-                    </span>
-                  )}
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                    {formUploadedIcon ? 'Đã tải ảnh icon lên' : 'PNG, JPG, SVG hoặc WebP (tối đa 1.5MB)'}
                   </div>
-                </div>
-                <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleUploadIcon} />
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => fileInputRef.current?.click()}>
-                  {formUploadedIcon ? 'Đổi ảnh' : 'Chọn ảnh'}
-                </button>
+                )}
               </div>
             )}
-          </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-            <div>
-              <label className="field-label">Danh mục</label>
+            {/* 2. Core Identity */}
+            <div className="app-studio-block">
+              <div className="grid-2" style={{ gap: 12 }}>
+                <div>
+                  <label className="field-label">Tên ứng dụng *</label>
+                  <input
+                    className="input"
+                    required
+                    value={formName}
+                    onChange={(e) => setFormName(e.target.value)}
+                    placeholder="VD: iMarket, BI Pulse, QA Helper..."
+                  />
+                </div>
+                <div>
+                  <label className="field-label">Đường dẫn (URL) *</label>
+                  <input
+                    className="input"
+                    required
+                    value={formUrl}
+                    onChange={(e) => setFormUrl(e.target.value)}
+                    placeholder="https://app.ikameglobal.com/..."
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="field-label">Mô tả ngắn</label>
+                <textarea
+                  className="textarea"
+                  rows={2}
+                  value={formDesc}
+                  onChange={(e) => setFormDesc(e.target.value)}
+                  placeholder="Ứng dụng này giúp giải quyết bài toán gì cho iKamers?"
+                />
+              </div>
+
+              <div>
+                <label className="field-label">
+                  Điểm nổi bật / Giá trị mang lại <span style={{ fontWeight: 400, color: 'var(--text-tertiary)' }}>(tuỳ chọn)</span>
+                </label>
+                <input
+                  className="input"
+                  value={formImpact}
+                  onChange={(e) => setFormImpact(e.target.value)}
+                  placeholder="VD: Tiết kiệm 30 phút/tuần · 100% team UA đang dùng"
+                />
+              </div>
+            </div>
+
+            {/* 3. Category */}
+            <div className="app-studio-block">
+              <label className="field-label" style={{ marginBottom: 0 }}>Danh mục</label>
               <div className="m3-chips">
                 {WORKSPACE_APP_CATEGORIES.map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     className={`m3-chip ${formCategory === cat ? 'active' : ''}`}
-                    style={{ height: 28, fontSize: 12 }}
+                    style={{ height: 30, fontSize: 12.5 }}
                     onClick={() => setFormCategory(cat)}
                   >
                     {cat}
@@ -1359,73 +1877,228 @@ export const AppsPage: React.FC = () => {
                 ))}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setFormBuiltWithAI((v) => !v)}
-              className={`m3-chip ${formBuiltWithAI ? 'active' : ''}`}
-              style={{ height: 30, fontSize: 12, marginTop: 18 }}
-            >
-              <Sparkles size={12} /> Ứng dụng AI {formBuiltWithAI && <Check size={12} />}
-            </button>
+
+            {/* 4. Visibility & Sharing */}
+            <div className="app-studio-block">
+              <label className="field-label">Phạm vi hiển thị</label>
+              <div className="m3-vis-grid">
+                {VISIBILITY_OPTIONS.map((opt) => {
+                  const active = formVisibility === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`m3-vis-card ${active ? 'active' : ''}`}
+                      onClick={() => setFormVisibility(opt.id)}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: active ? 'var(--brand-primary-fg)' : 'var(--text-strong)', fontWeight: 700, fontSize: 12.5 }}>
+                        {opt.icon}
+                        <span>{opt.label}</span>
+                      </div>
+                      <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{opt.desc}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {formVisibility === 'shared' && (
+                <div style={{ marginTop: 10, padding: 10, borderRadius: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border-primary)' }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 7 }}>
+                    Chọn đồng nghiệp được xem ({formSharedWith.length} người):
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {colleagues.map((p) => {
+                      const selected = formSharedWith.includes(p.id);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => toggleSharedPerson(p.id)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '4px 10px 4px 5px',
+                            borderRadius: 'var(--r-full)',
+                            border: `1px solid ${selected ? 'var(--brand-primary)' : 'var(--border-primary)'}`,
+                            background: selected ? 'var(--brand-primary-subtle)' : 'var(--bg-surface)',
+                            color: selected ? 'var(--brand-primary-fg)' : 'var(--text-primary)',
+                            fontSize: 12,
+                            fontWeight: selected ? 600 : 500,
+                          }}
+                        >
+                          <Avatar person={p} size={20} />
+                          <span>{p.name}</span>
+                          {selected && <Check size={12} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
-          <div>
-            <label className="field-label">Chế độ hiển thị</label>
-            <div className="m3-vis-grid">
-              {VISIBILITY_OPTIONS.map((opt) => {
-                const active = formVisibility === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`m3-vis-card ${active ? 'active' : ''}`}
-                    onClick={() => setFormVisibility(opt.id)}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: active ? 'var(--brand-primary-fg)' : 'var(--text-strong)', fontWeight: 700, fontSize: 13 }}>
-                      {opt.icon}
-                      <span>{opt.label}</span>
-                    </div>
-                    <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>{opt.desc}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {formVisibility === 'shared' && (
-              <div style={{ marginTop: 10, padding: 10, borderRadius: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border-primary)' }}>
-                <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 7 }}>
-                  Chọn người được xem ({formSharedWith.length} người):
+          {/* RIGHT COLUMN: Live App Card Preview + Compact Icon Studio */}
+          <div className="app-studio-side">
+            <div className="app-studio-preview-wrap">
+              <div className="app-studio-side-label">Xem trước trên Kho ứng dụng</div>
+              <div className="app-studio-preview-card">
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                  <CustomAppGlyph
+                    app={{
+                      name: formName || 'Ứng dụng mới',
+                      iconMode: formIconMode,
+                      presetIcon: formPresetIcon,
+                      presetColor: formPresetColor,
+                      uploadedIconDataUrl: formUploadedIcon,
+                    }}
+                    size={48}
+                  />
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <span className="m3-pin-btn" style={{ pointerEvents: 'none' }}>
+                      <Pin size={12} />
+                    </span>
+                    <span className="m3-star-pill" style={{ pointerEvents: 'none' }}>
+                      <Star size={11.5} /> 1
+                    </span>
+                  </div>
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {colleagues.map((p) => {
-                    const selected = formSharedWith.includes(p.id);
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => toggleSharedPerson(p.id)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          padding: '4px 10px 4px 5px',
-                          borderRadius: 'var(--r-full)',
-                          border: `1px solid ${selected ? 'var(--brand-primary)' : 'var(--border-primary)'}`,
-                          background: selected ? 'var(--brand-primary-subtle)' : 'var(--bg-surface)',
-                          color: selected ? 'var(--brand-primary-fg)' : 'var(--text-primary)',
-                          fontSize: 12,
-                          fontWeight: selected ? 600 : 500,
-                        }}
-                      >
-                        <Avatar person={p} size={20} />
-                        <span>{p.name}</span>
-                        {selected && <Check size={12} />}
-                      </button>
-                    );
-                  })}
+
+                <div>
+                  <div className="app-studio-preview-title">
+                    {formName.trim() || 'Tên ứng dụng của bạn'}
+                  </div>
+                  <div className="gapp-card-meta" style={{ marginTop: 2 }}>
+                    <span>{formCategory}</span>
+                    <span>· {formIntegrationMode === 'native' && !editingAppId ? 'Đề xuất Native' : 'Quick Link'}</span>
+                  </div>
+                </div>
+
+                {formImpact.trim() && (
+                  <div className="app-studio-preview-impact">
+                    <Sparkles size={11} />
+                    <span>{formImpact.trim()}</span>
+                  </div>
+                )}
+
+                <p className="app-studio-preview-desc">
+                  {formDesc.trim() || 'Mô tả ngắn gọn giá trị ứng dụng sẽ hiển thị tại đây để đồng nghiệp dễ hiểu và dùng thử.'}
+                </p>
+
+                <div className="app-studio-preview-foot">
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                    <Avatar person={currentPerson} size={18} />
+                    <span style={{ fontSize: 11.5, color: 'var(--text-secondary)', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {currentPerson.name}
+                    </span>
+                  </div>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--brand-primary-fg)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                    Mở <ExternalLink size={11} />
+                  </span>
                 </div>
               </div>
-            )}
+
+              {/* Tiny Topbar Pin Preview */}
+              <div className="app-studio-topbar-preview">
+                <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>Khi ghim Topbar:</span>
+                <span className="app-studio-topbar-chip">
+                  <CustomAppGlyph
+                    app={{
+                      name: formName || 'Ứng dụng mới',
+                      iconMode: formIconMode,
+                      presetIcon: formPresetIcon,
+                      presetColor: formPresetColor,
+                      uploadedIconDataUrl: formUploadedIcon,
+                    }}
+                    size={16}
+                  />
+                  <span>{formName.trim() || 'Ứng dụng mới'}</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Compact Icon Studio */}
+            <div className="app-studio-icon-box">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <span className="app-studio-side-label" style={{ marginBottom: 0, whiteSpace: 'nowrap' }}>Biểu tượng</span>
+                <div className="m3-segmented" style={{ padding: 2, flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    className={`m3-seg-btn ${formIconMode === 'preset' ? 'active' : ''}`}
+                    style={{ height: 26, fontSize: 11.5, padding: '0 10px', whiteSpace: 'nowrap' }}
+                    onClick={() => setFormIconMode('preset')}
+                  >
+                    Có sẵn
+                  </button>
+                  <button
+                    type="button"
+                    className={`m3-seg-btn ${formIconMode === 'upload' ? 'active' : ''}`}
+                    style={{ height: 26, fontSize: 11.5, padding: '0 10px', whiteSpace: 'nowrap' }}
+                    onClick={() => setFormIconMode('upload')}
+                  >
+                    <Upload size={11} /> Tải lên
+                  </button>
+                </div>
+              </div>
+
+              {formIconMode === 'preset' ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    {(Object.keys(PRESET_COLORS) as PresetColorKey[]).map((colKey) => (
+                      <button
+                        key={colKey}
+                        type="button"
+                        title={PRESET_COLORS[colKey].label}
+                        onClick={() => setFormPresetColor(colKey)}
+                        className={`app-studio-color-dot ${formPresetColor === colKey ? 'active' : ''}`}
+                        style={{ background: PRESET_COLORS[colKey].grad }}
+                      />
+                    ))}
+                  </div>
+                  <div className="app-studio-icon-grid">
+                    {PRESET_ICONS.map((ic) => (
+                      <button
+                        key={ic.key}
+                        type="button"
+                        title={ic.label}
+                        onClick={() => setFormPresetIcon(ic.key)}
+                        className={`app-studio-icon-btn ${formPresetIcon === ic.key ? 'active' : ''}`}
+                      >
+                        <CustomAppGlyph
+                          app={{
+                            name: ic.label,
+                            iconMode: 'preset',
+                            presetIcon: ic.key,
+                            presetColor: formPresetColor,
+                          }}
+                          size={22}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="app-studio-upload-zone" onClick={() => fileInputRef.current?.click()}>
+                  <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleUploadIcon} />
+                  {formUploadedIcon ? (
+                    <img src={formUploadedIcon} alt="Preview" style={{ width: 44, height: 44, borderRadius: 12, objectFit: 'cover' }} />
+                  ) : (
+                    <span className="app-studio-upload-ic">
+                      <ImagePlus size={18} />
+                    </span>
+                  )}
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-strong)' }}>
+                      {formUploadedIcon ? 'Bấm để đổi logo khác' : 'Chọn file logo của ứng dụng'}
+                    </div>
+                    <div style={{ fontSize: 11, color: 'var(--text-tertiary)', marginTop: 2 }}>
+                      PNG, SVG, JPG hoặc WebP · Tối đa 1.5MB
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </form>
       </Modal>

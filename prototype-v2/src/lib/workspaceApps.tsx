@@ -221,14 +221,14 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
     id: 'app-icheck',
     brandId: 'icheck',
     name: 'iCheck',
-    tagline: 'Chấm công 1 chạm, phép rõ từng giờ',
-    shortDesc: 'Chấm công thời gian thực, theo dõi ngày phép, gửi đề xuất và phê duyệt nhanh qua Slack.',
+    tagline: 'Chấm công real-time, chốt công & phép rõ ràng',
+    shortDesc: 'Chấm công real-time, xem ngày thiếu công & nguyên nhân, tạo đề xuất Quên chấm công, nhiều trạng thái trong ngày và phê duyệt qua Slack.',
     category: 'Nhân sự',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
     internalRoute: '/icheck',
-    ssoUrl: 'https://icheck.ikame.vn/sso',
+    ssoUrl: 'https://icheck.ikameglobal.com',
     baseStars: 174,
-    statusNote: 'Tích hợp Home',
+    statusNote: 'Đồng bộ SSO',
     accentHex: '#0F9D58',
     auraSoft: 'radial-gradient(240px 115px at 90% 0%, rgba(52, 211, 153, 0.2), transparent 72%)',
   },
@@ -236,14 +236,14 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
     id: 'app-igoal',
     brandId: 'igoal',
     name: 'iGoal',
-    tagline: 'Đích đến rõ ràng, phản hồi 360°',
-    shortDesc: 'Quản trị OKR, My EKS theo 3 hướng, báo cáo 4 hạng mục, Checkpoint 6 bước và Feedback 360.',
+    tagline: 'Mục tiêu rõ ràng, EKS 3 hướng & Checkpoint',
+    shortDesc: 'Thiết lập OKR, My EKS (Grow Your Team · Grow Yourself · Grow iKame), 4 loại báo cáo, Check-in, Checkpoint 5 bước & AI nhận xét tự đánh giá.',
     category: 'Công việc',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
     internalRoute: '/igoal/my-eks',
-    ssoUrl: 'https://igoal.ikame.vn/sso',
+    ssoUrl: 'https://igoal.ikameglobal.com/',
     baseStars: 162,
-    statusNote: 'Phiên bản V2',
+    statusNote: 'Nâng cấp 11/2026',
     accentHex: '#1A73E8',
     auraSoft: 'radial-gradient(240px 115px at 90% 0%, rgba(66, 133, 244, 0.2), transparent 72%)',
   },
@@ -251,12 +251,12 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
     id: 'app-iwiki',
     brandId: 'iwiki',
     name: 'iWiki',
-    tagline: 'Bộ não tri thức tích hợp iWiki AI',
-    shortDesc: 'Tìm kiếm toàn văn theo Space và hỏi đáp iWiki AI trích nguồn trực tiếp từ tài liệu chuẩn.',
+    tagline: 'Kho tri thức 7 thư mục & iWiki AI',
+    shortDesc: 'Tìm kiếm & duyệt tài liệu chuẩn theo 7 thư mục công ty (My iKame, Apps, Games, Tech, P&OD, Finance, Legal) tích hợp iWiki AI.',
     category: 'Tri thức',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
     internalRoute: '/iwiki',
-    ssoUrl: 'https://iwiki.ikame.vn/sso',
+    ssoUrl: 'https://iwiki.ikameglobal.com',
     baseStars: 149,
     statusNote: 'iWiki AI',
     accentHex: '#EA580C',
@@ -266,12 +266,12 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
     id: 'app-icom',
     brandId: 'icom',
     name: 'iCom',
-    tagline: 'Truyền thông chính thống & Kudos',
-    shortDesc: 'Kênh bản tin COM chính thống, gửi Kudos ghi nhận đồng đội và Hub Sự kiện toàn công ty.',
+    tagline: 'Bản tin iNEWS, Sự kiện & Văn hoá iKame',
+    shortDesc: 'Kênh truyền thông nội bộ, ghi nhận đồng đội, lịch sự kiện công ty (Learn & Share, Mentor’s Day, iKame Connect) và các CLB.',
     category: 'Vận hành',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
     internalRoute: '/icom/feed',
-    ssoUrl: 'https://icom.ikame.vn/sso',
+    ssoUrl: 'https://icom.ikameglobal.com',
     baseStars: 136,
     statusNote: 'Bản tin COM',
     accentHex: '#7C3AED',
@@ -281,14 +281,14 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
     id: 'app-itplatform',
     brandId: 'itplatform',
     name: 'ITPlatform',
-    tagline: 'Hỗ trợ IT & thiết bị chuẩn 5/5',
-    shortDesc: 'Cổng tiếp nhận tập trung mọi yêu cầu IT, cấp thiết bị, tài khoản cho từng iKamer & Team.',
+    tagline: 'Cổng ticket IT, thiết bị & license tập trung',
+    shortDesc: 'Phát triển bởi IT Team (đầu mối Sang Trần, Thanh Chung): tạo ticket IT, cấp tài khoản, thiết bị & license thay Asana từ 15/09/2026.',
     category: 'Vận hành',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
     internalRoute: '/my-requests',
-    ssoUrl: 'https://it.ikame.vn/sso',
+    ssoUrl: 'https://it.ikameglobal.com',
     baseStars: 121,
-    statusNote: '★ 5/5 hài lòng',
+    statusNote: 'Google SSO',
     accentHex: '#4F46E5',
     auraSoft: 'radial-gradient(240px 115px at 90% 0%, rgba(129, 140, 248, 0.2), transparent 72%)',
   },
@@ -296,13 +296,13 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
     id: 'app-irefer',
     brandId: 'irefer',
     name: 'iRefer',
-    tagline: 'Đại sứ góp lửa kết nối nhân tài',
-    shortDesc: 'Giới thiệu ứng viên tài năng, theo dõi tiến trình CV minh bạch, tích điểm và Leaderboard.',
+    tagline: 'Chương trình giới thiệu ứng viên & vinh danh',
+    shortDesc: 'Giới thiệu ứng viên tài năng, tham gia thi đua, theo dõi bảng xếp hạng tháng và nhận thưởng hấp dẫn cùng cộng đồng iKame.',
     category: 'Nhân sự',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
-    ssoUrl: 'https://irefer.ikame.vn/sso',
+    ssoUrl: 'https://irefer.ikameglobal.com',
     baseStars: 108,
-    statusNote: 'SSO tự động',
+    statusNote: 'Thi đua tháng',
     accentHex: '#DB2777',
     auraSoft: 'radial-gradient(240px 115px at 90% 0%, rgba(244, 114, 182, 0.2), transparent 72%)',
   },
@@ -310,13 +310,13 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
     id: 'app-ifinance',
     brandId: 'ifinance',
     name: 'iFinance',
-    tagline: 'Dự toán, hạn mức & thanh toán gọn',
-    shortDesc: 'Quản lý dự toán sự kiện, yêu cầu chi, kiểm tra hạn mức, phê duyệt thanh toán và chứng từ.',
+    tagline: 'Đề nghị thanh toán chi phí chuẩn Finance',
+    shortDesc: 'Tạo và xử lý đề nghị thanh toán chi phí theo quy trình Finance & Accounting — phiên bản nâng cấp ra mắt ngày 13/11/2026.',
     category: 'Vận hành',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
-    ssoUrl: 'https://ifinance.ikame.vn/sso',
+    ssoUrl: 'https://ifinance.ikameglobal.com/expense-requests',
     baseStars: 94,
-    statusNote: 'SSO tự động',
+    statusNote: 'Ra mắt 13/11',
     accentHex: '#047857',
     auraSoft: 'radial-gradient(240px 115px at 90% 0%, rgba(16, 185, 129, 0.19), transparent 72%)',
   },
@@ -324,11 +324,11 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
     id: 'app-ihiring',
     brandId: 'ihiring',
     name: 'iHiring',
-    tagline: 'Tuyển dụng số hoá cùng đội ngũ TA',
-    shortDesc: 'Quản lý phễu ứng viên, đánh giá CV và điều phối lịch phỏng vấn cho Hiring Manager.',
+    tagline: 'Nghiệp vụ tuyển dụng, JD & đánh giá ứng viên',
+    shortDesc: 'Quản lý nghiệp vụ tuyển dụng, hồ sơ ứng viên, JD, đánh giá qua các vòng phỏng vấn và hỗ trợ chốt Offer cùng đội ngũ TA.',
     category: 'Nhân sự',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
-    ssoUrl: 'https://ihiring.ikame.vn/sso',
+    ssoUrl: 'https://ihiring.ikameglobal.com',
     baseStars: 82,
     statusNote: 'TA & Manager',
     accentHex: '#0284C7',
@@ -338,12 +338,12 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
     id: 'app-ihrm',
     brandId: 'hris',
     name: 'Hồ sơ HRIS',
-    tagline: 'Hồ sơ, hợp đồng & tài sản cá nhân',
-    shortDesc: 'Hệ thống nhân sự gốc: xem thông tin cá nhân, cơ cấu phòng ban, hợp đồng và tài liệu.',
+    tagline: 'Quản trị thông tin nhân sự & hồ sơ cá nhân',
+    shortDesc: 'Quản trị thông tin nhân sự tập trung: cập nhật hồ sơ cá nhân, hợp đồng, thiết bị bàn giao và dữ liệu C&B đồng bộ My iKame.',
     category: 'Nhân sự',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
     internalRoute: '/profile',
-    ssoUrl: 'https://ihrm.ikame.vn/sso',
+    ssoUrl: 'https://hris.ikameglobal.com',
     baseStars: 89,
     statusNote: 'Đồng bộ HRIS',
     accentHex: '#E11D48',
@@ -389,130 +389,130 @@ export const INITIAL_CUSTOM_APPS: CustomWorkspaceApp[] = [
     impactTag: 'Chuẩn hoá nghiệm thu',
   },
   {
+    id: 'capp-imarket',
+    name: 'iMarket · Chợ nội bộ iKame',
+    shortDesc: 'Chợ online nội bộ mua bán, thanh lý đồ cũ, đặc sản, handmade và tạo shop đăng nhập bằng email công ty.',
+    url: 'https://imarket.begamob.com',
+    category: 'Tiện ích',
+    visibility: 'public',
+    sharedWithIds: [],
+    createdBy: 'u-ngoc',
+    createdByName: 'Chung Hoàng Anh · DEV Apps',
+    iconMode: 'preset',
+    presetIcon: 'sparkles',
+    presetColor: 'amber',
+    baseStars: 142,
+    createdAt: '06/10/2026',
+    builtWithAI: false,
+    impactTag: 'DEV iKame Apps · Ra mắt 06/10',
+  },
+  {
+    id: 'capp-ikamera',
+    name: 'iKamera · AI Studio Làm phim',
+    shortDesc: 'AI Agent hỗ trợ nhà sản xuất phim iKame từ phim ngắn đến tác phẩm dài — thành quả sau 2 tháng R&D của AI App Team.',
+    url: 'https://ikamera.ikameglobal.com',
+    category: 'Tri thức',
+    visibility: 'public',
+    sharedWithIds: [],
+    createdBy: 'u-mai',
+    createdByName: 'AI App Team',
+    iconMode: 'preset',
+    presetIcon: 'bot',
+    presetColor: 'violet',
+    baseStars: 128,
+    createdAt: '09/11/2026',
+    builtWithAI: true,
+    impactTag: 'AI App Team · R&D thử nghiệm',
+  },
+  {
+    id: 'capp-nms',
+    name: 'NMS · Network Management',
+    shortDesc: 'Quản lý & tạo campaign dữ liệu real-time của Platform – BS Team; 100% team UA đã chuyển sang tạo campaign trực tiếp thay Meta thủ công.',
+    url: 'https://nms.ikameglobal.com',
+    category: 'Vận hành',
+    visibility: 'public',
+    sharedWithIds: [],
+    createdBy: 'u-huy',
+    createdByName: 'Platform – BS Team',
+    iconMode: 'preset',
+    presetIcon: 'rocket',
+    presetColor: 'orange',
+    baseStars: 116,
+    createdAt: '23/04/2026',
+    builtWithAI: true,
+    impactTag: '100% team UA sử dụng',
+  },
+  {
+    id: 'capp-bi-platform',
+    name: 'BI Platform · Data Explorer',
+    shortDesc: 'Dashboard tập trung của Data Team tích hợp Proactive Insight (cảnh báo biến động & gợi ý hành động), Explorer không cần code và Segmentation.',
+    url: 'https://bi.ikameglobal.com',
+    category: 'Vận hành',
+    visibility: 'public',
+    sharedWithIds: [],
+    createdBy: 'u-huy',
+    createdByName: 'Data Team',
+    iconMode: 'preset',
+    presetIcon: 'chart',
+    presetColor: 'green',
+    baseStars: 104,
+    createdAt: '02/07/2026',
+    builtWithAI: true,
+    impactTag: 'Proactive Insight · No-code',
+  },
+  {
+    id: 'capp-iqa-triage',
+    name: 'iQA · AI Test & Auto Click',
+    shortDesc: 'Công cụ của Platform – BS Team giúp AI học từ test case có sẵn để mở rộng case tương tự, kết hợp Auto Click tăng tốc kiểm thử cùng BE.',
+    url: 'https://iqa.ikameglobal.com',
+    category: 'Công việc',
+    visibility: 'public',
+    sharedWithIds: [],
+    createdBy: 'u-an',
+    createdByName: 'Platform – BS Team',
+    iconMode: 'preset',
+    presetIcon: 'shield',
+    presetColor: 'blue',
+    baseStars: 96,
+    createdAt: '23/04/2026',
+    builtWithAI: true,
+    impactTag: 'AI mở rộng test case',
+  },
+  {
     id: 'capp-ai-prompts',
     name: 'iKame Prompt Library',
-    shortDesc: 'Thư viện mẫu prompt AI giúp viết báo cáo tuần, review tài liệu và tóm tắt họp cực nhanh.',
-    url: 'https://iwiki.ikame.vn/prompts',
+    shortDesc: 'Thư viện mẫu prompt AI giúp viết báo cáo tuần, review tài liệu và tóm tắt họp cực nhanh cho các team.',
+    url: 'https://iwiki.ikameglobal.com',
     category: 'Tri thức',
     visibility: 'public',
     sharedWithIds: [],
     createdBy: 'u-mai',
     createdByName: 'Nguyễn Đức Long',
     iconMode: 'preset',
-    presetIcon: 'bot',
-    presetColor: 'violet',
-    baseStars: 134,
+    presetIcon: 'code',
+    presetColor: 'rose',
+    baseStars: 88,
     createdAt: '20/11/2026',
     builtWithAI: true,
     impactTag: 'Tiết kiệm 3h/tuần',
   },
   {
-    id: 'capp-meeting-action-ai',
-    name: 'Meeting Notes → Action AI',
-    shortDesc: 'Dán biên bản họp, AI tự bóc đầu việc, gán owner và deadline sẵn để đẩy sang Asana trong 10 giây.',
-    url: 'https://apps.ikame.vn/meeting-ai',
-    category: 'Công việc',
-    visibility: 'public',
-    sharedWithIds: [],
-    createdBy: 'u-huy',
-    createdByName: 'Phạm Gia Huy',
-    iconMode: 'preset',
-    presetIcon: 'code',
-    presetColor: 'orange',
-    baseStars: 118,
-    createdAt: '22/11/2026',
-    builtWithAI: true,
-    impactTag: 'Vibe-coded · 10s/biên bản',
-  },
-  {
-    id: 'capp-lunch-order',
-    name: 'Đặt cơm trưa iKame',
-    shortDesc: 'Tổng hợp thực đơn trưa mỗi ngày và chốt suất ăn nhanh trước 10:30 cho toàn công ty.',
-    url: 'https://forms.gle/ikame-lunch',
+    id: 'capp-mentors-day-app',
+    name: 'Tri ân Mentor’s Day 20/11',
+    shortDesc: 'Mini-app Google Apps Script gửi lời cảm ơn tới Mentor, Trainer và đồng đội nhân dịp Mentor’s Day 2026 (đã chốt gửi 12h 20/11).',
+    url: 'https://script.google.com/a/macros/ikameglobal.com/s/AKfycbzPlXj5dr6tgsU7C8rzrJx-aPLpx_7tOFihDwPDAad1M8qR1CALL_RsPViHRFNvN8y7/exec',
     category: 'Tiện ích',
     visibility: 'public',
     sharedWithIds: [],
     createdBy: 'u-ngoc',
-    createdByName: 'Lê Bảo Ngọc',
+    createdByName: 'Lê Bảo Ngọc · COM',
     iconMode: 'preset',
-    presetIcon: 'sparkles',
-    presetColor: 'amber',
-    baseStars: 112,
+    presetIcon: 'message',
+    presetColor: 'blue',
+    baseStars: 79,
     createdAt: '18/11/2026',
     builtWithAI: false,
-    impactTag: '180+ suất/ngày',
-  },
-  {
-    id: 'capp-ux-tone-ai',
-    name: 'UX Copy & Tone Studio AI',
-    shortDesc: 'Kiểm tra và viết lại câu chữ UI, thông báo COM và email nội bộ chuẩn giọng văn iKame thân thiện.',
-    url: 'https://apps.ikame.vn/ux-tone-ai',
-    category: 'Tri thức',
-    visibility: 'public',
-    sharedWithIds: [],
-    createdBy: 'u-an',
-    createdByName: 'Nguyễn Việt Dũng',
-    iconMode: 'preset',
-    presetIcon: 'sparkles',
-    presetColor: 'blue',
-    baseStars: 96,
-    createdAt: '24/11/2026',
-    builtWithAI: true,
-    impactTag: 'AI Studio · Chuẩn giọng iKame',
-  },
-  {
-    id: 'capp-cv-matcher-ai',
-    name: 'CV Matcher AI cho Hiring Manager',
-    shortDesc: 'So khớp nhanh CV ứng viên với JD vị trí đang tuyển, tóm tắt điểm nổi bật và gợi ý câu hỏi phỏng vấn.',
-    url: 'https://apps.ikame.vn/cv-matcher',
-    category: 'Nhân sự',
-    visibility: 'public',
-    sharedWithIds: [],
-    createdBy: 'u-mai',
-    createdByName: 'Nguyễn Đức Long',
-    iconMode: 'preset',
-    presetIcon: 'rocket',
-    presetColor: 'rose',
-    baseStars: 88,
-    createdAt: '23/11/2026',
-    builtWithAI: true,
-    impactTag: 'Rút 60% thời gian lọc CV',
-  },
-  {
-    id: 'capp-bi-platform',
-    name: 'BI Platform · KPI Pulse',
-    shortDesc: 'Cổng phân tích dữ liệu tăng trưởng Apps & Games, theo dõi doanh thu và cảnh báo bất thường tự động.',
-    url: 'https://bi.ikame.vn/sso',
-    category: 'Vận hành',
-    visibility: 'public',
-    sharedWithIds: [],
-    createdBy: 'u-huy',
-    createdByName: 'Phạm Gia Huy',
-    iconMode: 'preset',
-    presetIcon: 'chart',
-    presetColor: 'green',
-    baseStars: 83,
-    createdAt: '19/11/2026',
-    builtWithAI: true,
-    impactTag: 'Hệ sinh thái Data iKame',
-  },
-  {
-    id: 'capp-iqa-triage',
-    name: 'iQA · Bug Triage Assistant',
-    shortDesc: 'Tự động gom nhóm lỗi phát sinh từ Crashlytics/QA, đề xuất mức ưu tiên và gán nhanh vào Sprint.',
-    url: 'https://iqa.ikame.vn/sso',
-    category: 'Công việc',
-    visibility: 'public',
-    sharedWithIds: [],
-    createdBy: 'u-an',
-    createdByName: 'Nguyễn Việt Dũng',
-    iconMode: 'preset',
-    presetIcon: 'shield',
-    presetColor: 'blue',
-    baseStars: 76,
-    createdAt: '21/11/2026',
-    builtWithAI: true,
-    impactTag: 'Hệ sinh thái QA · AI Triage',
+    impactTag: 'Google Apps Script · 20/11',
   },
 ];
 
@@ -816,12 +816,16 @@ export const OfficialAppGlyph: React.FC<{
   );
 };
 
-/** Renders either an uploaded custom image or a Material Design 3 gradient preset icon */
+/** Renders either an uploaded custom image, a bespoke indie brand logo for featured iKamer-built apps, or a preset icon */
 export const CustomAppGlyph: React.FC<{
-  app: Pick<CustomWorkspaceApp, 'iconMode' | 'presetIcon' | 'presetColor' | 'uploadedIconDataUrl' | 'name'>;
+  app: Pick<CustomWorkspaceApp, 'iconMode' | 'presetIcon' | 'presetColor' | 'uploadedIconDataUrl' | 'name'> & {
+    id?: string;
+  };
   size?: number;
 }> = ({ app, size = 44 }) => {
+  const uid = React.useId().replace(/:/g, '');
   const radius = Math.round(size * 0.27);
+
   if (app.iconMode === 'upload' && app.uploadedIconDataUrl) {
     return (
       <img
@@ -839,6 +843,255 @@ export const CustomAppGlyph: React.FC<{
       />
     );
   }
+
+  const wrapStyle: React.CSSProperties = {
+    width: size,
+    height: size,
+    borderRadius: radius,
+    overflow: 'hidden',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.14)',
+  };
+
+  // 1. iMarket — Playful Boutique Storefront & Striped Market Awning
+  if (app.id === 'capp-imarket') {
+    return (
+      <span style={wrapStyle} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id={`mk-bg-${uid}`} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFF7ED" />
+              <stop offset="100%" stopColor="#FDE68A" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" fill={`url(#mk-bg-${uid})`} />
+          {/* Market Stall Body */}
+          <rect x="11" y="21" width="26" height="17" rx="4" fill="#FFFFFF" stroke="#F59E0B" strokeWidth="1.6" />
+          {/* Striped Awning */}
+          <path d="M9 17.5 C9 13.5 11.5 11 15 11 H33 C36.5 11 39 13.5 39 17.5 V21 H9 V17.5 Z" fill="#FF5A36" />
+          <path d="M16 11 H22 V21 H16 Z" fill="#FFFFFF" />
+          <path d="M26 11 H32 V21 H26 Z" fill="#FFFFFF" />
+          {/* Scalloped Awning Trim */}
+          <circle cx="12.5" cy="21" r="3.5" fill="#FF5A36" />
+          <circle cx="19" cy="21" r="3.5" fill="#FDE047" />
+          <circle cx="24" cy="21" r="3.5" fill="#FF5A36" />
+          <circle cx="29" cy="21" r="3.5" fill="#FDE047" />
+          <circle cx="35.5" cy="21" r="3.5" fill="#FF5A36" />
+          {/* Smiling Shopping Bag Tag */}
+          <path d="M19.5 29 C20.5 32 27.5 32 28.5 29" stroke="#EA580C" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="19" cy="27" r="1.4" fill="#EA580C" />
+          <circle cx="29" cy="27" r="1.4" fill="#EA580C" />
+        </svg>
+      </span>
+    );
+  }
+
+  // 2. iKamera — Obsidian Cinema Lens + Iridescent AI Optical Flare + REC Dot
+  if (app.id === 'capp-ikamera') {
+    return (
+      <span style={wrapStyle} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id={`km-bg-${uid}`} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#0F172A" />
+              <stop offset="100%" stopColor="#2E1065" />
+            </linearGradient>
+            <linearGradient id={`km-ring-${uid}`} x1="10" y1="10" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="52%" stopColor="#A855F7" />
+              <stop offset="100%" stopColor="#F472B6" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" fill={`url(#km-bg-${uid})`} />
+          {/* Outer Cinema Aperture Ring */}
+          <circle cx="24" cy="25" r="14" stroke={`url(#km-ring-${uid})`} strokeWidth="3.2" fill="#0B1120" />
+          {/* Inner Optical Glass */}
+          <circle cx="24" cy="25" r="8.2" fill={`url(#km-ring-${uid})`} opacity="0.22" />
+          <circle cx="24" cy="25" r="5.4" stroke="#E879F9" strokeWidth="1.5" fill="#1E1B4B" />
+          {/* 4-point AI Star Glint */}
+          <path d="M24 19.2 L25.3 23.7 L29.8 25 L25.3 26.3 L24 30.8 L22.7 26.3 L18.2 25 L22.7 23.7 Z" fill="#FFFFFF" />
+          {/* Specular Lens Highlight */}
+          <circle cx="29.5" cy="19.5" r="1.8" fill="#38BDF8" opacity="0.85" />
+          {/* Live REC Indicator */}
+          <circle cx="37.5" cy="10.5" r="2.8" fill="#EF4444" />
+        </svg>
+      </span>
+    );
+  }
+
+  // 3. NMS — Electric Teal AdTech Network Constellation & Live Campaign Bolt
+  if (app.id === 'capp-nms') {
+    return (
+      <span style={wrapStyle} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id={`nms-bg-${uid}`} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#042F2E" />
+              <stop offset="100%" stopColor="#0D9488" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" fill={`url(#nms-bg-${uid})`} />
+          {/* Radar Rings */}
+          <circle cx="24" cy="24" r="16" stroke="#5EEAD4" strokeOpacity="0.24" strokeWidth="1.2" strokeDasharray="3 3" />
+          {/* Constellation Links */}
+          <path d="M13 31 L22 22 L30 26 L36 14" stroke="#2DD4BF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M13 17 L22 22 L21 35" stroke="#99F6E4" strokeOpacity="0.55" strokeWidth="1.6" strokeLinecap="round" />
+          {/* Network Nodes */}
+          <circle cx="13" cy="31" r="3.2" fill="#5EEAD4" />
+          <circle cx="13" cy="17" r="2.4" fill="#99F6E4" />
+          <circle cx="21" cy="35" r="2.4" fill="#99F6E4" />
+          <circle cx="22" cy="22" r="3.6" fill="#FFFFFF" />
+          <circle cx="30" cy="26" r="3.2" fill="#34D399" />
+          {/* Peak Campaign Pulse Star */}
+          <circle cx="36" cy="14" r="4.2" fill="#FACC15" />
+          <circle cx="36" cy="14" r="2" fill="#FFFFFF" />
+        </svg>
+      </span>
+    );
+  }
+
+  // 4. BI Platform — Modern Cobalt Glass Bars + Proactive Insight Curve
+  if (app.id === 'capp-bi-platform') {
+    return (
+      <span style={wrapStyle} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id={`bi-bg-${uid}`} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#1E3A8A" />
+              <stop offset="100%" stopColor="#0284C7" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" fill={`url(#bi-bg-${uid})`} />
+          {/* Glass Metric Bars */}
+          <rect x="10" y="27" width="6.5" height="11" rx="2.5" fill="#93C5FD" fillOpacity="0.55" />
+          <rect x="20.5" y="21" width="6.5" height="17" rx="2.5" fill="#BAE6FD" fillOpacity="0.82" />
+          <rect x="31" y="14" width="6.5" height="24" rx="2.5" fill="#FFFFFF" />
+          {/* Rising Proactive Insight Curve */}
+          <path d="M11 22 C17 21 20 14 26 15 C30 15.6 33 12 36 9.5" stroke="#38BDF8" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="36.5" cy="9.5" r="3.3" fill="#FBBF24" stroke="#1E3A8A" strokeWidth="1.2" />
+        </svg>
+      </span>
+    );
+  }
+
+  // 5. iQA — Cyber Slate-Indigo Hex Shield + Emerald Pass Check + Auto-Click Ripple
+  if (app.id === 'capp-iqa-triage') {
+    return (
+      <span style={wrapStyle} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id={`qa-bg-${uid}`} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#1E293B" />
+              <stop offset="100%" stopColor="#3730A3" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" fill={`url(#qa-bg-${uid})`} />
+          {/* Hexagonal Quality Shield */}
+          <path
+            d="M24 9 L36 14.5 V24.5 C36 31.8 30.8 36.8 24 39.5 C17.2 36.8 12 31.8 12 24.5 V14.5 Z"
+            fill="#0F172A"
+            fillOpacity="0.65"
+            stroke="#818CF8"
+            strokeWidth="2.2"
+          />
+          {/* Neon Emerald Verification Check */}
+          <path d="M18.5 24.2 L22.2 28 L30.2 19.6" stroke="#34D399" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Auto-Click Target Ripple at Bottom Right */}
+          <circle cx="35.5" cy="35.5" r="4.8" fill="#6366F1" stroke="#E0E7FF" strokeWidth="1.4" />
+          <circle cx="35.5" cy="35.5" r="1.7" fill="#FFFFFF" />
+        </svg>
+      </span>
+    );
+  }
+
+  // 6. iKame Prompt Library — Rich Magenta-Plum Editorial Terminal & Spark
+  if (app.id === 'capp-ai-prompts') {
+    return (
+      <span style={wrapStyle} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id={`pr-bg-${uid}`} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#4C1D95" />
+              <stop offset="55%" stopColor="#9333EA" />
+              <stop offset="100%" stopColor="#EC4899" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" fill={`url(#pr-bg-${uid})`} />
+          {/* Prompt Glass Card */}
+          <rect x="9" y="13" width="30" height="23" rx="6" fill="#FFFFFF" fillOpacity="0.14" stroke="#FFFFFF" strokeOpacity="0.34" strokeWidth="1.4" />
+          {/* Command Chevron >_ */}
+          <path d="M15.5 21 L20.5 25 L15.5 29" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M23.5 29 H31" stroke="#FDE68A" strokeWidth="2.8" strokeLinecap="round" />
+          {/* Floating AI Spark */}
+          <path d="M34 9.5 L35.2 13.3 L39 14.5 L35.2 15.7 L34 19.5 L32.8 15.7 L29 14.5 L32.8 13.3 Z" fill="#FDE047" />
+        </svg>
+      </span>
+    );
+  }
+
+  // 7. Tri ân Mentor's Day — Warm Blush Gratitude Envelope & Coral Heart Wax Seal
+  if (app.id === 'capp-mentors-day-app') {
+    return (
+      <span style={wrapStyle} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id={`md-bg-${uid}`} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFF1F2" />
+              <stop offset="100%" stopColor="#FECDD3" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" fill={`url(#md-bg-${uid})`} />
+          {/* Crisp Paper Envelope */}
+          <rect x="9" y="14" width="30" height="21" rx="4.5" fill="#FFFFFF" stroke="#FB7185" strokeWidth="1.8" />
+          <path d="M10.5 15.5 L24 26 L37.5 15.5" stroke="#FDA4AF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Coral-Rose Heart Seal */}
+          <path
+            d="M24 30.8 C24 30.8 18.2 27.2 18.2 23.7 C18.2 21.8 19.7 20.5 21.4 20.5 C22.6 20.5 23.5 21.1 24 22 C24.5 21.1 25.4 20.5 26.6 20.5 C28.3 20.5 29.8 21.8 29.8 23.7 C29.8 27.2 24 30.8 24 30.8 Z"
+            fill="#E11D48"
+          />
+          {/* Golden Gratitude Sparkle */}
+          <circle cx="37" cy="11" r="2.2" fill="#F59E0B" />
+          <circle cx="11.5" cy="11" r="1.5" fill="#FB7185" />
+        </svg>
+      </span>
+    );
+  }
+
+  // 8. Sprint 24 Tracker — Crisp Kanban Sky Board
+  if (app.id === 'capp-sprint-board') {
+    return (
+      <span style={wrapStyle} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" fill="#EFF6FF" />
+          <rect x="9" y="11" width="8.5" height="26" rx="3" fill="#3B82F6" />
+          <rect x="19.8" y="11" width="8.5" height="19" rx="3" fill="#06B6D4" />
+          <rect x="30.5" y="11" width="8.5" height="13" rx="3" fill="#10B981" />
+        </svg>
+      </span>
+    );
+  }
+
+  // 9. QA Release Checklist — Crisp Mint Clipboard
+  if (app.id === 'capp-qa-checklist') {
+    return (
+      <span style={wrapStyle} aria-hidden="true">
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" fill="#ECFDF5" />
+          <rect x="12" y="11" width="24" height="28" rx="4.5" fill="#FFFFFF" stroke="#10B981" strokeWidth="2" />
+          <rect x="19" y="8" width="10" height="5" rx="2" fill="#059669" />
+          <path d="M17 20 L19.2 22.2 L23 18.4" stroke="#059669" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M26 20.5 H31" stroke="#6EE7B7" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M17 28 L19.2 30.2 L23 26.4" stroke="#059669" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M26 28.5 H31" stroke="#6EE7B7" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      </span>
+    );
+  }
+
+  // Fallback for user-created custom apps using Preset Icon + Color picker
   const palette = PRESET_COLORS[app.presetColor] || PRESET_COLORS.blue;
   return (
     <span

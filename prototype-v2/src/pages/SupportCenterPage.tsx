@@ -259,28 +259,32 @@ const MORE_ECOSYSTEM_APPS: {
 
 const WORKSPACE_FAQS = [
   {
-    q: 'My iKame dùng để làm gì? Có thay thế iCheck, iGoal hay iWiki không?',
-    a: 'My iKame là điểm bắt đầu ngày làm việc (trên cả Web & Mobile App), giúp bạn nắm trọn việc ưu tiên, tin chính thống và xử lý nhanh các tác vụ hằng ngày như chấm công, tạo đơn hay tra cứu tài liệu. Các ứng dụng chuyên sâu như iCheck, iGoal, iWiki, ITPlatform hay HRIS vẫn hoạt động song song với đầy đủ nghiệp vụ và kết nối liền mạch từ một lần đăng nhập (SSO).',
+    q: 'Quên chấm công hoặc bị thiếu công thì xử lý thế nào?',
+    a: 'Mở iCheck (icheck.ikameglobal.com) để xem ngày thiếu công và nguyên nhân, sau đó tạo đề xuất Quên chấm công (hệ thống hỗ trợ tự chọn đúng ngày và hỗ trợ nhiều trạng thái trong một ngày). Lưu ý kiểm tra và chốt công đúng hạn theo thông báo từng kỳ.',
   },
   {
-    q: 'Nhân sự mới gia nhập iKame nên bắt đầu từ đâu trên My iKame?',
-    a: 'Trong 60 ngày đầu, My iKame tự động bật Hành trình Hội nhập ngay trên Trang chủ với 4 cột mốc rõ ràng: làm quen công cụ & Buddy, đọc sổ tay văn hoá trên iWiki, thiết lập kỳ mục tiêu thử việc (EKS Onboarding) trên iGoal và đánh giá mốc 30 – 60 ngày.',
+    q: 'Cần yêu cầu hỗ trợ IT, thiết bị hay license thì tạo ticket ở đâu?',
+    a: 'Tạo trực tiếp trên IT Platform (it.ikameglobal.com) bằng tài khoản Google Workspace iKame Global. Từ ngày 15/09/2026, toàn bộ ticket IT mới không còn tạo trên Asana (đầu mối hỗ trợ: Sang Trần, Thanh Chung).',
   },
   {
-    q: 'Làm thế nào để chấm công, xin nghỉ phép, WFH hay đặt phòng họp nhanh nhất?',
-    a: 'Bạn có thể chấm công 1 chạm ngay trên Trang chủ, hoặc vào mục "Đề xuất của tôi" để tạo mọi loại đơn từ (nghỉ phép, WFH, đi muộn/về sớm, ticket IT, thanh toán) và tìm phòng họp trống tương tự Google Calendar. Quản lý nhận thông báo duyệt tức thì ngay trên My iKame hoặc Slack.',
+    q: 'Thanh toán chi phí công việc thực hiện trên hệ thống nào?',
+    a: 'Tạo đề nghị thanh toán chi phí trên iFinance (ifinance.ikameglobal.com/expense-requests) — phiên bản nâng cấp ra mắt 13/11/2026 — và thực hiện theo quy định của Finance & Accounting (đầu mối: Thảo Nguyễn).',
   },
   {
-    q: 'Trợ lý AI trên My iKame hỗ trợ được gì và có tự ý gửi đơn hay lộ dữ liệu không?',
-    a: 'Trợ lý AI giúp tổng hợp việc cần làm trong ngày, tra cứu chính sách nội bộ trên iWiki (luôn kèm trích dẫn nguồn) và soạn sẵn nháp đơn từ hoặc báo cáo check-in. AI chỉ đọc đúng dữ liệu thuộc quyền của bạn và luôn hiển thị bản xem trước để bạn tự xác nhận trước khi gửi đi.',
+    q: 'Thất lạc đồ tại văn phòng PeakView thì báo ở đâu?',
+    a: 'Theo quy định văn phòng (21/08/2026), Admin & Cleaning thu gom đồ để quên hàng ngày tại pantry, phòng họp và khu ăn uống. Bạn kiểm tra mục Lost & Found hoặc gửi form Asana báo thất lạc — dự kiến phản hồi trong 1–2 ngày làm việc.',
   },
   {
-    q: 'Tôi có thể tuỳ chỉnh thanh ứng dụng và các thao tác nhanh theo thói quen cá nhân không?',
-    a: 'Có. Bạn có thể ghim tối đa 4 ứng dụng hay dùng lên thanh Topbar, tuỳ chọn bộ nút Thao tác nhanh trên Trang chủ và Trang Đề xuất, hoặc khám phá & thêm các công cụ nội bộ do đồng nghiệp phát triển trong App Hub.',
+    q: 'Công ty có cho phép dùng VPN cá nhân (Tailscale, AnyDesk...) để truy cập nội bộ không?',
+    a: 'Theo thông báo bảo mật IT ngày 06/11/2026, mọi truy cập nội bộ từ xa chỉ được sử dụng FortiClient VPN do IT cấp. Các trường hợp ngoại lệ bắt buộc phải tạo ticket trên IT Platform ghi rõ lý do và thời hạn sử dụng.',
   },
   {
-    q: 'Thông báo chính thức của công ty, sự kiện và CLB nằm ở đâu để không bị trôi?',
-    a: 'Toàn bộ thông báo chính thống từ COM, tin bắt buộc xác nhận đọc, lời khen Kudos, lịch Sự kiện (đăng ký 1 chạm + album ảnh) và không gian riêng của các Câu lạc bộ đều tập trung gọn gàng trong iCom.',
+    q: 'Có được dán dữ liệu nhạy cảm vào công cụ AI không?',
+    a: 'Tuyệt đối không dán API key, secret token, private key, mật khẩu, file .env hoặc dữ liệu cá nhân (PII) vào AI. Hãy xóa hoặc thay bằng dữ liệu mock trước khi gửi và luôn ưu tiên sử dụng tài khoản công ty.',
+  },
+  {
+    q: 'Muốn thanh lý đồ cá nhân, bán đặc sản hoặc đồ handmade thì đăng ở đâu?',
+    a: 'Đăng tại kênh Slack #ikame-market hoặc sử dụng chợ nội bộ iMarket (imarket.begamob.com) đăng nhập bằng email công ty — không đăng bài mua bán cá nhân trên kênh chung #ikame-global.',
   },
 ];
 

@@ -147,6 +147,7 @@ interface TodayMeetingItem {
   attendees: { initials: string; name: string; bg: string; fg: string }[];
 }
 
+type HomeTaskFilter = 'all' | 'urgent' | 'work' | 'goals' | 'admin';
 type HomeFeedFilter = 'all' | 'official' | 'kudos' | 'community';
 
 const FEED_FILTER_OPTIONS: { id: HomeFeedFilter; label: string }[] = [
@@ -195,7 +196,9 @@ export const HomePage: React.FC = () => {
   const omniRef = useRef<HTMLDivElement>(null);
   const omniInputRef = useRef<HTMLInputElement>(null);
 
-  const [taskFilter, setTaskFilter] = useState<'all' | 'urgent'>('all');
+  const [taskFilter, setTaskFilter] = useState<HomeTaskFilter>('all');
+  const [completedTaskIds, setCompletedTaskIds] = useState<string[]>([]);
+  const [showAllTasks, setShowAllTasks] = useState(false);
   const [feedFilter, setFeedFilter] = useState<HomeFeedFilter>('all');
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
   const [celebrating, setCelebrating] = useState(false);
@@ -291,7 +294,7 @@ export const HomePage: React.FC = () => {
 
   const onTimeStreakDays = baseOnTimeStreak + (isTodayOnTime ? 1 : 0);
 
-  // Clean "Việc hôm nay": real actionable work ONLY (no Check-in duplicate & no Dec events already in "Sự kiện sắp tới")
+  // "Cần bạn xử lý": unified actionable queue across COM, iCheck, HRIS, iGoal, Asana & iWiki
   const actionItems = useMemo(() => {
     const core = todayItems.filter(
       (item) =>
@@ -299,11 +302,33 @@ export const HomePage: React.FC = () => {
         !(item.source === 'Lịch' && item.actionLabel === 'Xem sự kiện')
     );
     const extras: typeof core = [];
+
+    // 1. iCheck missing attendance use case
+    if (!core.some((i) => i.source === 'iCheck')) {
+      extras.push({
+        id: 'home-icheck-missing',
+        priorityGroup: 1,
+        severity: 86,
+        deadlineSort: 1,
+        official: true,
+        recency: 92,
+        title: 'Xử lý thiếu công ngày 24/11 trên iCheck (Quên chấm công chiều)',
+        subtitle: 'Tạo đề xuất Quên chấm công trước kỳ chốt công tháng',
+        source: 'iCheck',
+        urgencyLabel: 'Cần bổ sung',
+        urgencyTone: 'warning',
+        actionLabel: 'Bổ sung công',
+        actionKind: 'open_route',
+        actionRoute: '/icheck',
+      });
+    }
+
+    // 2. iGoal My EKS + Weekly Report use cases
     if (!core.some((i) => i.source === 'iGoal')) {
       extras.push({
         id: 'home-eks-checkin',
         priorityGroup: 2,
-        severity: 70,
+        severity: 72,
         deadlineSort: 2,
         official: true,
         recency: 90,
@@ -317,6 +342,74 @@ export const HomePage: React.FC = () => {
         actionRoute: '/igoal/my-eks',
       });
     }
+    extras.push({
+      id: 'home-weekly-report',
+      priorityGroup: 3,
+      severity: 62,
+      deadlineSort: 3,
+      official: false,
+      recency: 86,
+      title: 'Viết nháp báo cáo tuần 48 (4 hạng mục iGoal)',
+      subtitle: 'Tổng hợp kết quả, vướng mắc & việc tuần tới bằng Trợ lý AI',
+      source: 'iGoal',
+      urgencyLabel: 'Thứ 6 · 17:00',
+      urgencyTone: 'info',
+      actionLabel: 'Viết với AI',
+      actionKind: 'open_ai',
+      aiPrompt: 'Giúp tôi viết báo cáo tuần dựa trên kết quả công việc',
+    });
+
+    // 3. Project / Personal / iWiki tasks brought over from My Tasks
+    extras.push(
+      {
+        id: 'home-asana-pilot',
+        priorityGroup: 1,
+        severity: 84,
+        deadlineSort: 2,
+        official: false,
+        recency: 88,
+        title: 'Đồng bộ phạm vi Pilot 4 tuần My iKame với team COM & Engineering',
+        subtitle: 'Chốt danh sách nhóm pilot đợt 1 và kịch bản khảo sát tuần 2',
+        source: 'Asana',
+        urgencyLabel: 'Hạn 30/11',
+        urgencyTone: 'warning',
+        actionLabel: 'Hoàn thành',
+        actionKind: 'complete_quest',
+      },
+      {
+        id: 'home-iwiki-appkit',
+        priorityGroup: 2,
+        severity: 68,
+        deadlineSort: 3,
+        official: false,
+        recency: 82,
+        title: 'Hoàn thiện tài liệu chuẩn iKame App Kit trên iWiki',
+        subtitle: 'Bổ sung hướng dẫn phân quyền SSO & quy chuẩn đóng gói ứng dụng Native',
+        source: 'iWiki',
+        urgencyLabel: 'Hôm nay · 16:00',
+        urgencyTone: 'info',
+        actionLabel: 'Mở iWiki',
+        actionKind: 'open_route',
+        actionRoute: '/iwiki?article=w-app-kit',
+      },
+      {
+        id: 'home-asana-ai-demo',
+        priorityGroup: 3,
+        severity: 54,
+        deadlineSort: 6,
+        official: false,
+        recency: 75,
+        title: 'Chuẩn bị slide demo cho Learn & Share – Làm chủ AI (09/12)',
+        subtitle: 'Phối hợp chuyên gia AI team Tech chốt kịch bản thực hành',
+        source: 'Asana',
+        urgencyLabel: 'Hạn 08/12',
+        urgencyTone: 'neutral',
+        actionLabel: 'Hoàn thành',
+        actionKind: 'complete_quest',
+      }
+    );
+
+    // 4. HRIS expiring/missing doc fallback
     const expiringDoc = currentPerson.documents.find((d) => d.status === 'expiring' || d.status === 'missing');
     if (expiringDoc && !core.some((i) => i.source === 'HRIS')) {
       extras.push({
@@ -336,15 +429,54 @@ export const HomePage: React.FC = () => {
         actionRoute: '/profile?tab=documents',
       });
     }
-    return [...core, ...extras].slice(0, 4);
-  }, [todayItems, currentPerson.documents]);
+
+    return [...core, ...extras]
+      .filter((item) => !completedTaskIds.includes(item.id))
+      .sort((a, b) => a.priorityGroup - b.priorityGroup || b.severity - a.severity);
+  }, [todayItems, currentPerson.documents, completedTaskIds]);
+
+  const getTaskBucket = (source: string): Exclude<HomeTaskFilter, 'all' | 'urgent'> => {
+    if (source === 'iGoal') return 'goals';
+    if (source === 'Asana' || source === 'iWiki' || source === 'Cá nhân') return 'work';
+    return 'admin'; // COM, iCheck, HRIS, Hành trình
+  };
 
   const urgentItems = useMemo(
     () => actionItems.filter((item) => item.priorityGroup <= 1),
     [actionItems]
   );
 
-  const visibleTasks = taskFilter === 'urgent' ? urgentItems : actionItems;
+  const taskFilterOptions = useMemo(
+    () => [
+      { id: 'all' as const, label: 'Tất cả', count: actionItems.length },
+      { id: 'urgent' as const, label: 'Khẩn', count: urgentItems.length },
+      {
+        id: 'work' as const,
+        label: 'Công việc',
+        count: actionItems.filter((i) => getTaskBucket(i.source) === 'work').length,
+      },
+      {
+        id: 'goals' as const,
+        label: 'Mục tiêu',
+        count: actionItems.filter((i) => getTaskBucket(i.source) === 'goals').length,
+      },
+      {
+        id: 'admin' as const,
+        label: 'Hồ sơ & Tin',
+        count: actionItems.filter((i) => getTaskBucket(i.source) === 'admin').length,
+      },
+    ],
+    [actionItems, urgentItems]
+  );
+
+  const filteredTasks = useMemo(() => {
+    if (taskFilter === 'all') return actionItems;
+    if (taskFilter === 'urgent') return urgentItems;
+    return actionItems.filter((item) => getTaskBucket(item.source) === taskFilter);
+  }, [actionItems, urgentItems, taskFilter]);
+
+  const visibleTasks =
+    taskFilter === 'all' && !showAllTasks ? filteredTasks.slice(0, 4) : filteredTasks;
 
   // Classic "Tin mới nổi bật" list — deduplicated against "Việc hôm nay" & diverse in 'all' view
   const rankedFeedAll = useMemo(
@@ -672,6 +804,13 @@ export const HomePage: React.FC = () => {
   const handleItemAction = (item: (typeof actionItems)[number]) => {
     if (item.actionKind === 'open_ai' && item.aiPrompt) {
       openAiWithPrompt(item.aiPrompt);
+    } else if (item.actionKind === 'complete_quest' && !item.actionRoute) {
+      setCompletedTaskIds((prev) => [...prev, item.id]);
+      pushToast({
+        title: 'Đã hoàn thành đầu việc',
+        description: item.title,
+        tone: 'success',
+      });
     } else if (item.actionRoute) {
       navigate(item.actionRoute);
     }
@@ -1007,76 +1146,107 @@ export const HomePage: React.FC = () => {
       <div className="layout-with-rail" style={{ gap: 20 }}>
         {/* Left Column: Việc hôm nay + Tin mới nổi bật */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {/* Việc hôm nay */}
+          {/* Cần bạn xử lý */}
           <section className="card">
-            <div className="card-header" style={{ marginBottom: 10 }}>
+            <div className="card-header" style={{ marginBottom: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <h2 className="card-title">Việc hôm nay</h2>
-                <span className="tab-count">{visibleTasks.length}</span>
+                <h2 className="card-title">Cần bạn xử lý</h2>
+                <span className="tab-count">{filteredTasks.length}</span>
               </div>
-              <div style={{ display: 'flex', gap: 4 }}>
+              {completedTaskIds.length > 0 && (
                 <button
                   type="button"
-                  className={`btn btn-sm ${taskFilter === 'all' ? 'btn-secondary' : 'btn-ghost'}`}
-                  style={{ height: 28, fontSize: 12 }}
-                  onClick={() => setTaskFilter('all')}
+                  className="btn btn-ghost btn-sm"
+                  style={{ height: 26, fontSize: 12, color: 'var(--text-tertiary)' }}
+                  onClick={() => setCompletedTaskIds([])}
                 >
-                  Tất cả
+                  Khôi phục ({completedTaskIds.length} đã xong)
                 </button>
+              )}
+            </div>
+
+            <div className="feed-filter-row" role="tablist" aria-label="Lọc đầu việc cần bạn xử lý">
+              {taskFilterOptions.map((opt) => (
                 <button
+                  key={opt.id}
                   type="button"
-                  className={`btn btn-sm ${taskFilter === 'urgent' ? 'btn-secondary' : 'btn-ghost'}`}
-                  style={{ height: 28, fontSize: 12 }}
-                  onClick={() => setTaskFilter('urgent')}
+                  role="tab"
+                  aria-selected={taskFilter === opt.id}
+                  className={`feed-filter-pill ${taskFilter === opt.id ? 'active' : ''}`}
+                  onClick={() => setTaskFilter(opt.id)}
                 >
-                  Khẩn ({urgentItems.length})
+                  {opt.label}
+                  {opt.count > 0 && (
+                    <span className="tabular" style={{ marginLeft: 4, opacity: 0.72 }}>
+                      {opt.count}
+                    </span>
+                  )}
                 </button>
-              </div>
+              ))}
             </div>
 
             {visibleTasks.length === 0 ? (
               <div className="empty-state" style={{ padding: '28px 12px' }}>
                 <img src={ikameMascot} alt="" style={{ width: 44, height: 44, marginBottom: 8 }} />
-                <div style={{ fontWeight: 700, color: 'var(--text-strong)' }}>Xong hết việc hôm nay!</div>
+                <div style={{ fontWeight: 700, color: 'var(--text-strong)' }}>
+                  {taskFilter === 'all' ? 'Xong hết việc cần xử lý!' : 'Không có đầu việc nào trong mục này'}
+                </div>
                 <div style={{ fontSize: 12.5, color: 'var(--text-tertiary)', marginTop: 2 }}>
                   Tận hưởng ngày làm việc thật nhẹ nhàng nhé.
                 </div>
               </div>
             ) : (
-              <div className="clean-list">
-                {visibleTasks.map((item, idx) => (
-                  <div key={item.id} className="clean-row">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0, flex: 1 }}>
-                      <span
-                        className={
-                          item.urgencyTone === 'error'
-                            ? 'dot-urgent'
-                            : item.urgencyTone === 'warning'
-                              ? 'dot-warning'
-                              : item.urgencyTone === 'info'
-                                ? 'dot-info'
-                                : 'dot-neutral'
-                        }
-                      />
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {item.title}
-                        </div>
-                        <div style={{ fontSize: 12, color: item.urgencyTone === 'error' ? 'var(--error-fg)' : 'var(--text-tertiary)', marginTop: 1 }}>
-                          {item.source} · {item.urgencyLabel}
+              <>
+                <div className="clean-list">
+                  {visibleTasks.map((item, idx) => (
+                    <div key={item.id} className="clean-row">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0, flex: 1 }}>
+                        <span
+                          className={
+                            item.urgencyTone === 'error'
+                              ? 'dot-urgent'
+                              : item.urgencyTone === 'warning'
+                                ? 'dot-warning'
+                                : item.urgencyTone === 'info'
+                                  ? 'dot-info'
+                                  : 'dot-neutral'
+                          }
+                        />
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {item.title}
+                          </div>
+                          <div style={{ fontSize: 12, color: item.urgencyTone === 'error' ? 'var(--error-fg)' : 'var(--text-tertiary)', marginTop: 1 }}>
+                            {item.source} · {item.urgencyLabel}
+                          </div>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${idx === 0 && item.priorityGroup <= 1 ? 'btn-tonal-accent' : 'btn-dim'}`}
+                        onClick={() => handleItemAction(item)}
+                      >
+                        {item.actionLabel}
+                      </button>
                     </div>
+                  ))}
+                </div>
+
+                {taskFilter === 'all' && filteredTasks.length > 4 && (
+                  <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 10 }}>
                     <button
                       type="button"
-                      className={`btn btn-sm ${idx === 0 && item.priorityGroup <= 1 ? 'btn-tonal-accent' : 'btn-dim'}`}
-                      onClick={() => handleItemAction(item)}
+                      className="btn btn-ghost btn-sm"
+                      style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}
+                      onClick={() => setShowAllTasks((v) => !v)}
                     >
-                      {item.actionLabel}
+                      {showAllTasks
+                        ? 'Thu gọn danh sách'
+                        : `Xem thêm ${filteredTasks.length - 4} đầu việc khác`}
                     </button>
                   </div>
-                ))}
-              </div>
+                )}
+              </>
             )}
           </section>
 
@@ -1401,12 +1571,9 @@ export const HomePage: React.FC = () => {
                           {person.name}
                         </span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
                         <span className={`ghome-cel-pill ${isBday ? 'bday' : 'anniv'}`}>
                           {cel.tag}
-                        </span>
-                        <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {person.title}
                         </span>
                       </div>
                     </div>

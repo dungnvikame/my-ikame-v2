@@ -15,19 +15,27 @@ import {
   Lightbulb,
   Maximize2,
   MessageSquarePlus,
+  Pin,
   RotateCcw,
   Send,
   Settings,
   ShieldCheck,
   Sparkles,
+  Star,
   Sun,
   X,
 } from 'lucide-react';
 import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
-import { AppIconGlyph, Drawer, Modal, RichInlineText } from './UI';
+import { AppIconGlyph, Avatar, Drawer, Modal, RichInlineText } from './UI';
 import { ActionProposalCard } from './ActionProposalCard';
-import { OFFICIAL_WORKSPACE_APPS, OfficialAppGlyph } from '../lib/workspaceApps';
+import {
+  CustomAppGlyph,
+  OFFICIAL_WORKSPACE_APPS,
+  OfficialAppGlyph,
+  PRESET_COLORS,
+} from '../lib/workspaceApps';
+import { PRODUCT_MEDIA } from '../lib/productScreenshots';
 
 function getPageContextLabel(pathname: string): { label: string; prompts: string[] } {
   if (pathname.startsWith('/icheck') || pathname.startsWith('/my-requests')) {
@@ -497,82 +505,280 @@ export const QuickAskDrawer: React.FC = () => {
   );
 };
 
+const QUICKLINK_HIGHLIGHTS: Record<string, string[]> = {
+  'app-itplatform': [
+    'Gửi yêu cầu cấp máy, nâng cấp thiết bị, cấp quyền tài khoản tập trung 1 nơi',
+    'Theo dõi trạng thái xử lý theo từng bước cùng đội ngũ IT & Vận hành',
+    'Đồng bộ trực tiếp vào mục Đề xuất của tôi trên My iKame',
+  ],
+  'app-irefer': [
+    'Giới thiệu ứng viên phù hợp cho các vị trí Hot Jobs đang tuyển tại iKame',
+    'Theo dõi minh bạch tiến trình phỏng vấn & hạng thưởng Đại sứ góp lửa',
+    'Nhận thông báo tự động khi ứng viên vượt qua các vòng đánh giá',
+  ],
+  'app-ifinance': [
+    'Tạo và xử lý đề nghị thanh toán chi phí chuẩn quy trình Finance & Accounting',
+    'Phiên bản nâng cấp ra mắt ngày 13/11/2026 tại ifinance.ikameglobal.com',
+    'Đăng nhập đồng bộ SSO cùng tài khoản iKame Workspace của bạn',
+  ],
+  'app-ihiring': [
+    'Quản lý nghiệp vụ tuyển dụng, JD & hồ sơ ứng viên tập trung cùng đội ngũ TA',
+    'Hỗ trợ đánh giá ứng viên qua các vòng phỏng vấn và phối hợp chốt Offer',
+    'Đồng bộ quy trình tuyển dụng dành cho Hiring Manager & TA',
+  ],
+  'app-hris': [
+    'Quản trị thông tin nhân sự gốc, cập nhật hồ sơ cá nhân & dữ liệu C&B',
+    'Bảo vệ thông tin nhạy cảm bằng lớp xác thực riêng ngay trên My iKame',
+    'Đồng bộ tự động phân quyền & dữ liệu nền cho toàn bộ hệ sinh thái',
+  ],
+  'capp-imarket': [
+    'Chợ online nội bộ do team DEV iKame Apps (Chung Hoàng Anh, Thọ, Duy Vương Văn, CườngNV) phát triển',
+    'Mua bán, thanh lý đồ cũ, đặc sản, handmade và tạo shop riêng — đăng nhập bằng email công ty',
+    'Ra mắt 06/10/2026, thay thế việc đăng mua bán trên #ikame-global (kết nối kênh #ikame-market)',
+  ],
+  'capp-ikamera': [
+    'AI Agent hỗ trợ nhà sản xuất phim iKame sau 2 tháng R&D của AI App Team (công bố 09/11/2026)',
+    'Hỗ trợ từ phim ngắn đến tác phẩm dài, liên tục tối ưu sản xuất quy mô lớn',
+    'Đang trong giai đoạn R&D và sản xuất thử nghiệm nội bộ',
+  ],
+  'capp-nms': [
+    'Hệ thống quản lý & tạo campaign dữ liệu real-time do Platform – BS Team phát triển',
+    '100% team UA đã chuyển sang tạo campaign trực tiếp trên NMS thay thao tác thủ công trên Meta',
+    'Chuẩn hoá quy trình vận hành quảng cáo tập trung tại iKame',
+  ],
+  'capp-bi-platform': [
+    'Dashboard tập trung do Data Team xây dựng với phân quyền dữ liệu theo đơn vị',
+    'Proactive Insight tự phát hiện biến động bất thường và gợi ý hành động',
+    'Explorer cho phép khám phá dữ liệu không cần viết code & phân nhóm Segmentation',
+  ],
+  'capp-iqa-triage': [
+    'AI học trực tiếp từ bộ test case có sẵn để tự động mở rộng các case tương tự',
+    'Tích hợp Auto Click hoạt động ổn định giúp tester và BE phối hợp kiểm thử nhanh hơn',
+    'Phát triển và duy trì bởi Platform – BS Team',
+  ],
+  'capp-ai-prompts': [
+    'Thư viện mẫu prompt AI giúp viết báo cáo tuần, review tài liệu và tóm tắt họp nhanh',
+    'Áp dụng ngay nguyên tắc bảo mật IT: không dán API key, secret token, file .env hay PII',
+    'Chia sẻ mở cho toàn bộ iKamers ghim lên Topbar dùng mỗi ngày',
+  ],
+  'capp-mentors-day-app': [
+    'Mini-app xây bằng Google Apps Script để gửi lời tri ân tới Mentor, Trainer và đồng đội',
+    'Phục vụ sự kiện Mentor’s Day 20/11/2026 tại sân khấu tầng 9 PeakView',
+    'Đợt gửi lời tri ân năm 2026 đã chốt lúc 12:00 ngày 20/11/2026 (lưu trữ tham khảo)',
+  ],
+};
+
 export const SsoHandoffModal: React.FC = () => {
-  const { handoffApp, closeHandoff, currentPerson, pushToast } = useApp();
+  const {
+    handoffApp,
+    closeHandoff,
+    currentPerson,
+    people,
+    customApps,
+    pinnedAppIds,
+    pinnedAppsByPerson,
+    togglePinApp,
+    topbarPinnedIds,
+    maxTopbarPins,
+    toggleTopbarPin,
+    pushToast,
+  } = useApp();
+  const navigate = useNavigate();
+
   if (!handoffApp) return null;
+
+  const official = OFFICIAL_WORKSPACE_APPS.find((a) => a.id === handoffApp.id);
+  const custom = customApps.find((c) => c.id === handoffApp.id);
+  const maker = custom ? people.find((p) => p.id === custom.createdBy) : undefined;
+  const media = official ? PRODUCT_MEDIA[official.brandId] : undefined;
+
+  const baseStars = official?.baseStars ?? custom?.baseStars ?? 24;
+  let extraStars = 0;
+  for (const list of Object.values(pinnedAppsByPerson)) {
+    if (list.includes(handoffApp.id)) extraStars++;
+  }
+  const starCount = baseStars + extraStars;
+  const isStarred = pinnedAppIds.includes(handoffApp.id);
+  const isTopbarPinned = topbarPinnedIds.includes(handoffApp.id);
+
+  const auraBg = official
+    ? official.auraSoft
+    : custom
+      ? PRESET_COLORS[custom.presetColor].auraSoft
+      : 'radial-gradient(260px 120px at 85% 0%, rgba(247, 98, 38, 0.16), transparent 72%)';
+
+  const highlights = QUICKLINK_HIGHLIGHTS[handoffApp.id] || [
+    handoffApp.shortDesc,
+    'Ghim thành Quick Link trên thanh Topbar để mở nhanh từ bất kỳ màn hình nào',
+    'Tự động giữ kết nối an toàn với tài khoản iKame Workspace của bạn',
+  ];
+
+  const shortHost = (handoffApp.ssoUrl || 'my.ikame.vn').replace(/^https?:\/\//, '').split('/')[0];
 
   return (
     <Modal
       open={Boolean(handoffApp)}
       onClose={closeHandoff}
-      title={`Mở ${handoffApp.name} bằng tài khoản iKame`}
-      subtitle="Đăng nhập một lần (SSO) — chuyển trực tiếp sang hệ thống chuyên sâu"
-      maxWidth={460}
+      title={official ? 'Xem trước hệ thống iKame' : 'Xem trước Quick Link'}
+      maxWidth={560}
       footer={
-        <>
-          <button type="button" className="btn btn-secondary" onClick={closeHandoff}>
-            Đóng
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              pushToast({
-                title: `Đang mở ${handoffApp.name} với tài khoản ${currentPerson.email}`,
-                tone: 'success',
-              });
-              closeHandoff();
-            }}
-          >
-            Tiếp tục sang {handoffApp.name} <ExternalLink size={14} />
-          </button>
-        </>
-      }
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-        {(() => {
-          const official = OFFICIAL_WORKSPACE_APPS.find((a) => a.id === handoffApp.id);
-          if (official) {
-            return (
-              <span className="m3-logo-tile" style={{ width: 50, height: 50, borderRadius: 14 }}>
-                <OfficialAppGlyph brandId={official.brandId} size={35} />
-              </span>
-            );
-          }
-          return (
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 'var(--r-12)',
-                background: handoffApp.accentBg,
-                color: handoffApp.accentFg,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
+        <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-tertiary)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <ShieldCheck size={14} style={{ color: 'var(--success-fg)', flexShrink: 0 }} />
+            <span>SSO · {currentPerson.email}</span>
+          </span>
+
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            {official && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  closeHandoff();
+                  navigate(`/product/${official.brandId}`);
+                }}
+              >
+                Xem chi tiết
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                pushToast({
+                  title: `Đang mở ${handoffApp.name}`,
+                  description: `Đã tự động xác thực bằng tài khoản ${currentPerson.email}`,
+                  tone: 'success',
+                });
+                closeHandoff();
               }}
             >
-              <AppIconGlyph iconKey={handoffApp.iconKey} size={22} />
-            </div>
-          );
-        })()}
-        <div>
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15.5, color: 'var(--text-strong)' }}>{handoffApp.name}</div>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>{handoffApp.shortDesc}</div>
+              Mở ngay {handoffApp.name} <ExternalLink size={14} />
+            </button>
+          </div>
         </div>
-      </div>
+      }
+    >
+      <div className="ql-preview-sheet">
+        {/* 1. Branded Visual Header */}
+        <div className="ql-preview-hero" style={{ backgroundImage: auraBg }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0, flex: 1 }}>
+            {official ? (
+              <span className="m3-logo-tile" style={{ width: 56, height: 56, borderRadius: 16, flexShrink: 0 }}>
+                <OfficialAppGlyph brandId={official.brandId} size={38} />
+              </span>
+            ) : custom ? (
+              <CustomAppGlyph app={custom} size={56} />
+            ) : (
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 16,
+                  background: handoffApp.accentBg,
+                  color: handoffApp.accentFg,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <AppIconGlyph iconKey={handoffApp.iconKey} size={24} />
+              </div>
+            )}
 
-      <div className="card-sunk" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-          <span style={{ color: 'var(--text-secondary)' }}>Tài khoản đăng nhập</span>
-          <span style={{ fontWeight: 600, color: 'var(--success-fg)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <ShieldCheck size={14} /> {currentPerson.email}
-          </span>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+                <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1.2 }}>
+                  {handoffApp.name}
+                </h2>
+                {custom?.builtWithAI && <span className="gapp-ai-tag">AI</span>}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', marginTop: 5 }}>
+                <span className="ql-meta-pill">
+                  {official ? 'Đồng bộ SSO' : 'Quick Link'} · {handoffApp.category}
+                </span>
+                {custom?.impactTag && (
+                  <span className="ql-impact-pill">
+                    <Sparkles size={11} /> {custom.impactTag}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+            <button
+              type="button"
+              className={`m3-pin-btn ${isTopbarPinned ? 'pinned' : ''}`}
+              title={
+                isTopbarPinned
+                  ? 'Gỡ khỏi thanh Topbar'
+                  : `Ghim lên thanh Topbar (${topbarPinnedIds.length}/${maxTopbarPins})`
+              }
+              onClick={() => toggleTopbarPin(handoffApp.id, handoffApp.name)}
+            >
+              <Pin size={13} fill={isTopbarPinned ? 'currentColor' : 'none'} />
+            </button>
+            <button
+              type="button"
+              className={`m3-star-pill ${isStarred ? 'starred' : ''}`}
+              onClick={() => togglePinApp(handoffApp.id, handoffApp.name)}
+            >
+              <Star size={12} fill={isStarred ? 'currentColor' : 'none'} />
+              <span>{starCount}</span>
+            </button>
+          </div>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-          <span style={{ color: 'var(--text-secondary)' }}>Địa chỉ hệ thống</span>
-          <code style={{ fontSize: 12 }}>{handoffApp.ssoUrl}</code>
+
+        {/* 2. Real Visual Preview Frame (Screenshot for Official SSO Apps, Crisp Impact Card for Community Quick Links) */}
+        {media ? (
+          <div className="ql-preview-browser">
+            <div className="gp-browser-chrome" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <div className="gp-browser-url">{shortHost}</div>
+            </div>
+            <img src={media.heroImage} alt={handoffApp.name} className="ql-preview-shot" />
+          </div>
+        ) : (
+          <div className="ql-maker-showcase">
+            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--text-primary)' }}>
+              {handoffApp.shortDesc}
+            </p>
+            <div className="ql-maker-bar">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+                {maker && <Avatar person={maker} size={28} />}
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-strong)' }}>
+                    {custom ? custom.createdByName : 'Đội ngũ iKame'}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>
+                    {maker ? `${maker.title} · ` : ''}Cập nhật {custom?.createdAt || 'gần đây'}
+                  </div>
+                </div>
+              </div>
+              <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono, monospace)' }}>
+                {shortHost}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* 3. Exciting "What You Can Do" Highlights */}
+        <div className="ql-highlights">
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            Điểm nổi bật khi sử dụng
+          </div>
+          <ul className="ql-highlights-list">
+            {highlights.map((item) => (
+              <li key={item}>
+                <CheckCircle2 size={14} style={{ color: 'var(--success-fg)', flexShrink: 0, marginTop: 2 }} />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </Modal>

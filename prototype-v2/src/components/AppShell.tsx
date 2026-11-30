@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
   BarChart3,
   Bell,
@@ -123,7 +124,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     currentPerson,
     posts,
     requests,
-    todayItems,
     unreadCount,
     setSearchOpen,
     setNotifDrawerOpen,
@@ -380,13 +380,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         items: [
           { to: '/home', label: 'Trang chủ', icon: Home },
           { to: '/assistant', label: 'Trợ lý AI iKame', icon: Sparkles },
+          { to: '/apps', label: 'Ứng dụng', icon: LayoutGrid },
           { to: '/my-requests', label: 'Đề xuất của tôi', icon: Inbox },
-          {
-            to: '/my-tasks',
-            label: 'Việc cần làm',
-            icon: CheckSquare,
-            badge: todayItems.length > 0 ? todayItems.length : undefined,
-          },
+          // Tạm ẩn mục Việc cần làm khỏi Sidebar để tránh trùng với khối Việc hôm nay trên Trang chủ (route /my-tasks vẫn giữ nguyên)
           { to: '/calendar', label: 'Lịch', icon: CalendarDays },
           ...(lens === 'ikamer_new'
             ? [{ to: '/onboarding', label: 'Hành trình 60 ngày', icon: Compass }]
@@ -1071,13 +1067,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' }}>
                     Hệ sinh thái iKame
                   </span>
-                  <Link
-                    to="/apps"
-                    style={{ fontSize: 12, color: 'var(--brand-primary-fg)', fontWeight: 600 }}
-                    onClick={() => setLauncherOpen(false)}
-                  >
-                    Tất cả
-                  </Link>
+                  <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)', fontWeight: 500 }}>
+                    {allowedApps.length} sản phẩm lõi
+                  </span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
                   {allowedApps.map((app) => (
@@ -1123,6 +1115,21 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       </span>
                     </button>
                   ))}
+                </div>
+                <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ width: '100%', justifyContent: 'center' }}
+                    onClick={() => {
+                      setLauncherOpen(false);
+                      navigate('/apps');
+                    }}
+                  >
+                    <LayoutGrid size={13.5} />
+                    <span>Khám phá Kho ứng dụng &amp; AI</span>
+                    <ArrowRight size={13.5} />
+                  </button>
                 </div>
               </div>
             )}

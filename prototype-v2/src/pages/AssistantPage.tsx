@@ -26,11 +26,11 @@ import { AiCanvasPane, CanvasDescriptor, detectCanvasFromMessage } from '../comp
 import { RichInlineText } from '../components/UI';
 
 const SAVED_THREADS = [
-  { id: 'hist-1', title: 'Xin nghỉ phép ngày thứ 6', meta: 'iCheck · Tạo đơn nhanh', prompt: 'Xin nghỉ phép ngày thứ 6' },
-  { id: 'hist-2', title: 'Viết nháp báo cáo tuần 48', meta: 'iGoal · Soạn thảo nhanh', prompt: 'Viết nháp báo cáo tuần 48' },
-  { id: 'hist-3', title: 'Đặt phòng họp chiều nay', meta: 'Calendar · Tìm phòng', prompt: 'Đặt phòng họp chiều nay' },
-  { id: 'hist-4', title: 'Tổng hợp việc hôm nay', meta: 'Bảng ưu tiên · 27/11', prompt: 'Hôm nay tôi cần làm gì?' },
-  { id: 'hist-5', title: 'Chính sách bảo hiểm 2027', meta: 'iWiki · Trích dẫn', prompt: 'Chính sách bảo hiểm iKame 2027' },
+  { id: 'hist-1', title: 'Kiểm tra ngày thiếu công tháng này', meta: 'iCheck · Tra cứu công', prompt: 'Kiểm tra xem tháng này tôi có ngày nào thiếu công không' },
+  { id: 'hist-2', title: 'Viết báo cáo tuần từ kết quả công việc', meta: 'iGoal · 4 hạng mục', prompt: 'Giúp tôi viết báo cáo tuần dựa trên kết quả công việc' },
+  { id: 'hist-3', title: 'Hướng dẫn Tự đánh giá & Feedback 360', meta: 'iWiki · Checkpoint EARN', prompt: 'Hướng dẫn tôi thực hiện Tự đánh giá và Feedback 360' },
+  { id: 'hist-4', title: 'Chính sách FortiClient VPN & Bảo mật IT', meta: 'IT · 06/11/2026', prompt: 'Công ty có cho phép sử dụng Tailscale hoặc AnyDesk không?' },
+  { id: 'hist-5', title: 'Lịch đào tạo AI & Learn & Share 2026', meta: 'L&D · 09 & 11/12', prompt: 'Sắp tới công ty có chương trình đào tạo AI nào không?' },
 ];
 
 const CONNECTED_TOOLS: { brandId: 'icheck' | 'igoal' | 'iwiki' | 'icom' | 'itplatform' | 'hris'; label: string }[] = [

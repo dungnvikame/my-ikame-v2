@@ -118,6 +118,17 @@ export function routeAiPrompt(params: {
       q.includes('bảo hiểm') ||
       q.includes('phúc lợi') ||
       q.includes('checkpoint') ||
+      q.includes('feedback 360') ||
+      q.includes('tự đánh giá') ||
+      q.includes('tailscale') ||
+      q.includes('anydesk') ||
+      q.includes('vpn') ||
+      q.includes('đào tạo') ||
+      q.includes('learn & share') ||
+      q.includes('learning pioneer') ||
+      q.includes('học phí') ||
+      q.includes('thanh toán') ||
+      q.includes('ifinance') ||
       q.includes('bao nhiêu ngày') ||
       q.includes('thế nào') ||
       q.includes('như thế nào') ||
@@ -166,23 +177,53 @@ export function routeAiPrompt(params: {
       };
     }
 
+    if (q.includes('tailscale') || q.includes('anydesk') || q.includes('vpn') || q.includes('bảo mật')) {
+      return {
+        id,
+        role: 'assistant',
+        timestamp: nowStr,
+        text: `Theo thông báo **Chính sách Bảo mật IT (06/11/2026)** trên #ikame-global:\n\n• **Truy cập từ xa:** Chỉ được sử dụng **FortiClient VPN** do IT Team cấp — không tự cài Tailscale, AnyDesk hay công cụ remote desktop cá nhân.\n• **Xin ngoại lệ:** Nếu công việc bắt buộc cần ngoại lệ, hãy tạo ticket trên **IT Platform** (it.ikameglobal.com) ghi rõ **lý do và thời hạn sử dụng** (đầu mối: Sang Trần · Thanh Chung).\n• **An toàn dữ liệu AI:** Tuyệt đối không dán API key, secret token, private key, mật khẩu, file \`.env\` hay PII vào công cụ AI — hãy xóa/mock trước khi gửi.`,
+        sources: ['iWiki · Chính sách Bảo mật IT (06/11/2026)', 'IT Platform · it.ikameglobal.com'],
+      };
+    }
+
+    if (q.includes('đào tạo') || q.includes('learn & share') || q.includes('learning pioneer') || q.includes('học phí')) {
+      return {
+        id,
+        role: 'assistant',
+        timestamp: nowStr,
+        text: `Các chương trình học tập thực tế đang triển khai tại iKame (đầu mối L&D: **Trang Đinh — trangdth@ikameglobal.com**):\n\n• **Learn & Share 2026 – Làm chủ AI: Từ tư duy đến thực chiến:** Dự kiến **09 & 11/12/2026 (09:30–12:00, offline)** cùng chuyên gia AI team Tech — nội dung AI Mindset, Claude Project, Skill, Connector (30% thực hành).\n• **Learning Pioneer 2026:** Tích điểm qua training, sharing, mentoring & lan tỏa tri thức (**120 điểm = quà 500.000đ · 200 điểm = quà 5.000.000đ**).\n• **Chính sách tài trợ khóa học ngoài:** Tài trợ **30%–100% học phí** cho CBNV đã qua thử việc khi phù hợp IDP/năng lực (duyệt qua QL trực tiếp → GĐ Khối/Đơn vị → CHRO).`,
+        sources: ['iCom · Learn & Share 2026', 'iWiki · Chính sách Đào tạo & Learning Pioneer'],
+      };
+    }
+
+    if (q.includes('thanh toán') || q.includes('ifinance') || q.includes('chi phí')) {
+      return {
+        id,
+        role: 'assistant',
+        timestamp: nowStr,
+        text: `Để thanh toán chi phí công việc tại iKame, bạn thực hiện trên **iFinance** (phiên bản nâng cấp ra mắt **13/11/2026**):\n\n• **Truy cập:** \`https://ifinance.ikameglobal.com/expense-requests\`\n• **Quy trình:** Khởi tạo đề nghị thanh toán chi phí kèm đầy đủ chứng từ theo quy định của **Finance & Accounting**.\n• **Đầu mối hỗ trợ:** Thảo Nguyễn (\`thaontp@ikameglobal.com\`).`,
+        sources: ['iFinance · ifinance.ikameglobal.com', 'iWiki · Quy định Finance & Accounting'],
+      };
+    }
+
     if (q.includes('bảo hiểm') || q.includes('phúc lợi')) {
       return {
         id,
         role: 'assistant',
         timestamp: nowStr,
-        text: `Theo thông báo **Chính sách Phúc lợi & Bảo hiểm sức khoẻ iKame 2027** (P&OD × COM):\n\n• **Hạn mức ngoại trú:** Tăng từ 12 triệu lên **18 triệu đồng/năm**, áp dụng từ 01/01/2027.\n• **Sức khoẻ tinh thần (EAP):** Bổ sung **6 phiên tư vấn miễn phí & bảo mật** mỗi năm.\n• **Người thân trực hệ:** Công ty hỗ trợ **50% phí** khi đăng ký mua thêm cho 01 người thân (đăng ký trước 17:00 ngày 04/12/2026).`,
-        sources: ['iCom · Chính sách iKame Care 2027', 'iWiki · Phúc lợi P&OD'],
+        text: `Tổng hợp **Hệ thống Phúc lợi & Bảo hiểm sức khoẻ iKame** (từ tài liệu P&OD trên iWiki & thông báo 2026):\n\n• **Bảo hiểm sức khoẻ 2026:** Đã gia hạn và **tăng mức chi trả ngoại trú** (thông tin chương trình & đăng ký người thân gửi qua email).\n• **Trợ cấp ăn trưa:** **1.000.000đ/tháng** (áp dụng nhân viên chính thức & thử việc).\n• **Chăm sóc & gắn kết:** Khám sức khỏe định kỳ, quà Tết/Sinh nhật/Trung thu, ăn chiều kết hợp iKame Connect, và du lịch công ty (**100%** chính thức · **50%** thử việc/Working Intern/Trainee/Fresher).`,
+        sources: ['iWiki · Hệ thống Phúc lợi', 'iCom · Thông báo Bảo hiểm 2026'],
       };
     }
 
-    if (q.includes('checkpoint')) {
+    if (q.includes('checkpoint') || q.includes('feedback 360') || q.includes('tự đánh giá') || q.includes('earn')) {
       return {
         id,
         role: 'assistant',
         timestamp: nowStr,
-        text: `Quy trình **Performance Checkpoint trên iGoal** diễn ra định kỳ vào **Tháng 6 và Tháng 12** với 5 bước rõ ràng:\n\n• **Bước 1 – 2:** Hoàn tất cập nhật tiến độ My EKS & gửi báo cáo tự đánh giá kèm dẫn chứng từ báo cáo tuần.\n• **Bước 3:** Quản lý trực tiếp đánh giá và trao đổi **1:1 trực tiếp** để thống nhất kết quả.\n• **Bước 4 – 5:** Hội đồng hiệu chỉnh công bằng toàn khối và gửi xác nhận kết quả chính thức.\n\n*Mẹo nhỏ:* Bạn có thể nhờ mình tổng hợp nháp báo cáo tuần hoặc tự đánh giá ngay từ dữ liệu EKS trên iGoal.`,
-        sources: ['iWiki · Sổ tay Performance Checkpoint', 'iGoal · Hướng dẫn iKamer'],
+        text: `Cẩm nang **Performance Checkpoint & Feedback 360** trên iGoal (2 kỳ thường vào **tháng 6 & tháng 12**):\n\n• **5 bước chuẩn:** (1) P&OD kích hoạt → (2) Tự đánh giá (có **AI Nhận xét** phát hiện thông tin thiếu) → (3) Viết **Feedback 360 ẩn danh** → (4) Gặp **1:1 Manager** → (5) Hội đồng Review Rating & chốt.\n• **Công thức Rating (1–5 sao):** **70% iKameWHAT** (kết quả & tác động) + **30% iKameHOW** (cách làm việc & 6 giá trị cốt lõi); mức 4–5 sao yêu cầu \`iKameHOW ≥ 3\`.\n• **Mẫu Feedback 360 EARN:** Ghi rõ *Bối cảnh · Hành động quan sát được · Tác động · Hướng thay đổi/phát huy*.\n• **Đầu mối:** Đỗ Ngọc Anh (\`anhdn@ikameglobal.com\`) · Hỗ trợ công cụ: Lê Đăng Hoàng Đạt.`,
+        sources: ['iWiki · Cẩm nang Performance Checkpoint', 'iGoal · igoal.ikameglobal.com'],
       };
     }
 
@@ -203,7 +244,18 @@ export function routeAiPrompt(params: {
     };
   }
 
-  // 4. Leave Balance Inquiry
+  // 4. Missing Check-in / Attendance Check (iCheck)
+  if (q.includes('thiếu công') || q.includes('quên chấm công') || q.includes('chốt công')) {
+    return {
+      id,
+      role: 'assistant',
+      timestamp: nowStr,
+      text: `Mình đã kiểm tra bảng công tháng 11/2026 của **${person.name}** trên **iCheck** (\`icheck.ikameglobal.com\`):\n\n• **Trạng thái hiện tại:** Ghi nhận **01 ngày thiếu công checkout** (24/11/2026 · Nguyên nhân: Quên chấm công chiều).\n• **Cách xử lý nhanh:** Tạo đề xuất **Quên chấm công** (hỗ trợ tự chọn đúng ngày và đăng ký nhiều trạng thái trong cùng một ngày), quản lý sẽ phê duyệt trực tiếp qua Slack.\n• **Lưu ý:** Luôn kiểm tra và hoàn tất chốt công trước deadline thông báo từng kỳ (quá hạn công ty mặc định nhân sự chấp nhận kết quả chấm công để tính lương).`,
+      sources: ['iCheck · icheck.ikameglobal.com', 'iWiki · Hướng dẫn xử lý thiếu công'],
+    };
+  }
+
+  // 4b. Leave Balance Inquiry
   if (q.includes('số dư phép') || q.includes('còn bao nhiêu phép') || q.includes('phép năm') || q.includes('quỹ phép')) {
     const icheck = serverStatus('icheck');
     if (icheck?.status === 'offline') {

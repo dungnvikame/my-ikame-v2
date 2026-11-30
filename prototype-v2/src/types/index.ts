@@ -344,7 +344,7 @@ export interface TodayActionItem {
   recency: number; // higher = newer
   title: string;
   subtitle: string;
-  source: 'COM' | 'iCheck' | 'HRIS' | 'iGoal' | 'Asana' | 'Lịch' | 'Hành trình';
+  source: 'COM' | 'iCheck' | 'HRIS' | 'iGoal' | 'Asana' | 'iWiki' | 'Lịch' | 'Hành trình';
   urgencyLabel: string;
   urgencyTone: 'error' | 'warning' | 'info' | 'neutral';
   actionLabel: string;

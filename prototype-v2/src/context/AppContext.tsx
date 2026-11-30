@@ -323,13 +323,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [pinnedAppsByPerson, setPinnedAppsByPerson] = useState<Record<string, string[]>>(() => {
     const defaults: Record<string, string[]> = {
-      'u-an': ['app-icheck', 'app-igoal', 'capp-ai-prompts'],
-      'u-huy': ['app-icheck', 'app-iwiki', 'capp-meeting-action-ai'],
-      'u-mai': ['app-igoal', 'app-ihiring', 'capp-ai-prompts'],
-      'u-ngoc': ['app-icom', 'app-iwiki', 'capp-lunch-order'],
+      'u-an': ['app-icheck', 'app-igoal', 'capp-imarket'],
+      'u-huy': ['app-icheck', 'app-iwiki', 'capp-nms'],
+      'u-mai': ['app-igoal', 'app-ihiring', 'capp-ikamera'],
+      'u-ngoc': ['app-icom', 'app-iwiki', 'capp-imarket'],
     };
     try {
-      const saved = localStorage.getItem('my-ikame-pinned-apps-v2');
+      const saved = localStorage.getItem('my-ikame-pinned-apps-v3');
       return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
     } catch {
       return defaults;
@@ -341,13 +341,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [topbarPinnedByPerson, setTopbarPinnedByPerson] = useState<Record<string, string[]>>(() => {
     const defaults: Record<string, string[]> = {
-      'u-an': ['app-itplatform', 'capp-ai-prompts'],
-      'u-huy': ['app-itplatform', 'capp-meeting-action-ai'],
-      'u-mai': ['app-ifinance', 'app-ihiring'],
-      'u-ngoc': ['app-irefer', 'capp-lunch-order'],
+      'u-an': ['app-itplatform', 'capp-imarket'],
+      'u-huy': ['app-itplatform', 'capp-nms'],
+      'u-mai': ['app-ifinance', 'capp-ikamera'],
+      'u-ngoc': ['app-irefer', 'capp-imarket'],
     };
     try {
-      const saved = localStorage.getItem('my-ikame-topbar-pinned-v1');
+      const saved = localStorage.getItem('my-ikame-topbar-pinned-v2');
       return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
     } catch {
       return defaults;
@@ -371,7 +371,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [customApps, setCustomApps] = useState<CustomWorkspaceApp[]>(() => {
     try {
-      const saved = localStorage.getItem('my-ikame-custom-apps-v1');
+      const saved = localStorage.getItem('my-ikame-custom-apps-v2');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
@@ -575,7 +575,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const nextList = exists ? list.filter((id) => id !== appId) : [...list, appId];
         const next = { ...prev, [currentPerson.id]: nextList };
         try {
-          localStorage.setItem('my-ikame-pinned-apps-v2', JSON.stringify(next));
+          localStorage.setItem('my-ikame-pinned-apps-v3', JSON.stringify(next));
         } catch {
           // ignore
         }
@@ -626,7 +626,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const nextList = exists ? list.filter((id) => id !== appId) : [...list, appId];
         const next = { ...prev, [currentPerson.id]: nextList };
         try {
-          localStorage.setItem('my-ikame-topbar-pinned-v1', JSON.stringify(next));
+          localStorage.setItem('my-ikame-topbar-pinned-v2', JSON.stringify(next));
         } catch {
           // ignore
         }
@@ -657,7 +657,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         [list[idx], list[swap]] = [list[swap], list[idx]];
         const next = { ...prev, [currentPerson.id]: list };
         try {
-          localStorage.setItem('my-ikame-topbar-pinned-v1', JSON.stringify(next));
+          localStorage.setItem('my-ikame-topbar-pinned-v2', JSON.stringify(next));
         } catch {
           // ignore
         }
@@ -669,7 +669,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const persistCustomApps = (next: CustomWorkspaceApp[]) => {
     try {
-      localStorage.setItem('my-ikame-custom-apps-v1', JSON.stringify(next));
+      localStorage.setItem('my-ikame-custom-apps-v2', JSON.stringify(next));
     } catch {
       // ignore quota error
     }
@@ -730,7 +730,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           next[k] = list.filter((id) => id !== appId);
         }
         try {
-          localStorage.setItem('my-ikame-pinned-apps-v2', JSON.stringify(next));
+          localStorage.setItem('my-ikame-pinned-apps-v3', JSON.stringify(next));
         } catch {
           // ignore
         }
@@ -742,7 +742,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           next[k] = list.filter((id) => id !== appId);
         }
         try {
-          localStorage.setItem('my-ikame-topbar-pinned-v1', JSON.stringify(next));
+          localStorage.setItem('my-ikame-topbar-pinned-v2', JSON.stringify(next));
         } catch {
           // ignore
         }
