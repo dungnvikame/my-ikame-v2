@@ -318,7 +318,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                 <div className="gcanvas-doc-sheet">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <ShieldCheck size={17} style={{ color: isApproved ? 'var(--success-fg)' : '#1a73e8' }} />
+                      <ShieldCheck size={17} style={{ color: isApproved ? 'var(--success-fg)' : 'var(--primary-text)' }} />
                       <span style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--text-strong)' }}>
                         {proposal.title}
                       </span>
@@ -331,7 +331,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                           ? 'var(--success-fg)'
                           : isCancelled
                             ? 'var(--text-tertiary)'
-                            : '#1a73e8',
+                            : 'var(--primary-text)',
                       }}
                     >
                       {isApproved ? '✓ Đã gửi thành công' : isCancelled ? 'Đã huỷ nháp' : '● Đang soạn nháp'}
@@ -473,7 +473,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
             return (
               <div className="gcanvas-doc-sheet">
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                  <span style={{ fontSize: 12.5, fontWeight: 600, color: '#1a73e8', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--primary-text)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <Calendar size={14} /> Google Calendar · Tìm phòng trống
                   </span>
                   {isApproved && (
@@ -545,7 +545,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                     checked={roomMeet}
                     onChange={(e) => setRoomMeet(e.target.checked)}
                   />
-                  <Video size={14} style={{ color: '#1a73e8' }} /> Tự động gắn link Google Meet
+                  <Video size={14} style={{ color: 'var(--primary-text)' }} /> Tự động gắn link Google Meet
                 </label>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
@@ -602,7 +602,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                                   borderRadius: 3,
                                   background:
                                     h === roomStart
-                                      ? '#1a73e8'
+                                      ? 'var(--primary-text)'
                                       : r.busy.includes(h)
                                         ? 'var(--border-strong)'
                                         : 'rgba(24, 128, 56, 0.28)',
@@ -640,7 +640,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                   <Sparkles size={12} style={{ color: 'var(--brand-primary-fg)' }} /> Rút gọn súc tích
                 </button>
                 <button type="button" className="gcanvas-refine-chip" onClick={() => applyDocRefine('metrics')}>
-                  <Target size={12} style={{ color: '#1a73e8' }} /> Bổ sung số liệu EKS
+                  <Target size={12} style={{ color: 'var(--primary-text)' }} /> Bổ sung số liệu EKS
                 </button>
                 <button type="button" className="gcanvas-refine-chip" onClick={() => applyDocRefine('formal')}>
                   <FileText size={12} style={{ color: '#188038' }} /> Văn phong báo cáo quản lý
@@ -727,7 +727,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                   <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 600, color: 'var(--text-strong)' }}>
                     Việc ưu tiên hôm nay ({message.todayItems.length})
                   </h3>
-                  <Link to="/my-tasks" style={{ fontSize: 12.5, fontWeight: 600, color: '#1a73e8' }}>
+                  <Link to="/my-tasks" style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--primary-text)' }}>
                     Mở Việc cần làm →
                   </Link>
                 </div>
@@ -786,7 +786,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                     </div>
                     <div className="gcanvas-kpi-tile">
                       <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>Tư vấn tinh thần EAP</span>
-                      <strong style={{ fontSize: 18, color: '#1a73e8' }}>6 phiên miễn phí</strong>
+                      <strong style={{ fontSize: 18, color: 'var(--primary-text)' }}>6 phiên miễn phí</strong>
                     </div>
                     <div className="gcanvas-kpi-tile">
                       <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>Hỗ trợ người thân</span>

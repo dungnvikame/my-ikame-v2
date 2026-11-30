@@ -86,11 +86,11 @@ interface NavSection {
 }
 
 const SUITE_APPS: { id: SubAppId; label: string; to: string; dotColor: string }[] = [
-  { id: 'my-ikame', label: 'My iKame', to: '/home', dotColor: '#0B57D0' },
-  { id: 'icheck', label: 'iCheck', to: '/icheck', dotColor: '#188038' },
-  { id: 'igoal', label: 'iGoal', to: '/igoal/my-eks', dotColor: '#F76226' },
+  { id: 'my-ikame', label: 'My iKame', to: '/home', dotColor: '#F26522' },
+  { id: 'icheck', label: 'iCheck', to: '/icheck', dotColor: '#137333' },
+  { id: 'igoal', label: 'iGoal', to: '/igoal/my-eks', dotColor: '#C2410C' },
   { id: 'icom', label: 'iCom', to: '/icom/feed', dotColor: '#7627BB' },
-  { id: 'iwiki', label: 'iWiki', to: '/iwiki', dotColor: '#E37400' },
+  { id: 'iwiki', label: 'iWiki', to: '/iwiki', dotColor: '#9A5200' },
 ];
 
 export function detectSubApp(pathname: string): SubAppId {
@@ -426,7 +426,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   })();
 
   const lensChoices: { key: LensKey; label: string; sub: string; initials: string; bg: string; fg: string }[] = [
-    { key: 'ikamer', label: 'Nguyễn Việt Dũng', sub: 'iKamer · Product', initials: 'VD', bg: '#D3E3FD', fg: '#0842A0' },
+    { key: 'ikamer', label: 'Nguyễn Việt Dũng', sub: 'iKamer · Product', initials: 'VD', bg: '#FFF3EC', fg: '#C2410C' },
     { key: 'ikamer_new', label: 'Phạm Gia Huy', sub: 'Người mới · Ngày 32/60', initials: 'GH', bg: '#E6F4EA', fg: '#137333' },
     { key: 'manager', label: 'Nguyễn Đức Long', sub: 'Manager · Product', initials: 'DL', bg: '#FEF7E0', fg: '#B06000' },
     { key: 'com_admin', label: 'Lê Bảo Ngọc', sub: 'COM Admin · Comms', initials: 'BN', bg: '#F3E8FD', fg: '#7627BB' },

@@ -61,7 +61,7 @@ const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const HOUR_HEIGHT = 64; // px per hour matching .gcal-hour-cell
 
 const CATEGORY_META: Record<CalCategory, { label: string; color: string; bg: string }> = {
-  meeting: { label: 'Cuộc họp & Team', color: '#1A73E8', bg: 'rgba(26, 115, 232, 0.12)' },
+  meeting: { label: 'Cuộc họp & Team', color: 'var(--primary-text)', bg: 'rgba(242, 101, 34, 0.12)' },
   event: { label: 'Sự kiện iKame', color: '#188038', bg: 'rgba(24, 128, 56, 0.13)' },
   okr: { label: 'Mục tiêu & OKR', color: '#F76226', bg: 'rgba(247, 98, 38, 0.13)' },
   oneonone: { label: '1:1 & Mentoring', color: '#8E24AA', bg: 'rgba(142, 36, 170, 0.12)' },
@@ -628,7 +628,7 @@ export const CalendarPage: React.FC = () => {
               <div className="gcal-board">
                 <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-primary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: d.isToday ? '#1a73e8' : 'var(--text-tertiary)', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: d.isToday ? 'var(--primary-text)' : 'var(--text-tertiary)', textTransform: 'uppercase' }}>
                       {d.isToday ? 'Hôm nay' : 'Lịch trong ngày'}
                     </div>
                     <div style={{ fontSize: 20, fontWeight: 600, color: 'var(--text-strong)', marginTop: 2 }}>
@@ -712,7 +712,7 @@ export const CalendarPage: React.FC = () => {
                           width: 32,
                           height: 32,
                           borderRadius: 999,
-                          background: d.isToday ? '#1a73e8' : 'var(--bg-subtle)',
+                          background: d.isToday ? 'var(--primary-text)' : 'var(--bg-subtle)',
                           color: d.isToday ? '#ffffff' : 'var(--text-strong)',
                           fontWeight: 700,
                           fontSize: 14,
@@ -723,7 +723,7 @@ export const CalendarPage: React.FC = () => {
                       >
                         {d.date}
                       </span>
-                      <span style={{ fontSize: 14, fontWeight: 600, color: d.isToday ? '#1a73e8' : 'var(--text-strong)' }}>
+                      <span style={{ fontSize: 14, fontWeight: 600, color: d.isToday ? 'var(--primary-text)' : 'var(--text-strong)' }}>
                         {d.full} {d.isToday ? '· Hôm nay' : ''}
                       </span>
                     </div>
@@ -974,7 +974,7 @@ export const CalendarPage: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 6, borderTop: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <DoorOpen size={15} style={{ color: '#1a73e8' }} /> Chọn nhanh phòng họp trống
+                  <DoorOpen size={15} style={{ color: 'var(--primary-text)' }} /> Chọn nhanh phòng họp trống
                 </span>
                 <div style={{ display: 'inline-flex', gap: 5 }}>
                   {[2, 6, 10].map((cap) => (
@@ -1036,7 +1036,7 @@ export const CalendarPage: React.FC = () => {
                               style={{
                                 borderRadius: 3,
                                 background: isChosen
-                                  ? '#1a73e8'
+                                  ? 'var(--primary-text)'
                                   : busy
                                     ? 'var(--border-strong)'
                                     : 'rgba(24, 128, 56, 0.28)',

@@ -1,346 +1,444 @@
-/* ==========================================================================
-   My iKame — Google Material Design 3 / Google Workspace Token System
-   Clean tonal blue-gray canvas (#F8FAFD), floating white sheets, pill nav (#D3E3FD)
-   ========================================================================== */
+/* ============================================================================
+ * My iKame — Synced with iKame Internal UI Design System
+ * "Cam iKame" Orange Accents + Google Workspace Quiet Neutrals
+ * WCAG AA verified (>= 4.5:1 text contrast across Light & Dark surfaces)
+ * ============================================================================ */
 
 :root,
 [data-theme="light"] {
-  --font-display: "Plus Jakarta Sans", "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Roboto", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* --------------------------------------------------------------------------
+   * 1. Official iKame Internal UI Design System Tokens (Light Mode)
+   * -------------------------------------------------------------------------- */
+  --font-primary: "Google Sans", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-code: "Fira Code", ui-monospace, Consolas, monospace;
 
-  /* Google Workspace Macro Surfaces */
-  --bg-shell: #f8fafd;
-  --bg-sidebar: #f8fafd;
-  --bg-canvas: #f8fafd;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f0f4f9;
-  --bg-muted: #e9eef6;
-  --bg-elevated: #ffffff;
-  --bg-inverse: #1f1f1f;
-  --bg-backdrop: rgba(31, 31, 31, 0.42);
+  /* Brand Accent — Cam iKame (AA-calibrated) */
+  --primary: #F26522;            /* Decorative accent, active indicator bar, switch, icons */
+  --primary-hover: #D95314;      /* Accent hover */
+  --primary-cta: #C2410C;        /* Filled CTA button bg (5.18:1 with white text) */
+  --primary-cta-hover: #9A3412;  /* Filled CTA button hover */
+  --on-primary: #FFFFFF;         /* Text on primary CTA */
+  --primary-text: #C2410C;       /* AA-safe brand text, links, active nav text */
+  --primary-light: #FFF3EC;      /* Soft warm tint: active nav pill, callout, spotlight */
+  --primary-border: #FDBA74;     /* Warm hover/focus border */
+  --focus: #C2410C;              /* Keyboard focus-visible ring */
 
-  /* Google Material 3 Primary Accent (Google Blue) */
-  --brand-primary: #0b57d0;
-  --brand-primary-hover: #0842a0;
-  --brand-primary-active: #062e6f;
-  --brand-primary-subtle: #d3e3fd;
-  --brand-primary-tint: #edf2fa;
-  --brand-primary-border: #a8c7fa;
-  --brand-primary-fg: #0b57d0;
-  --nav-active-bg: #c2e7ff;
-  --nav-active-fg: #001d35;
+  /* Google Workspace Quiet Neutrals */
+  --page: #F8F9FA;
+  --bg: #F8F9FA;
+  --surface: #FFFFFF;
+  --surface-2: #F1F3F4;
+  --surface-hover: #F8F9FA;
+  --text: #202124;
+  --text-2: #3C4043;
+  --muted: #5F6368;
+  --border: #E8EAED;
+  --border-strong: #DADCE0;
 
-  /* iKame Heritage Accent (used sparingly for logo/brand moments) */
-  --ikame-orange: #f76226;
-  --ikame-orange-subtle: #fef1eb;
+  /* Semantic Status */
+  --info-bg: #E8F0FE;
+  --info-fg: #1967D2;
+  --info-border: #AECBFA;
+  --info-solid: #1967D2;
 
-  /* Text Hierarchy (Material 3 On-Surface) */
-  --text-strong: #1f1f1f;
-  --text-primary: #202124;
-  --text-secondary: #444746;
-  --text-tertiary: #747775;
-  --text-on-brand: #ffffff;
-  --text-inverse: #f8fafd;
+  --ok-bg: #E6F4EA;
+  --ok-fg: #137333;
+  --warn-bg: #FEF7E0;
+  --warn-fg: #9A5200;
+  --danger-bg: #FCE8E6;
+  --danger-fg: #C5221F;
+  --urgent-bg: #FCE8E6;
+  --urgent-fg: #8C1D18;
 
-  /* Borders & Hairlines */
-  --border-subtle: #eff2f6;
-  --border-primary: #e0e3e7;
-  --border-strong: #c4c7c5;
-  --border-focus: #0b57d0;
+  /* File-type & Code Surfaces */
+  --proj-bg: #F1F3F4;
+  --proj-fg: #3C4043;
+  --code-bg: #202124;
+  --code-fg: #E8EAED;
 
-  /* State Layers */
-  --hover-neutral: rgba(31, 31, 31, 0.05);
-  --active-neutral: rgba(11, 87, 208, 0.1);
+  /* Categorical Monogram & Topic Pastel Palette */
+  --cat-0-bg: #FFF3EC;  --cat-0-fg: #C2410C;
+  --cat-1-bg: #E8F0FE;  --cat-1-fg: #1967D2;
+  --cat-2-bg: #E6F4EA;  --cat-2-fg: #137333;
+  --cat-3-bg: #F3E8FD;  --cat-3-fg: #7627BB;
+  --cat-4-bg: #E0F7FA;  --cat-4-fg: #00707A;
+  --cat-5-bg: #FEF7E0;  --cat-5-fg: #9A5200;
+  --cat-6-bg: #FCE8F3;  --cat-6-fg: #A1246B;
+  --cat-7-bg: #FFEDE0;  --cat-7-fg: #A84300;
 
-  /* Semantic Status (Google Material 3 Palette) */
-  --success-bg: #e6f4ea;
-  --success-border: #a8dab5;
-  --success-fg: #137333;
-  --success-solid: #188038;
+  /* Ordered Warm Tier Scale */
+  --tier-1-bg: #FFD08A; --tier-1-fg: #3B1E00;
+  --tier-2-bg: #FF9A3C; --tier-2-fg: #2A1300;
+  --tier-3-bg: #C24400; --tier-3-fg: #FFFFFF;
+  --tier-4-bg: #5C2200; --tier-4-fg: #FFE3C7;
 
-  --warning-bg: #fef7e0;
-  --warning-border: #fde293;
-  --warning-fg: #b06000;
-  --warning-solid: #f9ab00;
+  /* Data Visualization Series */
+  --seg-1: #F26522;
+  --seg-2: #0EA5E9;
+  --seg-3: #10B981;
+  --seg-4: #8B5CF6;
+  --seg-5: #64748B;
+  --seg-6: #D97706;
 
-  --error-bg: #fce8e6;
-  --error-border: #f6aea9;
-  --error-fg: #c5221f;
-  --error-solid: #d93025;
+  /* Elevation & Shadows */
+  --shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+  --shadow-hover: 0 1px 2px rgba(60, 64, 67, 0.22), 0 2px 6px 2px rgba(60, 64, 67, 0.09);
+  --shadow-pop: 0 4px 16px rgba(60, 64, 67, 0.16), 0 1px 3px rgba(60, 64, 67, 0.12);
+  --shadow-nav: 0 1px 2px rgba(60, 64, 67, 0.08), inset 0 -1px 0 var(--border);
+  --shadow-nav-scrolled: 0 1px 3px rgba(60, 64, 67, 0.16), 0 1px 2px rgba(60, 64, 67, 0.10);
 
-  --info-bg: #e8f0fe;
-  --info-border: #aecbfa;
-  --info-fg: #1967d2;
-  --info-solid: #1a73e8;
+  /* Layout & Spacing */
+  --nav-height: 64px;
+  --side-width: 248px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-section: 28px;
 
-  --violet-bg: #f3e8fd;
-  --violet-border: #d7aefb;
-  --violet-fg: #7627bb;
+  /* Typography Scale */
+  --title-page: 26px;
+  --title-section: 18px;
+  --title-card: 15px;
 
-  /* Material 3 Elevation (Tonal first, shadows only on floating menus/modals) */
+  /* Geometry & Border Radii */
+  --radius-badge: 6px;
+  --radius-sm: 8px;
+  --radius-card: 10px;
+  --radius-lg: 12px;
+  --radius-modal: 14px;
+  --radius-pill: 999px;
+
+  /* Z-Index Ladder */
+  --z-sticky-col: 1;
+  --z-reading-bar: 20;
+  --z-toc: 30;
+  --z-nav: 40;
+  --z-dropdown: 50;
+  --z-backdrop: 54;
+  --z-drawer: 55;
+  --z-header-menu: 65;
+  --z-autocomplete: 70;
+  --z-popover: 75;
+  --z-mention: 95;
+  --z-toast: 100;
+  --z-floating-tool: 120;
+
+  /* Motion */
+  --ease-ui: 0.15s ease;
+  --ease-drawer: 0.2s ease;
+
+  /* --------------------------------------------------------------------------
+   * 2. Semantic Bridge Mapping for Existing Prototype Variables
+   * -------------------------------------------------------------------------- */
+  --font-display: var(--font-primary);
+  --font-sans: var(--font-primary);
+
+  --bg-shell: var(--page);
+  --bg-sidebar: var(--surface);
+  --bg-canvas: var(--page);
+  --bg-surface: var(--surface);
+  --bg-subtle: var(--surface-2);
+  --bg-muted: var(--surface-2);
+  --bg-elevated: var(--surface);
+  --bg-inverse: #202124;
+  --bg-backdrop: rgba(32, 33, 36, 0.38);
+
+  --brand-primary: var(--primary-cta);
+  --brand-primary-hover: var(--primary-cta-hover);
+  --brand-primary-active: #7C2D12;
+  --brand-primary-subtle: var(--primary-light);
+  --brand-primary-tint: var(--primary-light);
+  --brand-primary-border: var(--primary-border);
+  --brand-primary-fg: var(--primary-text);
+  --nav-active-bg: var(--primary-light);
+  --nav-active-fg: var(--primary-text);
+
+  --ikame-orange: var(--primary);
+  --ikame-orange-subtle: var(--primary-light);
+
+  --text-strong: var(--text);
+  --text-primary: var(--text);
+  --text-secondary: var(--text-2);
+  --text-tertiary: var(--muted);
+  --text-on-brand: var(--on-primary);
+  --text-inverse: #F8F9FA;
+
+  --border-subtle: var(--border);
+  --border-primary: var(--border);
+  --border-focus: var(--focus);
+
+  --hover-neutral: var(--surface-2);
+  --active-neutral: var(--primary-light);
+
+  --success-bg: var(--ok-bg);
+  --success-border: #A8DAB5;
+  --success-fg: var(--ok-fg);
+  --success-solid: #137333;
+
+  --warning-bg: var(--warn-bg);
+  --warning-border: #FDE293;
+  --warning-fg: var(--warn-fg);
+  --warning-solid: #D97706;
+
+  --error-bg: var(--danger-bg);
+  --error-border: #F6AEA9;
+  --error-fg: var(--danger-fg);
+  --error-solid: #C5221F;
+
+  --violet-bg: var(--cat-3-bg);
+  --violet-border: #D7AEFB;
+  --violet-fg: var(--cat-3-fg);
+
   --shadow-none: none;
-  --shadow-card: 0 1px 2px rgba(60, 64, 67, 0.08), 0 1px 3px 1px rgba(60, 64, 67, 0.04);
-  --shadow-popover: 0 4px 16px rgba(60, 64, 67, 0.16), 0 1px 3px rgba(60, 64, 67, 0.08);
-  --shadow-drawer: -12px 0 32px rgba(60, 64, 67, 0.16);
-  --shadow-modal: 0 24px 48px rgba(60, 64, 67, 0.22), 0 2px 8px rgba(60, 64, 67, 0.1);
+  --shadow-card: var(--shadow);
+  --shadow-popover: var(--shadow-pop);
+  --shadow-drawer: -8px 0 28px rgba(60, 64, 67, 0.16);
+  --shadow-modal: var(--shadow-pop);
 
-  /* Material 3 Shape Scale */
+  /* Editorial Geometry Scale */
   --r-4: 4px;
-  --r-6: 8px;
-  --r-8: 12px;
-  --r-10: 14px;
-  --r-12: 16px;
-  --r-16: 24px;
-  --r-full: 9999px;
+  --r-6: var(--radius-badge);
+  --r-8: var(--radius-sm);
+  --r-10: var(--radius-card);
+  --r-12: var(--radius-card);
+  --r-16: var(--radius-lg);
+  --r-full: var(--radius-pill);
 
-  /* Layout Dimensions */
-  --sidebar-w: 256px;
-  --sidebar-collapsed-w: 72px;
-  --topbar-h: 64px;
+  --sidebar-w: var(--side-width);
+  --sidebar-collapsed-w: 68px;
+  --topbar-h: var(--nav-height);
   --bottom-nav-h: 64px;
 
-  /* Motion (Material 3 Emphasized Decelerate) */
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --t-fast: 150ms;
-  --t-med: 240ms;
+  --t-med: 200ms;
+
+  color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --bg-shell: #131314;
-  --bg-sidebar: #131314;
-  --bg-canvas: #131314;
-  --bg-surface: #1e1f20;
-  --bg-subtle: #282a2c;
-  --bg-muted: #333537;
-  --bg-elevated: #282a2c;
-  --bg-inverse: #e3e3e3;
+/* ============================================================================
+ * 3. Official Dark Mode Tokens (iKame Internal UI Design System)
+ * ============================================================================ */
+:root[data-theme="dark"] {
+  --primary: #FF8A4C;
+  --primary-hover: #FFA06B;
+  --primary-cta: #FF8A4C;
+  --primary-cta-hover: #FFA06B;
+  --on-primary: #131314;
+  --primary-text: #FF985E;
+  --primary-light: rgba(242, 101, 34, 0.16);
+  --primary-border: #9A3412;
+  --focus: #FF8A4C;
+
+  --page: #111214;
+  --bg: #111214;
+  --surface: #181A1E;
+  --surface-2: #22252B;
+  --surface-hover: #262A31;
+  --text: #E8EAED;
+  --text-2: #BDC1C6;
+  --muted: #9AA0A6;
+  --border: #2E3238;
+  --border-strong: #3C4043;
+
+  --info-bg: #174EA6;
+  --info-fg: #D2E3FC;
+  --info-border: #3962A8;
+  --info-solid: #669DF6;
+
+  --ok-bg: #0D652D;
+  --ok-fg: #CEEAD6;
+  --warn-bg: #3A3412;
+  --warn-fg: #FDD663;
+  --danger-bg: #3B1A1A;
+  --danger-fg: #FAD2CF;
+  --urgent-bg: #5C1B17;
+  --urgent-fg: #F6AEA9;
+
+  --proj-bg: #282A2C;
+  --proj-fg: #BDC1C6;
+  --code-bg: #0B0F15;
+  --code-fg: #E8EAED;
+
+  --cat-0-bg: rgba(242, 101, 34, 0.2); --cat-0-fg: #FFA06B;
+  --cat-1-bg: #1B2A4A;                 --cat-1-fg: #AECBFA;
+  --cat-2-bg: #183A24;                 --cat-2-fg: #A8DAB5;
+  --cat-3-bg: #2E1F47;                 --cat-3-fg: #D7AEFB;
+  --cat-4-bg: #0F3436;                 --cat-4-fg: #9BE5EA;
+  --cat-5-bg: #3A3412;                 --cat-5-fg: #FDD663;
+  --cat-6-bg: #3D1B30;                 --cat-6-fg: #F8B4D9;
+  --cat-7-bg: #3A2414;                 --cat-7-fg: #FFB27A;
+
+  --seg-1: #FF8A4C;
+  --seg-2: #38BDF8;
+  --seg-3: #34D399;
+  --seg-4: #A78BFA;
+  --seg-5: #94A3B8;
+  --seg-6: #FBBF24;
+
+  --shadow: none;
+  --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.60);
+  --shadow-nav: inset 0 -1px 0 var(--border);
+  --shadow-nav-scrolled: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 0 var(--border);
+
+  /* Semantic Bridge (Dark) */
+  --bg-shell: var(--page);
+  --bg-sidebar: var(--surface);
+  --bg-canvas: var(--page);
+  --bg-surface: var(--surface);
+  --bg-subtle: var(--surface-2);
+  --bg-muted: var(--surface-2);
+  --bg-elevated: var(--surface);
+  --bg-inverse: #E8EAED;
   --bg-backdrop: rgba(0, 0, 0, 0.65);
 
-  --brand-primary: #a8c7fa;
-  --brand-primary-hover: #d3e3fd;
-  --brand-primary-active: #8ab4f8;
-  --brand-primary-subtle: #0842a0;
-  --brand-primary-tint: #1f2a3d;
-  --brand-primary-border: #3962a8;
-  --brand-primary-fg: #a8c7fa;
-  --nav-active-bg: #004a77;
-  --nav-active-fg: #c2e7ff;
+  --brand-primary: var(--primary-cta);
+  --brand-primary-hover: var(--primary-cta-hover);
+  --brand-primary-active: #F26522;
+  --brand-primary-subtle: var(--primary-light);
+  --brand-primary-tint: var(--primary-light);
+  --brand-primary-border: var(--primary-border);
+  --brand-primary-fg: var(--primary-text);
+  --nav-active-bg: var(--primary-light);
+  --nav-active-fg: var(--primary-text);
 
-  --ikame-orange: #ff8a5b;
-  --ikame-orange-subtle: rgba(247, 98, 38, 0.18);
+  --ikame-orange: var(--primary);
+  --ikame-orange-subtle: var(--primary-light);
 
-  --text-strong: #e3e3e3;
-  --text-primary: #e3e3e3;
-  --text-secondary: #c4c7c5;
-  --text-tertiary: #8e918f;
-  --text-on-brand: #062e6f;
-  --text-inverse: #1f1f1f;
-
-  --border-subtle: #2c2d2f;
-  --border-primary: #37393b;
-  --border-strong: #4e5053;
-  --border-focus: #a8c7fa;
-
-  --hover-neutral: rgba(227, 227, 227, 0.08);
-  --active-neutral: rgba(168, 199, 250, 0.16);
-
-  --success-bg: rgba(129, 201, 149, 0.14);
-  --success-border: rgba(129, 201, 149, 0.32);
-  --success-fg: #81c995;
-  --success-solid: #34a853;
-
-  --warning-bg: rgba(253, 214, 99, 0.14);
-  --warning-border: rgba(253, 214, 99, 0.3);
-  --warning-fg: #fdd663;
-  --warning-solid: #fbbc04;
-
-  --error-bg: rgba(242, 139, 130, 0.15);
-  --error-border: rgba(242, 139, 130, 0.32);
-  --error-fg: #f28b82;
-  --error-solid: #ea4335;
-
-  --info-bg: rgba(138, 180, 248, 0.14);
-  --info-border: rgba(138, 180, 248, 0.32);
-  --info-fg: #8ab4f8;
-  --info-solid: #669df6;
-
-  --violet-bg: rgba(197, 138, 249, 0.15);
-  --violet-border: rgba(197, 138, 249, 0.3);
-  --violet-fg: #c58af9;
-
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.55);
-  --shadow-drawer: -14px 0 36px rgba(0, 0, 0, 0.6);
-  --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.68);
-}
-
-/* ==========================================================================
-   3 Theme Modes with Noel Season Support:
-   - [data-theme="light"] -> Light Mode (Sun)
-   - [data-theme="dark"]  -> Dark Mode Black (Moon)
-   - [data-theme="noel"]  -> Noel Mode Evergreen Pine (Santa Hat)
-   ========================================================================== */
-[data-theme="light"][data-season="noel"] {
-  --bg-shell: #eef5f2;
-  --bg-sidebar: #eef5f2;
-  --bg-canvas: #eef5f2;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f3f8f6;
-  --bg-muted: #e4efea;
-  --bg-elevated: #ffffff;
-  --bg-inverse: #143325;
-  --bg-backdrop: rgba(16, 36, 28, 0.45);
-
-  --brand-primary: #c41e3a;
-  --brand-primary-hover: #a1172f;
-  --brand-primary-active: #7f1124;
-  --brand-primary-subtle: #fdecef;
-  --brand-primary-tint: #fdf2f4;
-  --brand-primary-border: #f2b4c0;
-  --brand-primary-fg: #b81b35;
-  --nav-active-bg: #d6ede1;
-  --nav-active-fg: #0c4a29;
-
-  --ikame-orange: #c41e3a;
-  --ikame-orange-subtle: #fdecef;
-
-  --text-strong: #132a1e;
-  --text-primary: #1f3328;
-  --text-secondary: #43594d;
-  --text-tertiary: #6c8075;
-  --text-on-brand: #ffffff;
-  --text-inverse: #f4faf7;
-
-  --border-subtle: #e7f0ec;
-  --border-primary: #d5e4dd;
-  --border-strong: #b4ccc1;
-  --border-focus: #c41e3a;
-
-  --hover-neutral: rgba(20, 107, 58, 0.06);
-  --active-neutral: rgba(196, 30, 58, 0.1);
-
-  --success-bg: #e3f3ea;
-  --success-border: #9bd4b4;
-  --success-fg: #146b3a;
-  --success-solid: #167942;
-
-  --shadow-card: 0 2px 6px rgba(18, 62, 42, 0.07), 0 1px 2px rgba(18, 62, 42, 0.04);
-}
-
-/* Dark Mode (Pure Black/Charcoal) + Noel Season */
-[data-theme="dark"][data-season="noel"] {
-  --bg-shell: #111214;
-  --bg-sidebar: #111214;
-  --bg-canvas: #111214;
-  --bg-surface: #1b1c1f;
-  --bg-subtle: #24262a;
-  --bg-muted: #2e3035;
-  --bg-elevated: #24262a;
-  --bg-inverse: #f1f3f4;
-  --bg-backdrop: rgba(0, 0, 0, 0.72);
-
-  --brand-primary: #e03553;
-  --brand-primary-hover: #ee4c68;
-  --brand-primary-active: #c41e3a;
-  --brand-primary-subtle: rgba(224, 53, 83, 0.18);
-  --brand-primary-tint: rgba(224, 53, 83, 0.12);
-  --brand-primary-border: rgba(244, 114, 136, 0.36);
-  --brand-primary-fg: #ff8599;
-  --nav-active-bg: rgba(224, 53, 83, 0.2);
-  --nav-active-fg: #ffb3c0;
-
-  --ikame-orange: #ff7a8f;
-  --ikame-orange-subtle: rgba(224, 53, 83, 0.18);
-
-  --text-strong: #f0f0f2;
-  --text-primary: #e3e3e6;
-  --text-secondary: #b5b7bc;
-  --text-tertiary: #84878e;
-  --text-on-brand: #ffffff;
+  --text-strong: var(--text);
+  --text-primary: var(--text);
+  --text-secondary: var(--text-2);
+  --text-tertiary: var(--muted);
+  --text-on-brand: var(--on-primary);
   --text-inverse: #111214;
 
-  --border-subtle: #26282c;
-  --border-primary: #32353a;
-  --border-strong: #494d54;
-  --border-focus: #ff8599;
+  --border-subtle: var(--border);
+  --border-primary: var(--border);
+  --border-focus: var(--focus);
 
-  --hover-neutral: rgba(255, 255, 255, 0.06);
-  --active-neutral: rgba(224, 53, 83, 0.18);
+  --hover-neutral: var(--surface-hover);
+  --active-neutral: var(--primary-light);
 
-  --success-bg: rgba(52, 168, 83, 0.16);
+  --success-bg: var(--ok-bg);
   --success-border: rgba(129, 201, 149, 0.34);
-  --success-fg: #8ce0a8;
-  --success-solid: #2eb665;
+  --success-fg: var(--ok-fg);
+  --success-solid: #34D399;
 
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --warning-bg: var(--warn-bg);
+  --warning-border: rgba(253, 214, 99, 0.3);
+  --warning-fg: var(--warn-fg);
+  --warning-solid: #FBBF24;
+
+  --error-bg: var(--danger-bg);
+  --error-border: rgba(242, 139, 130, 0.32);
+  --error-fg: var(--danger-fg);
+  --error-solid: #F28B82;
+
+  --violet-bg: var(--cat-3-bg);
+  --violet-border: rgba(215, 174, 251, 0.3);
+  --violet-fg: var(--cat-3-fg);
+
+  --shadow-card: var(--shadow);
+  --shadow-popover: var(--shadow-pop);
+  --shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.6);
+  --shadow-modal: var(--shadow-pop);
+
+  color-scheme: dark;
 }
 
-/* Noel Mode (Evergreen Pine Night) */
+/* ============================================================================
+ * 4. Optional Noel Evergreen Mode (Preserved for Seasonal Toggle)
+ * ============================================================================ */
 [data-theme="noel"] {
-  --bg-shell: #0d1613;
-  --bg-sidebar: #0d1613;
-  --bg-canvas: #0d1613;
-  --bg-surface: #14201c;
-  --bg-subtle: #1b2b25;
-  --bg-muted: #243730;
-  --bg-elevated: #1d2e28;
-  --bg-inverse: #ecf5f0;
+  --primary: #E03553;
+  --primary-cta: #E03553;
+  --primary-cta-hover: #EE4C68;
+  --on-primary: #FFFFFF;
+  --primary-text: #FF8599;
+  --primary-light: rgba(224, 53, 83, 0.18);
+  --primary-border: rgba(244, 114, 136, 0.38);
+  --focus: #FF8599;
+
+  --page: #0D1613;
+  --bg: #0D1613;
+  --surface: #14201C;
+  --surface-2: #1B2B25;
+  --surface-hover: #21342D;
+  --text: #EDF5F1;
+  --text-2: #AEC4B9;
+  --muted: #7E988C;
+  --border: #253A32;
+  --border-strong: #3C574D;
+
+  --bg-shell: var(--page);
+  --bg-sidebar: var(--surface);
+  --bg-canvas: var(--page);
+  --bg-surface: var(--surface);
+  --bg-subtle: var(--surface-2);
+  --bg-muted: var(--surface-2);
+  --bg-elevated: #1D2E28;
+  --bg-inverse: #ECF5F0;
   --bg-backdrop: rgba(5, 12, 9, 0.7);
 
-  --brand-primary: #e03553;
-  --brand-primary-hover: #ee4c68;
-  --brand-primary-active: #c41e3a;
-  --brand-primary-subtle: rgba(224, 53, 83, 0.18);
-  --brand-primary-tint: rgba(224, 53, 83, 0.12);
-  --brand-primary-border: rgba(244, 114, 136, 0.36);
-  --brand-primary-fg: #ff8599;
-  --nav-active-bg: #163d2c;
-  --nav-active-fg: #9ce6be;
+  --brand-primary: var(--primary-cta);
+  --brand-primary-hover: var(--primary-cta-hover);
+  --brand-primary-active: #C41E3A;
+  --brand-primary-subtle: var(--primary-light);
+  --brand-primary-tint: var(--primary-light);
+  --brand-primary-border: var(--primary-border);
+  --brand-primary-fg: var(--primary-text);
+  --nav-active-bg: #163D2C;
+  --nav-active-fg: #9CE6BE;
 
-  --ikame-orange: #ff7a8f;
-  --ikame-orange-subtle: rgba(224, 53, 83, 0.18);
-
-  --text-strong: #edf5f1;
-  --text-primary: #e0ece6;
-  --text-secondary: #aec4b9;
-  --text-tertiary: #7e988c;
-  --text-on-brand: #ffffff;
-  --text-inverse: #0d1613;
-
-  --border-subtle: #1e2f29;
-  --border-primary: #293e36;
-  --border-strong: #3c574d;
-  --border-focus: #ff8599;
-
+  --text-strong: var(--text);
+  --text-primary: var(--text);
+  --text-secondary: var(--text-2);
+  --text-tertiary: var(--muted);
+  --text-on-brand: #FFFFFF;
+  --text-inverse: #0D1613;
+  --border-subtle: #1E2F29;
+  --border-primary: var(--border);
+  --border-focus: var(--focus);
   --hover-neutral: rgba(156, 230, 190, 0.08);
   --active-neutral: rgba(224, 53, 83, 0.18);
 
   --success-bg: rgba(52, 168, 83, 0.16);
   --success-border: rgba(129, 201, 149, 0.34);
-  --success-fg: #8ce0a8;
-  --success-solid: #2eb665;
-
+  --success-fg: #8CE0A8;
+  --success-solid: #2EB665;
   --warning-bg: rgba(253, 214, 99, 0.14);
   --warning-border: rgba(253, 214, 99, 0.3);
-  --warning-fg: #fdd663;
-  --warning-solid: #fbbc04;
-
+  --warning-fg: #FDD663;
+  --warning-solid: #FBBC04;
   --error-bg: rgba(242, 139, 130, 0.15);
   --error-border: rgba(242, 139, 130, 0.32);
-  --error-fg: #f28b82;
-  --error-solid: #ea4335;
-
+  --error-fg: #F28B82;
+  --error-solid: #EA4335;
   --info-bg: rgba(138, 180, 248, 0.14);
   --info-border: rgba(138, 180, 248, 0.32);
-  --info-fg: #8ab4f8;
-  --info-solid: #669df6;
-
+  --info-fg: #8AB4F8;
+  --info-solid: #669DF6;
   --violet-bg: rgba(197, 138, 249, 0.15);
   --violet-border: rgba(197, 138, 249, 0.3);
-  --violet-fg: #c58af9;
+  --violet-fg: #C58AF9;
 
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.55);
-  --shadow-drawer: -14px 0 36px rgba(0, 0, 0, 0.6);
-  --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.68);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-nav: inset 0 -1px 0 var(--border);
+  --shadow-card: var(--shadow);
+  --shadow-popover: var(--shadow-pop);
+  --shadow-modal: var(--shadow-pop);
+  color-scheme: dark;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --space-section: 24px;
+    --title-page: 24px;
+  }
 }

@@ -244,19 +244,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [theme, setTheme] = useState<AppTheme>(() => {
     if (isShotMode) return 'light';
-    const saved = localStorage.getItem('my-ikame-theme');
-    return saved === 'light' || saved === 'dark' || saved === 'noel' ? saved : 'noel';
+    const saved = localStorage.getItem('my-ikame-ds-theme');
+    return saved === 'light' || saved === 'dark' || saved === 'noel' ? saved : 'light';
   });
 
   const [noelMode, setNoelMode] = useState<boolean>(() => {
     if (isShotMode) return false;
-    const saved = localStorage.getItem('my-ikame-noel');
-    return saved === null ? true : saved === 'true';
+    const saved = localStorage.getItem('my-ikame-ds-noel');
+    return saved === 'true';
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    if (!isShotMode) localStorage.setItem('my-ikame-theme', theme);
+    if (!isShotMode) localStorage.setItem('my-ikame-ds-theme', theme);
   }, [theme, isShotMode]);
 
   useEffect(() => {
@@ -265,7 +265,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else {
       document.documentElement.removeAttribute('data-season');
     }
-    if (!isShotMode) localStorage.setItem('my-ikame-noel', String(noelMode));
+    if (!isShotMode) localStorage.setItem('my-ikame-ds-noel', String(noelMode));
   }, [noelMode, isShotMode]);
 
   const setThemeSafe = useCallback((next: AppTheme) => {

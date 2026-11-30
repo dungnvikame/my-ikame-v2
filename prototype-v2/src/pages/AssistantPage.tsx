@@ -507,7 +507,7 @@ export const AssistantPage: React.FC = () => {
                                     <CheckCircle2 size={13} /> Đã gửi sang {canvasDesc.appLabel} · Mã {m.actionProposal?.receiptId}
                                   </>
                                 ) : isThisCanvasOpen ? (
-                                  <span style={{ color: '#1a73e8', fontWeight: 600 }}>● Đang mở trong Canvas bên phải</span>
+                                  <span style={{ color: 'var(--primary-text)', fontWeight: 600 }}>● Đang mở trong Canvas bên phải</span>
                                 ) : (
                                   <span>{canvasDesc.appLabel} · Bấm để mở thao tác bên cạnh</span>
                                 )}

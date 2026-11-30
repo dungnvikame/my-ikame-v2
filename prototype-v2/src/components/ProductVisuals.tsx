@@ -158,7 +158,7 @@ export const ProductStageVisual: React.FC<{ spec: ProductDetailSpec }> = ({ spec
         <div className="gp-mock-frame">
           <div className="gp-mock-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <Sparkles size={15} style={{ color: '#1A73E8' }} />
+              <Sparkles size={15} style={{ color: 'var(--primary-text)' }} />
               <span className="gp-mock-title">iWiki AI · Thử chuyển chế độ</span>
             </div>
             <div className="gp-mini-seg">
@@ -211,7 +211,7 @@ export const ProductStageVisual: React.FC<{ spec: ProductDetailSpec }> = ({ spec
                     height: 20,
                     borderRadius: 99,
                     background: readerThemes[k].bg,
-                    border: wikiTheme === k ? '2px solid #1A73E8' : '1px solid rgba(100,116,139,0.35)',
+                    border: wikiTheme === k ? '2px solid var(--primary-text)' : '1px solid rgba(100,116,139,0.35)',
                     cursor: 'pointer',
                     padding: 0,
                   }}
@@ -282,7 +282,7 @@ export const ProductStageVisual: React.FC<{ spec: ProductDetailSpec }> = ({ spec
         <div className="gp-mock-frame">
           <div className="gp-mock-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <Lock size={15} style={{ color: hrisUnlocked ? '#188038' : '#1A73E8' }} />
+              <Lock size={15} style={{ color: hrisUnlocked ? '#188038' : 'var(--primary-text)' }} />
               <span className="gp-mock-title">Dữ liệu nhạy cảm · Bảo vệ 2 lớp</span>
             </div>
             <button

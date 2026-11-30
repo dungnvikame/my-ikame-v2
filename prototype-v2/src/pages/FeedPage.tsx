@@ -382,7 +382,7 @@ export const FeedPage: React.FC = () => {
       {mentionedPost && (
         <div className="gfeed-notice">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <MessageCircle size={16} style={{ color: '#1a73e8', flexShrink: 0 }} />
+            <MessageCircle size={16} style={{ color: 'var(--primary-text)', flexShrink: 0 }} />
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               Có bình luận mới nhắc tên bạn trong <strong>"{mentionedPost.title}"</strong>
             </span>
@@ -453,7 +453,7 @@ export const FeedPage: React.FC = () => {
                       style={{
                         fontSize: 12.5,
                         fontWeight: 600,
-                        color: isUnacked ? 'var(--brand-primary-fg)' : '#1a73e8',
+                        color: isUnacked ? 'var(--brand-primary-fg)' : 'var(--primary-text)',
                       }}
                     >
                       {isUnacked ? 'Đọc & xác nhận →' : 'Xem chi tiết →'}
@@ -495,7 +495,7 @@ export const FeedPage: React.FC = () => {
                 className="gfeed-composer-btn"
                 onClick={() => openComposerWithMode('poll')}
               >
-                <BarChart2 size={16} style={{ color: '#1a73e8' }} />
+                <BarChart2 size={16} style={{ color: 'var(--primary-text)' }} />
                 <span>Tạo bình chọn</span>
               </button>
               <button
@@ -824,7 +824,7 @@ export const FeedPage: React.FC = () => {
                       <div className="gfeed-poll">
                         {post.poll.question && (
                           <div className="gfeed-poll-q">
-                            <BarChart2 size={15} style={{ color: '#1a73e8', flexShrink: 0 }} />
+                            <BarChart2 size={15} style={{ color: 'var(--primary-text)', flexShrink: 0 }} />
                             <span>{post.poll.question}</span>
                           </div>
                         )}
@@ -1094,7 +1094,7 @@ export const FeedPage: React.FC = () => {
                 <Calendar size={16} style={{ color: 'var(--brand-primary-fg)' }} />
                 Sự kiện sắp tới
               </h2>
-              <Link to="/events" style={{ fontSize: 12.5, fontWeight: 600, color: '#1a73e8' }}>
+              <Link to="/events" style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--primary-text)' }}>
                 Xem tất cả
               </Link>
             </div>
@@ -1146,7 +1146,7 @@ export const FeedPage: React.FC = () => {
           <div className="gfeed-rail-card">
             <div className="gfeed-rail-head">
               <h2 className="gfeed-rail-title">
-                <Sparkles size={16} style={{ color: '#1a73e8' }} />
+                <Sparkles size={16} style={{ color: 'var(--primary-text)' }} />
                 Nhịp sống hôm nay
               </h2>
               <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>27/11</span>
@@ -1187,7 +1187,7 @@ export const FeedPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <span style={{ fontSize: 12, fontWeight: 600, color: '#1a73e8', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--primary-text)', whiteSpace: 'nowrap' }}>
                   2 năm
                 </span>
               </div>
@@ -1406,7 +1406,7 @@ export const FeedPage: React.FC = () => {
                         borderRadius: 10,
                         overflow: 'hidden',
                         aspectRatio: '4 / 3',
-                        border: active ? '2px solid #1a73e8' : '1px solid var(--border-primary)',
+                        border: active ? '2px solid var(--primary-text)' : '1px solid var(--border-primary)',
                         background: 'var(--bg-subtle)',
                       }}
                     >
@@ -1424,7 +1424,7 @@ export const FeedPage: React.FC = () => {
                             width: 20,
                             height: 20,
                             borderRadius: 999,
-                            background: '#1a73e8',
+                            background: 'var(--primary-text)',
                             color: '#ffffff',
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -1794,7 +1794,7 @@ export const FeedPage: React.FC = () => {
                           color: 'var(--text-strong)',
                         }}
                       >
-                        <span className="tabular" style={{ fontWeight: 700, color: '#1a73e8', fontSize: 12.5 }}>
+                        <span className="tabular" style={{ fontWeight: 700, color: 'var(--primary-text)', fontSize: 12.5 }}>
                           {ch.time}
                         </span>
                         <span>{ch.label}</span>

@@ -320,7 +320,7 @@ export const ClubDetailPage: React.FC = () => {
                               padding: 0,
                               borderRadius: 10,
                               overflow: 'hidden',
-                              border: active ? '2px solid #1a73e8' : '1px solid var(--border-primary)',
+                              border: active ? '2px solid var(--primary-text)' : '1px solid var(--border-primary)',
                             }}
                           >
                             <img src={preset.url} alt={preset.label} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
@@ -533,7 +533,7 @@ export const ClubDetailPage: React.FC = () => {
             {/* About & Member Perks */}
             <div className="gfeed-rail-card">
               <h2 className="gfeed-rail-title">
-                <Sparkles size={16} style={{ color: '#1a73e8' }} />
+                <Sparkles size={16} style={{ color: 'var(--primary-text)' }} />
                 Giới thiệu & Quyền lợi
               </h2>
               <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -575,7 +575,7 @@ export const ClubDetailPage: React.FC = () => {
             <div className="gfeed-rail-card">
               <div className="gfeed-rail-head">
                 <h2 className="gfeed-rail-title">CLB khác tại iKame</h2>
-                <Link to="/icom/clubs" style={{ fontSize: 12.5, fontWeight: 600, color: '#1a73e8' }}>
+                <Link to="/icom/clubs" style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--primary-text)' }}>
                   Tất cả
                 </Link>
               </div>

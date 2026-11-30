@@ -44,7 +44,7 @@ export const ActionProposalCard: React.FC<{
           ) : proposal.status === 'cancelled' ? (
             <XCircle size={17} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
           ) : (
-            <ShieldCheck size={17} style={{ color: '#1a73e8', flexShrink: 0 }} />
+            <ShieldCheck size={17} style={{ color: 'var(--primary)', flexShrink: 0 }} />
           )}
           <span>{proposal.title}</span>
         </div>
