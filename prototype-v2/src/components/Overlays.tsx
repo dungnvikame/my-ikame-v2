@@ -600,8 +600,8 @@ const RELEASE_NOTES: ReleaseEntry[] = [
     items: [
       {
         tag: 'AI',
-        title: 'Trợ lý AI toàn màn hình tách đôi Canvas',
-        desc: 'Tự động thu gọn sidebar và mở không gian thao tác trực tiếp bên cạnh chat cho đơn iCheck, phòng họp Calendar, báo cáo tuần iGoal và trích dẫn iWiki.',
+        title: 'Trợ lý AI toàn màn hình với bảng thao tác trực tiếp',
+        desc: 'Tự động thu gọn menu bên trái và mở bảng thao tác ngay cạnh khung chat cho đơn iCheck, phòng họp Calendar, báo cáo tuần iGoal và trích dẫn iWiki.',
         to: '/assistant',
         cta: 'Mở Trợ lý AI',
       },

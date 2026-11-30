@@ -975,7 +975,7 @@ export const HomePage: React.FC = () => {
               <Sparkles size={11} /> v2.4
             </span>
             <span style={{ fontSize: 13, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              <strong style={{ color: 'var(--text-strong)' }}>Bản cập nhật mới:</strong> Trợ lý AI tách đôi Canvas toàn màn hình, Không gian CLB &amp; Hướng dẫn kết nối iWiki.
+              <strong style={{ color: 'var(--text-strong)' }}>Bản cập nhật mới:</strong> Trợ lý AI toàn màn hình thao tác trực tiếp, Không gian CLB &amp; Hướng dẫn kết nối iWiki.
             </span>
           </div>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>

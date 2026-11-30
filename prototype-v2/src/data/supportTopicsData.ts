@@ -41,7 +41,7 @@ export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
     image: HOME_OVERVIEW_SHOT,
     prompt: 'Hôm nay tôi cần làm gì?',
     summary:
-      'Mở một câu hỏi tự nhiên mỗi sáng để AI tự gom việc cần ưu tiên, trạng thái chấm công iCheck, tin bắt buộc từ iCom và lịch họp trong ngày sang bảng điều phối Canvas.',
+      'Mở một câu hỏi tự nhiên mỗi sáng để AI tự gom việc cần ưu tiên, trạng thái chấm công iCheck, tin bắt buộc từ iCom và lịch họp trong ngày sang bảng tổng hợp ngay bên cạnh.',
     steps: [
       'Gõ câu hỏi tự nhiên trên AI Spotlight (Ctrl+J) hoặc Trợ lý AI toàn màn hình.',
       'AI đối chiếu dữ liệu đúng quyền HRIS từ iCheck, iGoal, iCom & Google Calendar.',
@@ -57,10 +57,10 @@ export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
     image: PRODUCT_MEDIA.icheck.heroImage,
     prompt: 'Xin nghỉ phép ngày thứ 6',
     summary:
-      'Không cần nhớ nhiều biểu mẫu — chỉ cần nhắn ngày muốn nghỉ hoặc WFH, AI tự kiểm tra quỹ phép năm thực tế và mở sẵn Form Canvas để bạn tinh chỉnh rồi gửi duyệt.',
+      'Không cần nhớ nhiều biểu mẫu — chỉ cần nhắn ngày muốn nghỉ hoặc WFH, AI tự kiểm tra quỹ phép năm thực tế và điền sẵn đơn để bạn kiểm tra rồi gửi duyệt.',
     steps: [
       'Nhắn yêu cầu nghỉ phép, WFH hoặc đi muộn/về sớm bằng tiếng Việt tự nhiên.',
-      'Xem ngay quỹ phép còn lại, chọn cả ngày hoặc nửa ngày trực tiếp trên Canvas.',
+      'Xem ngay quỹ phép còn lại, chọn cả ngày hoặc nửa ngày ngay bên cạnh khung chat.',
       'Xác nhận gửi sang iCheck — quản lý nhận thông báo duyệt 1 chạm trên Slack.',
     ],
     wikiRoute: '/iwiki?article=w-leave-policy',
@@ -92,7 +92,7 @@ export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
       'AI kiểm tra phòng trống theo sức chứa & thiết bị, mở trình chọn phòng trực quan kèm thanh khung giờ 09:00–17:00 và tự động đính kèm link Google Meet.',
     steps: [
       'Nhắn khung giờ hoặc buổi họp bạn cần đặt (ví dụ: chiều nay, 15:00).',
-      'Chọn phòng họp trống (Sao Hoả, Hải Âu, Mặt Trăng, Focus Booth) trên Canvas.',
+      'Chọn phòng họp trống (Sao Hoả, Hải Âu, Mặt Trăng, Focus Booth) ngay bên cạnh khung chat.',
       'Xác nhận để đồng bộ lịch mời và link Google Meet ngay lập tức.',
     ],
     wikiRoute: '/calendar',
@@ -121,10 +121,10 @@ export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
     image: PRODUCT_MEDIA.igoal.heroImage,
     prompt: 'Viết nháp báo cáo tuần 48',
     summary:
-      'Tổng hợp tự động các đầu việc đã hoàn thành cùng tiến độ mục tiêu EKS, mở thẳng trình soạn thảo trực tiếp trên Canvas để bạn rút gọn, bổ sung số liệu và gửi sang iGoal.',
+      'Tổng hợp tự động các đầu việc đã hoàn thành cùng tiến độ mục tiêu EKS, mở sẵn bản nháp ngay bên cạnh để bạn rút gọn, bổ sung số liệu và gửi sang iGoal.',
     steps: [
       'AI tổng hợp kết quả tuần từ mục tiêu My EKS trên iGoal và đầu việc đã xong.',
-      'Chỉnh sửa từng câu trực tiếp trên Canvas hoặc bấm Rút gọn / Văn phong quản lý.',
+      'Chỉnh sửa từng câu trực tiếp hoặc bấm Rút gọn / Văn phong quản lý chỉ với 1 chạm.',
       'Gửi thẳng sang báo cáo tuần trên iGoal hoặc sao chép chỉ với 1 cú bấm.',
     ],
     wikiRoute: '/iwiki?article=w-okr-cfr',
@@ -283,7 +283,7 @@ export const SUPPORT_TOPICS_DATA: SupportTopicConfig[] = [
       },
       {
         title: 'Kiến trúc AI-Native & Trợ lý AI dùng chung toàn hệ sinh thái My iKame',
-        desc: 'Cách sử dụng Trợ lý AI an toàn, chuẩn phân quyền HRIS và tận dụng AI Canvas trong công việc.',
+        desc: 'Cách sử dụng Trợ lý AI an toàn, chuẩn phân quyền HRIS và xử lý công việc nhanh mỗi ngày.',
         source: 'iWiki · Technology & AI',
         readTime: '5 phút đọc',
         to: '/iwiki?article=w-ai-mcp',

@@ -1208,7 +1208,7 @@ export const SupportCenterPage: React.FC = () => {
                       navigate(`/assistant?prompt=${encodeURIComponent(prompt)}`);
                     }}
                   >
-                    <Sparkles size={15} /> Trải nghiệm ngay trên AI Canvas <ArrowRight size={15} />
+                    <Sparkles size={15} /> Trải nghiệm ngay với Trợ lý AI <ArrowRight size={15} />
                   </button>
                   {activeAiPreview.wikiRoute && (
                     <button

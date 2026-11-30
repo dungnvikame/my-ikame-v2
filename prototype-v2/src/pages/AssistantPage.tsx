@@ -26,8 +26,8 @@ import { AiCanvasPane, CanvasDescriptor, detectCanvasFromMessage } from '../comp
 import { RichInlineText } from '../components/UI';
 
 const SAVED_THREADS = [
-  { id: 'hist-1', title: 'Xin nghỉ phép ngày thứ 6', meta: 'iCheck · Form Canvas', prompt: 'Xin nghỉ phép ngày thứ 6' },
-  { id: 'hist-2', title: 'Viết nháp báo cáo tuần 48', meta: 'iGoal · Trình soạn thảo', prompt: 'Viết nháp báo cáo tuần 48' },
+  { id: 'hist-1', title: 'Xin nghỉ phép ngày thứ 6', meta: 'iCheck · Tạo đơn nhanh', prompt: 'Xin nghỉ phép ngày thứ 6' },
+  { id: 'hist-2', title: 'Viết nháp báo cáo tuần 48', meta: 'iGoal · Soạn thảo nhanh', prompt: 'Viết nháp báo cáo tuần 48' },
   { id: 'hist-3', title: 'Đặt phòng họp chiều nay', meta: 'Calendar · Tìm phòng', prompt: 'Đặt phòng họp chiều nay' },
   { id: 'hist-4', title: 'Tổng hợp việc hôm nay', meta: 'Bảng ưu tiên · 27/11', prompt: 'Hôm nay tôi cần làm gì?' },
   { id: 'hist-5', title: 'Chính sách bảo hiểm 2027', meta: 'iWiki · Trích dẫn', prompt: 'Chính sách bảo hiểm iKame 2027' },
@@ -170,7 +170,7 @@ export const AssistantPage: React.FC = () => {
           [activeCanvasMsg.id]: { ...(prev[activeCanvasMsg.id] || {}), ...patch },
         }));
         pushToast({
-          title: 'Đã cập nhật trực tiếp lên khung Canvas bên phải',
+          title: 'Đã cập nhật nội dung ở bảng bên phải',
           description: Object.values(patch).join(' · '),
           tone: 'success',
         });
@@ -189,60 +189,60 @@ export const AssistantPage: React.FC = () => {
       ? [
           {
             icon: FileCheck2,
-            tag: 'Form Canvas · iCheck',
+            tag: 'Đề xuất nhanh · iCheck',
             title: 'Xin nghỉ phép hoặc tạo đề xuất nhanh',
-            desc: 'Mở bảng đơn điền sẵn ngay bên cạnh khung chat để chỉnh & gửi 1 chạm',
+            desc: 'Điền sẵn biểu mẫu ngay bên cạnh khung chat để kiểm tra và gửi 1 chạm',
             prompt: 'Xin nghỉ phép ngày thứ 6',
           },
           {
             icon: Calendar,
-            tag: 'Smart Room · Calendar',
+            tag: 'Phòng họp · Calendar',
             title: 'Đặt phòng họp & tìm giờ trống',
-            desc: 'Mở lưới phòng họp trực quan theo khung giờ 09:00 – 17:00 bên cạnh',
+            desc: 'Xem phòng trống trực quan theo khung giờ 09:00 – 17:00 ngay bên cạnh',
             prompt: 'Đặt phòng họp chiều nay',
           },
           {
             icon: Target,
-            tag: 'Trình soạn thảo · iGoal',
+            tag: 'Soạn thảo · iGoal',
             title: 'Viết nháp báo cáo tuần 48',
-            desc: 'Soạn và chỉnh trực tiếp văn bản báo cáo trên Canvas rồi gửi sang iGoal',
+            desc: 'Soạn và chỉnh trực tiếp nội dung báo cáo rồi gửi thẳng sang iGoal',
             prompt: 'Viết nháp báo cáo tuần 48',
           },
           {
             icon: Sun,
-            tag: 'Bảng điều phối',
+            tag: 'Việc hôm nay',
             title: 'Tổng hợp việc ưu tiên hôm nay',
-            desc: 'Mở danh sách chấm công, tin cần xác nhận & lịch họp thao tác trực tiếp',
+            desc: 'Gom chấm công, tin cần xác nhận & lịch họp để xử lý trực tiếp',
             prompt: 'Hôm nay tôi cần làm gì?',
           },
         ]
       : [
           {
             icon: FileCheck2,
-            tag: 'Form Canvas · iCheck',
+            tag: 'Đề xuất nhanh · iCheck',
             title: 'Xin nghỉ phép hoặc đăng ký WFH',
-            desc: 'Mở form đơn điền sẵn bên cạnh chat — xem quỹ phép & xác nhận gửi ngay',
+            desc: 'Điền sẵn biểu mẫu ngay bên cạnh — xem quỹ phép & xác nhận gửi ngay',
             prompt: 'Xin nghỉ phép ngày thứ 6',
           },
           {
             icon: Target,
-            tag: 'Trình soạn thảo · iGoal',
+            tag: 'Soạn thảo · iGoal',
             title: 'Viết nháp báo cáo tuần 48',
-            desc: 'Mở trình soạn thảo Canvas bên cạnh để chỉnh sửa & rút gọn 1 chạm',
+            desc: 'Chỉnh sửa trực tiếp, rút gọn hoặc bổ sung số liệu chỉ với 1 chạm',
             prompt: 'Viết nháp báo cáo tuần 48',
           },
           {
             icon: Calendar,
-            tag: 'Smart Room · Calendar',
+            tag: 'Phòng họp · Calendar',
             title: 'Đặt phòng họp trống chiều nay',
-            desc: 'Mở trình chọn phòng trực quan kèm thanh giờ rảnh/bận Google Calendar',
+            desc: 'Chọn phòng họp trực quan kèm lịch trống từ Google Calendar',
             prompt: 'Đặt phòng họp chiều nay',
           },
           {
             icon: BookOpen,
-            tag: 'Trình đọc · iWiki',
+            tag: 'Tra cứu · iWiki',
             title: 'Tra cứu bảo hiểm iKame Care 2027',
-            desc: 'Đọc bảng quyền lợi tóm tắt có trích nguồn chuẩn iWiki ngay bên cạnh',
+            desc: 'Xem nhanh bảng quyền lợi có trích nguồn chuẩn từ iWiki',
             prompt: 'Chính sách bảo hiểm iKame 2027',
           },
         ];
@@ -384,7 +384,6 @@ export const AssistantPage: React.FC = () => {
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 15, color: 'var(--text-strong)' }}>
               Trợ lý AI My iKame
             </span>
-            <span className="gai-context-chip">Canvas Tương tác</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -397,7 +396,7 @@ export const AssistantPage: React.FC = () => {
                   setActiveCanvasMsgId(lastId);
                 }}
               >
-                <PanelRightOpen size={14} /> Mở lại Canvas
+                <PanelRightOpen size={14} /> Mở lại chi tiết
               </button>
             )}
           </div>
@@ -409,13 +408,13 @@ export const AssistantPage: React.FC = () => {
               <div style={{ padding: '26px 0 8px' }}>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 12, fontSize: 13, fontWeight: 600, color: 'var(--brand-primary-fg)' }}>
                   <Sparkles size={16} />
-                  <span>Vừa trò chuyện, vừa thao tác trực tiếp trên Canvas bên cạnh</span>
+                  <span>Trợ lý AI đồng hành công việc hàng ngày</span>
                 </div>
                 <h1 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontSize: 34, fontWeight: 600, letterSpacing: '-0.028em', lineHeight: 1.18, color: 'var(--text-strong)' }}>
                   Chào {firstName}, hôm nay bạn muốn làm gì cùng AI?
                 </h1>
                 <p style={{ margin: 0, fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: 660 }}>
-                  Khi bạn yêu cầu tạo đơn, đặt phòng họp, viết báo cáo tuần hay tra cứu chính sách, My iKame sẽ tự mở không gian thao tác chuyên biệt ngay bên cạnh để bạn chỉnh sửa linh hoạt.
+                  Nhắn yêu cầu tạo đơn, đặt phòng họp, viết báo cáo tuần hay tra cứu chính sách — Trợ lý AI sẽ chuẩn bị sẵn ngay bên cạnh để bạn kiểm tra và hoàn tất trong vài giây.
                 </p>
 
                 <div className="gai-starter-grid">
@@ -461,9 +460,9 @@ export const AssistantPage: React.FC = () => {
                 const isApproved = m.actionProposal?.status === 'approved';
                 const displayChatText =
                   canvasDesc?.kind === 'document'
-                    ? `Mình đã soạn sẵn **${canvasDesc.title}** và mở ngay trên trình soạn thảo Canvas bên phải. Bạn có thể sửa trực tiếp từng dòng, bấm các nút tinh chỉnh nhanh (Rút gọn, Bổ sung số liệu EKS, Văn phong quản lý) hoặc nhắn yêu cầu chỉnh tại đây nhé.`
+                    ? `Mình đã soạn sẵn **${canvasDesc.title}** ngay bên phải. Bạn có thể sửa trực tiếp từng dòng, bấm các nút tinh chỉnh nhanh (Rút gọn, Bổ sung số liệu EKS, Văn phong quản lý) hoặc nhắn yêu cầu chỉnh tại đây nhé.`
                     : canvasDesc
-                      ? m.text.replace(/bên dưới/gi, 'ở khung Canvas bên phải')
+                      ? m.text.replace(/bên dưới/gi, 'ở bảng bên phải')
                       : m.text;
 
                 return (
@@ -507,14 +506,14 @@ export const AssistantPage: React.FC = () => {
                                     <CheckCircle2 size={13} /> Đã gửi sang {canvasDesc.appLabel} · Mã {m.actionProposal?.receiptId}
                                   </>
                                 ) : isThisCanvasOpen ? (
-                                  <span style={{ color: 'var(--primary-text)', fontWeight: 600 }}>● Đang mở trong Canvas bên phải</span>
+                                  <span style={{ color: 'var(--primary-text)', fontWeight: 600 }}>● Đang mở bên phải</span>
                                 ) : (
-                                  <span>{canvasDesc.appLabel} · Bấm để mở thao tác bên cạnh</span>
+                                  <span>{canvasDesc.appLabel} · Bấm để xem và chỉnh sửa</span>
                                 )}
                               </div>
                             </div>
                           </div>
-                          <ArrowRight size={16} style={{ color: isThisCanvasOpen ? '#1a73e8' : 'var(--text-tertiary)', flexShrink: 0 }} />
+                          <ArrowRight size={16} style={{ color: isThisCanvasOpen ? 'var(--primary-text)' : 'var(--text-tertiary)', flexShrink: 0 }} />
                         </button>
                       )}
 
@@ -571,7 +570,7 @@ export const AssistantPage: React.FC = () => {
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder={
                   hasOpenCanvas
-                    ? 'Nhắn để AI chỉnh nội dung Canvas bên phải hoặc hỏi tiếp...'
+                    ? 'Nhắn để AI chỉnh nội dung bên phải hoặc hỏi tiếp...'
                     : 'Nhập câu hỏi chính sách, tạo đơn iCheck, đặt phòng họp hay viết báo cáo tuần...'
                 }
               />

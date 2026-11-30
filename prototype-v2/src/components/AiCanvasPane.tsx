@@ -226,7 +226,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
       pushToast({ title: 'Đã bổ sung số liệu thực tế từ iGoal & iCheck', tone: 'success' });
     } else {
       setDocBody(
-        `Kính gửi anh ${currentPerson.managerName},\n\nEm xin gửi tổng hợp kết quả công việc Tuần 48:\n\n1. Các đầu mục đã hoàn thành\n• Hoàn thiện toàn bộ luồng trải nghiệm cốt lõi cho My iKame gồm: Trang chủ thông minh, Đề xuất hợp nhất, iKame Feed đa định dạng, Sự kiện, Không gian Câu lạc bộ và Trợ lý AI Canvas.\n• Tiến độ mục tiêu EKS đạt 76%, bám sát kế hoạch H2/2026.\n\n2. Trọng tâm tuần tới\n• Phối hợp P&OD, COM và ITPlatform rà soát nội dung chuẩn hoá trước khi triển khai diện rộng.\n\nTrân trọng,\n${currentPerson.name}`
+        `Kính gửi anh ${currentPerson.managerName},\n\nEm xin gửi tổng hợp kết quả công việc Tuần 48:\n\n1. Các đầu mục đã hoàn thành\n• Hoàn thiện toàn bộ luồng trải nghiệm cốt lõi cho My iKame gồm: Trang chủ thông minh, Đề xuất hợp nhất, iKame Feed đa định dạng, Sự kiện, Không gian Câu lạc bộ và Trợ lý AI.\n• Tiến độ mục tiêu EKS đạt 76%, bám sát kế hoạch H2/2026.\n\n2. Trọng tâm tuần tới\n• Phối hợp P&OD, COM và ITPlatform rà soát nội dung chuẩn hoá trước khi triển khai diện rộng.\n\nTrân trọng,\n${currentPerson.name}`
       );
       pushToast({ title: 'Đã chuyển sang văn phong báo cáo chuyên nghiệp', tone: 'info' });
     }
@@ -265,8 +265,8 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
         <button
           type="button"
           className="btn-icon"
-          title="Đóng không gian thao tác"
-          aria-label="Đóng Canvas"
+          title="Đóng bảng thao tác"
+          aria-label="Đóng bảng thao tác"
           onClick={onClose}
         >
           <X size={17} />
@@ -672,7 +672,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                   placeholder="Chỉnh sửa trực tiếp nội dung tại đây..."
                 />
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-tertiary)', paddingTop: 8, borderTop: '1px solid var(--border-subtle)' }}>
-                  <span>Chỉnh sửa trực tiếp trên Canvas · Đồng bộ theo thời gian thực</span>
+                  <span>Chỉnh sửa trực tiếp · Tự động đồng bộ</span>
                   <span className="tabular">{docBody.trim().split(/\s+/).filter(Boolean).length} từ</span>
                 </div>
               </div>
