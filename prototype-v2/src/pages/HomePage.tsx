@@ -181,7 +181,6 @@ export const HomePage: React.FC = () => {
     isCheckedInToday,
     performCheckIn,
     openAiWithPrompt,
-    setWhatsNewOpen,
     setSearchOpen,
     wishBirthday,
     pushToast,
@@ -233,23 +232,6 @@ export const HomePage: React.FC = () => {
   const [wishMessage, setWishMessage] = useState('');
   const [wishedIds, setWishedIds] = useState<Record<string, boolean>>({});
   const wishModalOpen = wishTarget !== null;
-
-  // Dismissible subtle "What's New v2.4" strip on Home
-  const [releaseDismissed, setReleaseDismissed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('my-ikame-release-v24-dismissed') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const dismissReleaseBanner = () => {
-    setReleaseDismissed(true);
-    try {
-      localStorage.setItem('my-ikame-release-v24-dismissed', '1');
-    } catch {
-      // ignore
-    }
-  };
 
   // Global "/" keyboard shortcut on Home -> focus Hero AI Omni-Bar & open dropdown
   useEffect(() => {
@@ -309,11 +291,53 @@ export const HomePage: React.FC = () => {
 
   const onTimeStreakDays = baseOnTimeStreak + (isTodayOnTime ? 1 : 0);
 
-  // Exclude duplicate Check-in item from "Việc hôm nay" since Check-in lives prominently in Hero
-  const actionItems = useMemo(
-    () => todayItems.filter((item) => item.actionKind !== 'checkin'),
-    [todayItems]
-  );
+  // Clean "Việc hôm nay": real actionable work ONLY (no Check-in duplicate & no Dec events already in "Sự kiện sắp tới")
+  const actionItems = useMemo(() => {
+    const core = todayItems.filter(
+      (item) =>
+        item.actionKind !== 'checkin' &&
+        !(item.source === 'Lịch' && item.actionLabel === 'Xem sự kiện')
+    );
+    const extras: typeof core = [];
+    if (!core.some((i) => i.source === 'iGoal')) {
+      extras.push({
+        id: 'home-eks-checkin',
+        priorityGroup: 2,
+        severity: 70,
+        deadlineSort: 2,
+        official: true,
+        recency: 90,
+        title: 'Check-in tiến độ My EKS tuần 48',
+        subtitle: 'Cập nhật tiến độ mục tiêu H2/2026 trên iGoal',
+        source: 'iGoal',
+        urgencyLabel: 'Hạn 30/11',
+        urgencyTone: 'warning',
+        actionLabel: 'Check-in',
+        actionKind: 'open_route',
+        actionRoute: '/igoal/my-eks',
+      });
+    }
+    const expiringDoc = currentPerson.documents.find((d) => d.status === 'expiring' || d.status === 'missing');
+    if (expiringDoc && !core.some((i) => i.source === 'HRIS')) {
+      extras.push({
+        id: `home-doc-${expiringDoc.id}`,
+        priorityGroup: 3,
+        severity: 55,
+        deadlineSort: 4,
+        official: true,
+        recency: 80,
+        title: `Bổ sung ${expiringDoc.title}`,
+        subtitle: 'Hoàn tất hồ sơ nhân sự trên HRIS',
+        source: 'HRIS',
+        urgencyLabel: expiringDoc.dueDate ? `Hạn ${expiringDoc.dueDate}` : 'Cần cập nhật',
+        urgencyTone: 'info',
+        actionLabel: 'Cập nhật',
+        actionKind: 'open_route',
+        actionRoute: '/profile?tab=documents',
+      });
+    }
+    return [...core, ...extras].slice(0, 4);
+  }, [todayItems, currentPerson.documents]);
 
   const urgentItems = useMemo(
     () => actionItems.filter((item) => item.priorityGroup <= 1),
@@ -322,18 +346,30 @@ export const HomePage: React.FC = () => {
 
   const visibleTasks = taskFilter === 'urgent' ? urgentItems : actionItems;
 
-  // Classic "Tin mới nổi bật" list with multi-category filter
+  // Classic "Tin mới nổi bật" list — deduplicated against "Việc hôm nay" & diverse in 'all' view
   const rankedFeedAll = useMemo(
     () => rankFeedPostsForUser(posts, currentPerson),
     [posts, currentPerson]
   );
 
   const recommendedFeed = useMemo(() => {
-    if (feedFilter === 'all') return rankedFeedAll.slice(0, 4);
-    if (feedFilter === 'official') return rankedFeedAll.filter((p) => p.kind === 'official').slice(0, 4);
-    if (feedFilter === 'kudos') return rankedFeedAll.filter((p) => p.kind === 'kudos').slice(0, 4);
-    return rankedFeedAll.filter((p) => p.kind === 'community' || p.kind === 'lifecycle').slice(0, 4);
-  }, [rankedFeedAll, feedFilter]);
+    const taskTitles = new Set(actionItems.map((t) => t.title));
+    if (feedFilter === 'all') {
+      const deduped = rankedFeedAll.filter((p) => !(p.title && taskTitles.has(p.title)));
+      const official = deduped.find((p) => p.kind === 'official');
+      const kudos = deduped.find((p) => p.kind === 'kudos');
+      const community = deduped.find((p) => p.kind === 'community' || p.kind === 'lifecycle');
+      const diverse = [official, kudos, community].filter((x): x is (typeof deduped)[number] => Boolean(x));
+      for (const item of deduped) {
+        if (diverse.length >= 3) break;
+        if (!diverse.some((d) => d.id === item.id)) diverse.push(item);
+      }
+      return diverse;
+    }
+    if (feedFilter === 'official') return rankedFeedAll.filter((p) => p.kind === 'official').slice(0, 3);
+    if (feedFilter === 'kudos') return rankedFeedAll.filter((p) => p.kind === 'kudos').slice(0, 3);
+    return rankedFeedAll.filter((p) => p.kind === 'community' || p.kind === 'lifecycle').slice(0, 3);
+  }, [rankedFeedAll, feedFilter, actionItems]);
 
   const upcomingEvents = useMemo(
     () =>
@@ -967,39 +1003,6 @@ export const HomePage: React.FC = () => {
       {/* 3. Ultra-Light 1-Row Quick Actions Strip (Popular 6 actions default) */}
       <QuickActionsBar variant="strip" excludeIds={['qa-checkin']} />
 
-      {/* Subtle 1-Line Dismissible Release Note Strip (What's New v2.4) */}
-      {!releaseDismissed && (
-        <div className="ghome-release-strip">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, flex: 1 }}>
-            <span className="ghome-release-badge">
-              <Sparkles size={11} /> v2.4
-            </span>
-            <span style={{ fontSize: 13, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              <strong style={{ color: 'var(--text-strong)' }}>Bản cập nhật mới:</strong> Trợ lý AI toàn màn hình thao tác trực tiếp, Không gian CLB &amp; Hướng dẫn kết nối iWiki.
-            </span>
-          </div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              style={{ height: 27, fontSize: 12, color: 'var(--brand-primary-fg)', fontWeight: 600 }}
-              onClick={() => setWhatsNewOpen(true)}
-            >
-              Xem có gì mới <ArrowRight size={12} />
-            </button>
-            <button
-              type="button"
-              className="btn-icon"
-              style={{ width: 26, height: 26 }}
-              aria-label="Ẩn thông báo cập nhật"
-              onClick={dismissReleaseBanner}
-            >
-              <X size={13} />
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* 4. Focused 2-Column Workspace */}
       <div className="layout-with-rail" style={{ gap: 20 }}>
         {/* Left Column: Việc hôm nay + Tin mới nổi bật */}
@@ -1066,7 +1069,7 @@ export const HomePage: React.FC = () => {
                     </div>
                     <button
                       type="button"
-                      className={`btn btn-sm ${idx === 0 && item.priorityGroup <= 1 ? 'btn-primary' : 'btn-dim'}`}
+                      className={`btn btn-sm ${idx === 0 && item.priorityGroup <= 1 ? 'btn-tonal-accent' : 'btn-dim'}`}
                       onClick={() => handleItemAction(item)}
                     >
                       {item.actionLabel}
@@ -1225,7 +1228,7 @@ export const HomePage: React.FC = () => {
                       {mt.isMeet && !isPast && (
                         <button
                           type="button"
-                          className={`btn btn-sm ${isSoonLive ? 'btn-primary' : 'btn-secondary'}`}
+                          className={`btn btn-sm ${isSoonLive ? 'btn-tonal-accent' : 'btn-secondary'}`}
                           style={{ height: 26, fontSize: 11.5, padding: '0 10px', flexShrink: 0 }}
                           onClick={() =>
                             pushToast({
@@ -1302,18 +1305,18 @@ export const HomePage: React.FC = () => {
               })}
             </div>
 
-            {/* Subtle Schedule & EKS Context Footer (1-glance awareness, zero bloat) */}
+            {/* Subtle Single-Line Schedule & EKS Context Footer (airy, zero box-in-box) */}
             <div className="ghome-cal-context">
               <Link to="/icheck" className="ghome-cal-ctx-line">
                 <Clock size={12.5} style={{ color: 'var(--success-fg)', flexShrink: 0 }} />
                 <span>
-                  Trống từ <strong>15:00</strong> · Minh Khoa nghỉ phép cả ngày
+                  Trống sau <strong>15:00</strong> · Minh Khoa nghỉ phép
                 </span>
               </Link>
               <Link to="/igoal/my-eks" className="ghome-cal-ctx-line">
                 <Target size={12.5} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
                 <span>
-                  Kỳ <strong>H2/2026</strong> còn 1 tháng · Check-in hạn 30/11
+                  Kỳ <strong>H2/2026</strong> · Hạn Check-in 30/11
                 </span>
               </Link>
             </div>

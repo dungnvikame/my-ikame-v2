@@ -12761,16 +12761,19 @@ button {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 10px 11px;
-  border-radius: 14px;
-  background: var(--bg-subtle);
-  border: 1px solid transparent;
-  transition: border-color 160ms ease, background 160ms ease;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: transparent;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 150ms ease;
+}
+
+.ghome-cel-row:last-child {
+  border-bottom: none;
 }
 
 .ghome-cel-row:hover {
-  border-color: var(--border-primary);
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
 }
 
 .ghome-cel-avatar-wrap {
@@ -13544,12 +13547,12 @@ button {
 }
 
 .ghome-cal-context {
-  margin-top: 12px;
+  margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .ghome-cal-ctx-line {
@@ -13558,9 +13561,12 @@ button {
   gap: 7px;
   font-size: 12px;
   color: var(--text-secondary);
-  padding: 5px 8px;
-  border-radius: 9px;
-  background: var(--bg-subtle);
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: background 140ms ease, color 140ms ease;
 }
 
@@ -13570,8 +13576,21 @@ button {
 }
 
 .ghome-cal-ctx-line:hover {
-  background: var(--hover-neutral);
+  background: var(--bg-subtle);
   color: var(--text-strong);
+}
+
+/* Soft Tonal Accent CTA (keeps Hero Check-in as the single loud solid orange CTA) */
+.btn-tonal-accent {
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary-fg);
+  border: 1px solid var(--brand-primary-border);
+  font-weight: 600;
+}
+
+.btn-tonal-accent:hover {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary);
 }
 
 .wn-release-block {

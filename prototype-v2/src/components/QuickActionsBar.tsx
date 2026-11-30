@@ -216,8 +216,8 @@ export const QuickActionsBar: React.FC<{
                 <span
                   className="qa-pill-icon"
                   style={{
-                    background: isCheckinDone ? 'var(--success-bg)' : action.accentBg,
-                    color: isCheckinDone ? 'var(--success-fg)' : action.accentFg,
+                    background: isCheckinDone ? 'var(--success-bg)' : 'var(--bg-subtle)',
+                    color: isCheckinDone ? 'var(--success-fg)' : 'var(--text-secondary)',
                   }}
                 >
                   {isCheckinDone ? <CheckCircle2 size={13} /> : <QuickActionGlyph iconKey={action.iconKey} size={13} />}
