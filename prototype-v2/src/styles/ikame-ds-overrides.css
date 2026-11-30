@@ -5,7 +5,7 @@
  * ============================================================================ */
 
 /* ----------------------------------------------------------------------------
- * 1. Quiet Chrome Shell: Sticky White Topbar + Hairline White Sidebar + #F8F9FA Canvas
+ * 1. Soft Rounded Workspace Shell (Google Workspace Floating Sheet + Cam iKame)
  * ---------------------------------------------------------------------------- */
 html,
 body {
@@ -54,11 +54,11 @@ h1, h2, h3, h4, .page-title, .card-title {
   background: var(--page);
 }
 
-/* Sticky 64px --surface topbar with subtle hairline shadow */
+/* Seamless Soft Topbar matching Shell Canvas (#F8F9FA light / #111214 dark) */
 .g-topbar {
-  background: var(--surface);
+  background: var(--page);
   height: var(--nav-height);
-  box-shadow: var(--shadow-nav);
+  box-shadow: none;
   border-bottom: none;
   z-index: var(--z-nav);
 }
@@ -69,18 +69,18 @@ h1, h2, h3, h4, .page-title, .card-title {
   color: var(--text);
 }
 
-/* Topbar Suite Switcher: Quiet --surface-2 bar with warm Cam iKame active state */
+/* Soft Pill Topbar Suite Switcher with warm Cam iKame active state */
 .g-suite-nav {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 3px;
-  gap: 2px;
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  gap: 3px;
 }
 
 .g-suite-pill {
   height: 32px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   font-family: var(--font-primary);
   font-size: 13px;
   font-weight: 500;
@@ -100,9 +100,9 @@ h1, h2, h3, h4, .page-title, .card-title {
   box-shadow: var(--shadow);
 }
 
-/* Soft --surface-2 search control with warm --primary-border focus */
+/* Soft Pill Search with warm Cam iKame hover/focus halo */
 .g-search-pill {
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-pill);
   background: var(--surface-2);
   border: 1px solid transparent;
   color: var(--muted);
@@ -115,16 +115,16 @@ h1, h2, h3, h4, .page-title, .card-title {
   box-shadow: 0 1px 6px rgba(242, 101, 34, 0.14);
 }
 
-/* Sticky 248px --surface Sidebar with 1px hairline border + Google right-rounded active pills */
+/* Seamless Soft Sidebar cradling the Floating Rounded Sheet */
 .g-sidebar {
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  padding: 12px 12px 18px 0;
+  background: var(--page);
+  border-right: none;
+  padding: 8px 12px 16px;
   width: var(--side-width);
 }
 
 .g-sidebar.collapsed {
-  padding: 12px 8px 18px;
+  padding: 8px 8px 16px;
 }
 
 .g-nav-label {
@@ -134,13 +134,13 @@ h1, h2, h3, h4, .page-title, .card-title {
   letter-spacing: 0.6px;
   text-transform: uppercase;
   color: var(--muted);
-  padding: 6px 14px 4px 20px;
+  padding: 6px 14px 4px;
 }
 
-/* Signature right-rounded Google Workspace pill (0 20px 20px 0) in Cam iKame warm tint */
+/* Soft Full-Pill Navigation Item in Cam iKame Warm Tint */
 .g-nav-item {
-  border-radius: 0 20px 20px 0;
-  padding: 0 14px 0 20px;
+  border-radius: var(--radius-pill);
+  padding: 0 14px;
   height: 38px;
   font-size: 14px;
   font-weight: 500;
@@ -149,7 +149,7 @@ h1, h2, h3, h4, .page-title, .card-title {
 }
 
 .g-sidebar.collapsed .g-nav-item {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   padding: 0;
 }
 
@@ -179,18 +179,19 @@ h1, h2, h3, h4, .page-title, .card-title {
   font-weight: 600;
 }
 
-/* Quiet Canvas Workspace (Unframed --page #F8F9FA background, crisp floating --surface cards) */
+/* Soft Floating Rounded Workspace Sheet (24px radius over #F8F9FA canvas!) */
 .g-workspace-wrap {
   background: var(--page);
-  padding: 0;
+  padding: 0 16px 16px 4px;
 }
 
 .g-workspace-sheet {
-  background: var(--page);
-  border: none;
-  border-radius: 0;
-  padding: 24px 28px 48px;
-  min-height: calc(100vh - var(--nav-height));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 26px 32px 44px;
+  min-height: calc(100vh - var(--nav-height) - 16px);
 }
 
 .g-workspace-inner {
@@ -545,10 +546,17 @@ h1, h2, h3, h4, .page-title, .card-title {
  * 5. Responsive Contract (<=960px & <=640px Mobile Touch Targets + Anti-Zoom)
  * ---------------------------------------------------------------------------- */
 @media (max-width: 960px) {
+  .g-workspace-wrap {
+    padding: 0 0 calc(var(--bottom-nav-h) + 8px);
+  }
   .g-workspace-sheet {
-    padding: 16px 16px 32px;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    padding: 16px 14px 32px;
   }
   .g-sidebar {
+    background: var(--surface);
     width: 270px !important;
     z-index: var(--z-drawer);
   }

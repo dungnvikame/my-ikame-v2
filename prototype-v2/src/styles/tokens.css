@@ -137,7 +137,7 @@
   --font-sans: var(--font-primary);
 
   --bg-shell: var(--page);
-  --bg-sidebar: var(--surface);
+  --bg-sidebar: var(--page);
   --bg-canvas: var(--page);
   --bg-surface: var(--surface);
   --bg-subtle: var(--surface-2);
@@ -287,7 +287,7 @@
 
   /* Semantic Bridge (Dark) */
   --bg-shell: var(--page);
-  --bg-sidebar: var(--surface);
+  --bg-sidebar: var(--page);
   --bg-canvas: var(--page);
   --bg-surface: var(--surface);
   --bg-subtle: var(--surface-2);
@@ -375,7 +375,7 @@
   --border-strong: #3C574D;
 
   --bg-shell: var(--page);
-  --bg-sidebar: var(--surface);
+  --bg-sidebar: var(--page);
   --bg-canvas: var(--page);
   --bg-surface: var(--surface);
   --bg-subtle: var(--surface-2);
