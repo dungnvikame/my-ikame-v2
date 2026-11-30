@@ -291,6 +291,58 @@ const WIKI_ARTICLES: WikiArticle[] = [
     recommendedFor: ['ikamer', 'ikamer_new'],
     relevanceLabel: 'Đề xuất cho team Product',
   },
+  {
+    id: 'w-idp-career',
+    title: 'Khung năng lực theo nhóm nghề & Hướng dẫn lập Kế hoạch Phát triển Cá nhân (IDP)',
+    author: 'Nguyễn Thị Nguyệt',
+    authorRole: 'P&OD · Talent Development',
+    topic: 'EKS & OKR',
+    space: 'pod',
+    spaceLabel: 'P&OD · Chính sách',
+    readMinutes: 5,
+    updatedAt: '26/11/2026',
+    cover: 'eks-manager',
+    summary:
+      'Cách đối chiếu bậc năng lực hiện tại theo nhóm nghề (Product, Engineering, Design, Data, Growth), chọn 2 kỹ năng trọng tâm mỗi 6 tháng và tích hợp trực tiếp vào kỳ EKS trên iGoal.',
+    takeaways: [
+      'Áp dụng công thức 70-20-10: 70% học qua bài toán dự án thật, 20% từ Mentor & Feedback 360, 10% từ Workshop & tài liệu iWiki.',
+      'Mỗi kỳ H1/H2 chỉ nên chọn tối đa 2 năng lực trọng tâm để đo lường được kết quả rõ ràng vào dịp Checkpoint.',
+      'Thống nhất kế hoạch IDP cùng Quản lý trực tiếp ngay trong buổi 1:1 đầu kỳ để được phân bổ thời gian & nguồn lực hỗ trợ.',
+    ],
+    body: [
+      'Tại iKame, phát triển sự nghiệp không chỉ nằm trên giấy mà gắn trực tiếp vào mục tiêu Bản thân của kỳ EKS trên iGoal. Khung năng lực theo từng nhóm nghề giúp mỗi iKamer nhìn rõ tiêu chí từ Junior → Middle → Senior → Lead / Manager.',
+      'Bước 1: Đối chiếu năng lực hiện tại cùng kết quả Feedback 360 của kỳ gần nhất. Bước 2: Chọn 1 kỹ năng chuyên môn sâu và 1 kỹ năng phối hợp/lãnh đạo để tập trung trong 6 tháng tới.',
+      'Bước 3: Gắn mốc rà soát tiến độ IDP định kỳ mỗi tháng trong buổi 1:1 cùng Quản lý hoặc Mentor nội bộ.',
+    ],
+    recommendedFor: ['ikamer', 'ikamer_new', 'manager'],
+    trending: true,
+    relevanceLabel: 'Định hướng phát triển H1/2027',
+  },
+  {
+    id: 'w-mobility',
+    title: 'Chương trình Coaching 1:1 & Quy trình Luân chuyển Vai trò / Dự án nội bộ',
+    author: 'Ngô Thị Thùy Linh',
+    authorRole: 'Organizational Development',
+    topic: 'Văn hóa & Hội nhập',
+    space: 'pod',
+    spaceLabel: 'P&OD · Chính sách',
+    readMinutes: 4,
+    updatedAt: '23/11/2026',
+    cover: 'onboarding',
+    summary:
+      'Hướng dẫn đăng ký kết nối Mentor chuyên môn (Product Lead, Tech Lead, Design Lead) và quy trình 3 bước minh bạch khi iKamer muốn thử sức ở dự án hoặc vai trò mới trong công ty.',
+    takeaways: [
+      'Mọi iKamer chính thức đều có thể đăng ký 3 phiên Coaching 1:1 mỗi quý với chuyên gia nội bộ khác team.',
+      'Nhân sự làm việc từ 12 tháng trở lên được ưu tiên ứng tuyển luân chuyển nội bộ (Internal Mobility) trước khi mở tuyển ngoài.',
+      'Quy trình 3 bước minh bạch: Trao đổi định hướng với Quản lý/P&OD → Phỏng vấn & bài toán thực tế với team mới → Bàn giao mượt trong 2–4 tuần.',
+    ],
+    body: [
+      'iKame khuyến khích tinh thần trưởng thành lâu dài ngay trong hệ sinh thái. Khi bạn muốn mở rộng góc nhìn từ Product sang Data, từ Mobile sang Platform hoặc thử thách ở dòng sản phẩm mới, chương trình Luân chuyển nội bộ luôn mở cửa công khai.',
+      'Với chương trình Coaching 1:1, bạn có thể chọn Mentor theo chủ đề cụ thể (viết PRD sắc bén, kiến trúc hệ thống, thuyết trình lãnh đạo hoặc chuyển dịch sang quản lý nhóm) và đặt lịch trực tiếp qua Google Calendar.',
+    ],
+    recommendedFor: ['ikamer', 'manager'],
+    relevanceLabel: 'Cơ hội phát triển nội bộ',
+  },
 ];
 
 const TOPIC_FILTERS: ('Tất cả' | 'Đề xuất cho bạn' | WikiTopic)[] = [

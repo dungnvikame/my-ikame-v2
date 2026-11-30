@@ -18,6 +18,7 @@ import {
   Send,
   Snowflake,
   Sparkles,
+  Target,
   User,
   Users,
   Video,
@@ -180,6 +181,7 @@ export const HomePage: React.FC = () => {
     isCheckedInToday,
     performCheckIn,
     openAiWithPrompt,
+    setWhatsNewOpen,
     setSearchOpen,
     wishBirthday,
     pushToast,
@@ -231,6 +233,23 @@ export const HomePage: React.FC = () => {
   const [wishMessage, setWishMessage] = useState('');
   const [wishedIds, setWishedIds] = useState<Record<string, boolean>>({});
   const wishModalOpen = wishTarget !== null;
+
+  // Dismissible subtle "What's New v2.4" strip on Home
+  const [releaseDismissed, setReleaseDismissed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('my-ikame-release-v24-dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const dismissReleaseBanner = () => {
+    setReleaseDismissed(true);
+    try {
+      localStorage.setItem('my-ikame-release-v24-dismissed', '1');
+    } catch {
+      // ignore
+    }
+  };
 
   // Global "/" keyboard shortcut on Home -> focus Hero AI Omni-Bar & open dropdown
   useEffect(() => {
@@ -948,6 +967,39 @@ export const HomePage: React.FC = () => {
       {/* 3. Ultra-Light 1-Row Quick Actions Strip (Popular 6 actions default) */}
       <QuickActionsBar variant="strip" excludeIds={['qa-checkin']} />
 
+      {/* Subtle 1-Line Dismissible Release Note Strip (What's New v2.4) */}
+      {!releaseDismissed && (
+        <div className="ghome-release-strip">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, flex: 1 }}>
+            <span className="ghome-release-badge">
+              <Sparkles size={11} /> v2.4
+            </span>
+            <span style={{ fontSize: 13, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <strong style={{ color: 'var(--text-strong)' }}>Bản cập nhật mới:</strong> Trợ lý AI tách đôi Canvas toàn màn hình, Không gian CLB &amp; Hướng dẫn kết nối iWiki.
+            </span>
+          </div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              style={{ height: 27, fontSize: 12, color: 'var(--brand-primary-fg)', fontWeight: 600 }}
+              onClick={() => setWhatsNewOpen(true)}
+            >
+              Xem có gì mới <ArrowRight size={12} />
+            </button>
+            <button
+              type="button"
+              className="btn-icon"
+              style={{ width: 26, height: 26 }}
+              aria-label="Ẩn thông báo cập nhật"
+              onClick={dismissReleaseBanner}
+            >
+              <X size={13} />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 4. Focused 2-Column Workspace */}
       <div className="layout-with-rail" style={{ gap: 20 }}>
         {/* Left Column: Việc hôm nay + Tin mới nổi bật */}
@@ -1248,6 +1300,22 @@ export const HomePage: React.FC = () => {
                   </div>
                 );
               })}
+            </div>
+
+            {/* Subtle Schedule & EKS Context Footer (1-glance awareness, zero bloat) */}
+            <div className="ghome-cal-context">
+              <Link to="/icheck" className="ghome-cal-ctx-line">
+                <Clock size={12.5} style={{ color: 'var(--success-fg)', flexShrink: 0 }} />
+                <span>
+                  Trống từ <strong>15:00</strong> · Minh Khoa nghỉ phép cả ngày
+                </span>
+              </Link>
+              <Link to="/igoal/my-eks" className="ghome-cal-ctx-line">
+                <Target size={12.5} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+                <span>
+                  Kỳ <strong>H2/2026</strong> còn 1 tháng · Check-in hạn 30/11
+                </span>
+              </Link>
             </div>
           </section>
 

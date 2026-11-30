@@ -76,6 +76,10 @@ interface AppContextValue {
   setNotifDrawerOpen: (v: boolean) => void;
   quickAskOpen: boolean;
   setQuickAskOpen: (v: boolean) => void;
+  whatsNewOpen: boolean;
+  setWhatsNewOpen: (v: boolean) => void;
+  feedbackOpen: boolean;
+  setFeedbackOpen: (v: boolean) => void;
   openAiWithPrompt: (prompt: string) => void;
   handoffApp: InternalApp | null;
   launchApp: (app: InternalApp) => void;
@@ -351,15 +355,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const [topbarCompactMode, setTopbarCompactModeState] = useState<'auto' | 'compact' | 'expanded'>(() => {
-    const saved = localStorage.getItem('my-ikame-topbar-compact-v1');
+    const saved = localStorage.getItem('my-ikame-topbar-compact-v2');
     if (saved === 'auto' || saved === 'compact' || saved === 'expanded') return saved;
-    return 'compact';
+    return 'expanded';
   });
 
   const setTopbarCompactMode = useCallback((mode: 'auto' | 'compact' | 'expanded') => {
     setTopbarCompactModeState(mode);
     try {
-      localStorage.setItem('my-ikame-topbar-compact-v1', mode);
+      localStorage.setItem('my-ikame-topbar-compact-v2', mode);
     } catch {
       // ignore
     }
@@ -395,6 +399,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
   const [quickAskOpen, setQuickAskOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [handoffApp, setHandoffApp] = useState<InternalApp | null>(null);
   const [appLaunchCount, setAppLaunchCount] = useState<Record<string, number>>({
     'app-icheck': 14,
@@ -2014,6 +2020,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifDrawerOpen,
     quickAskOpen,
     setQuickAskOpen,
+    whatsNewOpen,
+    setWhatsNewOpen,
+    feedbackOpen,
+    setFeedbackOpen,
     openAiWithPrompt,
     handoffApp,
     launchApp,

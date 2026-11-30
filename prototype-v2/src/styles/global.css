@@ -13514,3 +13514,149 @@ button {
   background: var(--brand-primary-subtle);
   transform: translateY(-1px);
 }
+
+/* ==========================================================================
+   Home Release Strip, Schedule Context, What's New & Product Feedback Modal
+   ========================================================================== */
+.ghome-release-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-primary);
+}
+
+.ghome-release-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-full);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary-fg);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ghome-cal-context {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ghome-cal-ctx-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.ghome-cal-ctx-line strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.ghome-cal-ctx-line:hover {
+  background: var(--hover-neutral);
+  color: var(--text-strong);
+}
+
+.wn-release-block {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.wn-release-block:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.wn-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.wn-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-full);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.wn-tag-pill.ai {
+  background: rgba(247, 98, 38, 0.14);
+  color: #f76226;
+}
+
+.wn-tag-pill.new {
+  background: rgba(26, 115, 232, 0.14);
+  color: #1a73e8;
+}
+
+.wn-tag-pill.imp {
+  background: var(--success-bg);
+  color: var(--success-fg);
+}
+
+[data-theme="dark"] .wn-tag-pill.new,
+[data-theme="noel"] .wn-tag-pill.new {
+  background: rgba(138, 180, 248, 0.18);
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .wn-tag-pill.ai,
+[data-theme="noel"] .wn-tag-pill.ai {
+  background: rgba(251, 146, 60, 0.18);
+  color: #fdba74;
+}
+
+.fb-cat-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-primary);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.fb-cat-card:hover {
+  border-color: var(--border-strong);
+  color: var(--text-strong);
+}
+
+.fb-cat-card.active {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary-fg);
+}

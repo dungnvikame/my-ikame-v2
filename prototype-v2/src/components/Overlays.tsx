@@ -4,12 +4,17 @@ import {
   ArrowRight,
   Bell,
   BookOpen,
+  Bug,
   Calendar,
   CheckCheck,
+  CheckCircle2,
   Copy,
   ExternalLink,
   FileCheck2,
+  Heart,
+  Lightbulb,
   Maximize2,
+  MessageSquarePlus,
   RotateCcw,
   Send,
   Settings,
@@ -570,6 +575,394 @@ export const SsoHandoffModal: React.FC = () => {
           <code style={{ fontSize: 12 }}>{handoffApp.ssoUrl}</code>
         </div>
       </div>
+    </Modal>
+  );
+};
+
+interface ReleaseEntry {
+  version: string;
+  date: string;
+  latest?: boolean;
+  items: {
+    tag: 'Mới' | 'AI' | 'Cải tiến';
+    title: string;
+    desc: string;
+    to?: string;
+    cta?: string;
+  }[];
+}
+
+const RELEASE_NOTES: ReleaseEntry[] = [
+  {
+    version: 'Phiên bản 2.4',
+    date: '29/11/2026',
+    latest: true,
+    items: [
+      {
+        tag: 'AI',
+        title: 'Trợ lý AI toàn màn hình tách đôi Canvas',
+        desc: 'Tự động thu gọn sidebar và mở không gian thao tác trực tiếp bên cạnh chat cho đơn iCheck, phòng họp Calendar, báo cáo tuần iGoal và trích dẫn iWiki.',
+        to: '/assistant',
+        cta: 'Mở Trợ lý AI',
+      },
+      {
+        tag: 'Mới',
+        title: 'Không gian riêng cho từng Câu lạc bộ trên iCom',
+        desc: 'Mỗi CLB nay có tường sinh hoạt, lịch buổi tập sắp tới, ảnh kỷ niệm và nút giữ chỗ 1 chạm riêng biệt.',
+        to: '/icom/clubs',
+        cta: 'Khám phá CLB',
+      },
+      {
+        tag: 'Cải tiến',
+        title: 'Trang Tổng quan & 5 trang Hướng dẫn kết nối sâu tới iWiki',
+        desc: 'Cập nhật khu vực giới thiệu AI trực quan cùng hệ thống trang con dẫn thẳng tới các bài guideline gốc trên iWiki.',
+        to: '/support',
+        cta: 'Xem Tổng quan',
+      },
+    ],
+  },
+  {
+    version: 'Phiên bản 2.3',
+    date: '20/11/2026',
+    items: [
+      {
+        tag: 'Mới',
+        title: 'iKame Feed đa định dạng & Sinh nhật · Kỷ niệm trên Trang chủ',
+        desc: 'Hỗ trợ bài viết kèm ảnh, album, video recap, bình chọn Poll và thẻ chúc mừng sinh nhật – kỷ niệm đồng đội gọn gàng.',
+        to: '/icom/feed',
+        cta: 'Mở iKame Feed',
+      },
+      {
+        tag: 'Cải tiến',
+        title: 'Đề xuất hợp nhất & Tìm phòng họp trống thông minh',
+        desc: 'Gộp đơn nghỉ phép, WFH, ticket ITPlatform và đặt phòng họp kèm thanh khung giờ trống 09:00–17:00 vào cùng một luồng.',
+        to: '/my-requests',
+        cta: 'Mở Đề xuất',
+      },
+    ],
+  },
+  {
+    version: 'Phiên bản 2.2',
+    date: '08/11/2026',
+    items: [
+      {
+        tag: 'Cải tiến',
+        title: 'Thanh ứng dụng Topbar cá nhân hoá & iWiki AI 3 chế độ',
+        desc: 'Ghim tối đa 4 ứng dụng hay dùng lên Topbar và tra cứu iWiki AI theo 3 chế độ Nhanh · Tư duy · Pro.',
+        to: '/iwiki/ai',
+        cta: 'Thử iWiki AI',
+      },
+    ],
+  },
+];
+
+export const WhatsNewModal: React.FC = () => {
+  const { whatsNewOpen, setWhatsNewOpen, setFeedbackOpen } = useApp();
+  const navigate = useNavigate();
+
+  return (
+    <Modal
+      open={whatsNewOpen}
+      onClose={() => setWhatsNewOpen(false)}
+      title="Có gì mới trên My iKame"
+      subtitle="Nhật ký cập nhật sản phẩm từ đội ngũ BM Platform"
+      maxWidth={640}
+      footer={
+        <>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setWhatsNewOpen(false);
+              setFeedbackOpen(true);
+            }}
+          >
+            <MessageSquarePlus size={14} /> Góp ý cho bản tiếp theo
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => setWhatsNewOpen(false)}>
+            Đã hiểu
+          </button>
+        </>
+      }
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {RELEASE_NOTES.map((rel) => (
+          <div key={rel.version} className="wn-release-block">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+              <strong style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: 'var(--text-strong)' }}>
+                {rel.version}
+              </strong>
+              <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>· {rel.date}</span>
+              {rel.latest && (
+                <span className="badge badge-info" style={{ height: 20, fontSize: 11 }}>
+                  Mới nhất
+                </span>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {rel.items.map((item) => (
+                <div key={item.title} className="wn-item-row">
+                  <span
+                    className={`wn-tag-pill ${
+                      item.tag === 'AI' ? 'ai' : item.tag === 'Mới' ? 'new' : 'imp'
+                    }`}
+                  >
+                    {item.tag}
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)' }}>
+                      {item.title}
+                    </div>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: 2 }}>
+                      {item.desc}
+                    </div>
+                    {item.to && item.cta && (
+                      <button
+                        type="button"
+                        className="gprod-link-open"
+                        style={{
+                          marginTop: 6,
+                          fontSize: 12.5,
+                          border: 'none',
+                          background: 'transparent',
+                          padding: 0,
+                          cursor: 'pointer',
+                        }}
+                        onClick={() => {
+                          setWhatsNewOpen(false);
+                          navigate(item.to!);
+                        }}
+                      >
+                        {item.cta} <ArrowRight size={12.5} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Modal>
+  );
+};
+
+interface SubmittedFeedback {
+  id: string;
+  category: string;
+  pageLabel: string;
+  content: string;
+  rating: number;
+  createdAt: string;
+}
+
+const FEEDBACK_STORAGE_KEY = 'my-ikame-product-feedback-v1';
+
+export const ProductFeedbackModal: React.FC = () => {
+  const { feedbackOpen, setFeedbackOpen, currentPerson, pushToast } = useApp();
+  const location = useLocation();
+  const pageCtx = getPageContextLabel(location.pathname);
+
+  const [category, setCategory] = useState<'idea' | 'ux' | 'bug' | 'praise'>('idea');
+  const [rating, setRating] = useState<number>(5);
+  const [content, setContent] = useState('');
+  const [allowSlackContact, setAllowSlackContact] = useState(true);
+  const [submittedList, setSubmittedList] = useState<SubmittedFeedback[]>(() => {
+    try {
+      const raw = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const categories = [
+    { id: 'idea' as const, label: 'Ý tưởng mới', icon: Lightbulb },
+    { id: 'ux' as const, label: 'Cải thiện trải nghiệm', icon: Sparkles },
+    { id: 'bug' as const, label: 'Báo lỗi hiển thị', icon: Bug },
+    { id: 'praise' as const, label: 'Khen ngợi team', icon: Heart },
+  ];
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = content.trim();
+    if (!clean) return;
+    const catLabel = categories.find((c) => c.id === category)?.label || 'Góp ý';
+    const receipt = `FB-${Math.floor(1000 + Math.random() * 8999)}`;
+    const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const entry: SubmittedFeedback = {
+      id: receipt,
+      category: catLabel,
+      pageLabel: pageCtx.label,
+      content: clean,
+      rating,
+      createdAt: `Hôm nay · ${nowStr}`,
+    };
+    const next = [entry, ...submittedList].slice(0, 6);
+    setSubmittedList(next);
+    try {
+      localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    pushToast({
+      title: `Đã gửi góp ý (${receipt}) tới team My iKame`,
+      description: allowSlackContact
+        ? `Cảm ơn ${currentPerson.name.split(' ').slice(-1)[0]}! Team BM Platform sẽ phản hồi bạn qua Slack.`
+        : 'Cảm ơn bạn đã đóng góp để My iKame tốt hơn mỗi ngày.',
+      tone: 'success',
+    });
+    setContent('');
+    setFeedbackOpen(false);
+  };
+
+  return (
+    <Modal
+      open={feedbackOpen}
+      onClose={() => setFeedbackOpen(false)}
+      title="Góp ý cải tiến My iKame"
+      subtitle="Mọi góp ý của bạn được gửi thẳng tới đội ngũ sản phẩm BM Platform"
+      maxWidth={540}
+      footer={
+        <>
+          <button type="button" className="btn btn-secondary" onClick={() => setFeedbackOpen(false)}>
+            Huỷ
+          </button>
+          <button
+            type="submit"
+            form="product-feedback-form"
+            className="btn btn-primary"
+            disabled={!content.trim()}
+          >
+            <Send size={14} /> Gửi góp ý
+          </button>
+        </>
+      }
+    >
+      <form id="product-feedback-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
+        {/* Auto-detected current screen context */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            padding: '9px 13px',
+            borderRadius: 12,
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border-subtle)',
+            fontSize: 12.5,
+          }}
+        >
+          <span style={{ color: 'var(--text-secondary)' }}>Trang đang trải nghiệm</span>
+          <strong style={{ color: 'var(--text-strong)' }}>{pageCtx.label}</strong>
+        </div>
+
+        {/* Category Pills */}
+        <div>
+          <label className="field-label">Bạn muốn góp ý về điều gì?</label>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+            {categories.map((cat) => {
+              const Icon = cat.icon;
+              const active = category === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategory(cat.id)}
+                  className={`fb-cat-card ${active ? 'active' : ''}`}
+                >
+                  <Icon size={15} />
+                  <span>{cat.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Quick 1-5 Experience Rating */}
+        <div>
+          <label className="field-label">Mức độ hài lòng hiện tại của bạn</label>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {[
+              { val: 1, label: '1 · Chưa ổn' },
+              { val: 2, label: '2' },
+              { val: 3, label: '3 · Ổn' },
+              { val: 4, label: '4' },
+              { val: 5, label: '5 · Rất thích' },
+            ].map((r) => (
+              <button
+                key={r.val}
+                type="button"
+                className={`gfeed-format-chip ${rating === r.val ? 'active' : ''}`}
+                style={{ flex: r.val === 1 || r.val === 5 ? 1.4 : 1, justifyContent: 'center', height: 32, fontSize: 12 }}
+                onClick={() => setRating(r.val)}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Feedback Textarea */}
+        <div>
+          <label className="field-label">Chi tiết góp ý hoặc đề xuất</label>
+          <textarea
+            className="textarea"
+            rows={4}
+            required
+            autoFocus
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Ví dụ: Mình muốn thêm lọc theo phòng ban ở lịch họp, hoặc nút tạo đơn WFH có sẵn gợi ý ngày thứ 2..."
+          />
+        </div>
+
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={allowSlackContact}
+            onChange={(e) => setAllowSlackContact(e.target.checked)}
+          />
+          <span>Cho phép team BM Platform nhắn trao đổi thêm qua Slack ({currentPerson.slack})</span>
+        </label>
+
+        {submittedList.length > 0 && (
+          <div style={{ paddingTop: 12, borderTop: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Góp ý gần đây của bạn ({submittedList.length})
+            </div>
+            {submittedList.slice(0, 2).map((item) => (
+              <div
+                key={item.id}
+                style={{
+                  padding: '8px 11px',
+                  borderRadius: 10,
+                  background: 'var(--bg-subtle)',
+                  fontSize: 12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, color: 'var(--text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {item.category} · {item.content}
+                  </div>
+                  <div style={{ color: 'var(--text-tertiary)', marginTop: 1 }}>
+                    {item.id} · {item.pageLabel} · {item.createdAt}
+                  </div>
+                </div>
+                <span style={{ color: 'var(--success-fg)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                  <CheckCircle2 size={12} /> Đã nhận
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </form>
     </Modal>
   );
 };

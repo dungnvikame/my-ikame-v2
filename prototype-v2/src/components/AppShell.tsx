@@ -31,6 +31,7 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
+  MessageSquarePlus,
   MessageSquareText,
   Moon,
   Newspaper,
@@ -65,7 +66,7 @@ import { LensKey } from '../types';
 import { Avatar, ToastStack } from './UI';
 import { CommandSearchModal } from './CommandSearchModal';
 import { NoelEffectsLayer } from './FestiveEffects';
-import { NotificationDrawer, QuickAskDrawer, SsoHandoffModal } from './Overlays';
+import { NotificationDrawer, ProductFeedbackModal, QuickAskDrawer, SsoHandoffModal, WhatsNewModal } from './Overlays';
 
 export type SubAppId = 'my-ikame' | 'icheck' | 'igoal' | 'icom' | 'iwiki';
 
@@ -128,6 +129,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setNotifDrawerOpen,
     quickAskOpen,
     setQuickAskOpen,
+    setWhatsNewOpen,
+    setFeedbackOpen,
     launchApp,
     pinnedAppIds,
     topbarPinnedIds,
@@ -144,6 +147,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [helpMenuOpen, setHelpMenuOpen] = useState(false);
   const [lensMenuOpen, setLensMenuOpen] = useState(false);
   const [topbarCustomOpen, setTopbarCustomOpen] = useState(false);
   const [topbarQuery, setTopbarQuery] = useState('');
@@ -176,6 +180,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setMobileMenuOpen(false);
     setLauncherOpen(false);
     setThemeMenuOpen(false);
+    setHelpMenuOpen(false);
     setLensMenuOpen(false);
     setTopbarCustomOpen(false);
   }, [location.pathname]);
@@ -185,6 +190,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       if (topbarMenusRef.current && !topbarMenusRef.current.contains(e.target as Node)) {
         setLauncherOpen(false);
         setThemeMenuOpen(false);
+        setHelpMenuOpen(false);
       }
       if (topbarDockRef.current && !topbarDockRef.current.contains(e.target as Node)) {
         setTopbarCustomOpen(false);
@@ -810,6 +816,88 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             )}
           </button>
 
+          {/* Google-style Help / What's New / Product Feedback Menu */}
+          <div style={{ position: 'relative' }} className="hide-mobile">
+            <button
+              type="button"
+              className="btn-icon"
+              onClick={() => {
+                setHelpMenuOpen((v) => !v);
+                setThemeMenuOpen(false);
+                setLauncherOpen(false);
+              }}
+              aria-label="Hỗ trợ, Có gì mới và Góp ý sản phẩm"
+              title="Có gì mới & Góp ý sản phẩm"
+              style={{
+                background: helpMenuOpen ? 'var(--hover-neutral)' : undefined,
+              }}
+            >
+              <HelpCircle size={18} />
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: 7,
+                  right: 7,
+                  width: 7,
+                  height: 7,
+                  borderRadius: 'var(--r-full)',
+                  background: 'var(--ikame-orange)',
+                }}
+              />
+            </button>
+
+            {helpMenuOpen && (
+              <div className="popover-menu" style={{ width: 256, padding: 8 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.04em', padding: '4px 10px 6px' }}>
+                  Cập nhật &amp; Phản hồi
+                </div>
+
+                <button
+                  type="button"
+                  className="g-nav-item"
+                  style={{ height: 42, padding: '0 10px' }}
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setWhatsNewOpen(true);
+                  }}
+                >
+                  <Sparkles size={16} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+                  <span style={{ flex: 1, fontWeight: 600 }}>Có gì mới</span>
+                  <span className="g-nav-badge">v2.4</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="g-nav-item"
+                  style={{ height: 42, padding: '0 10px' }}
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    setFeedbackOpen(true);
+                  }}
+                >
+                  <MessageSquarePlus size={16} style={{ color: 'var(--brand-primary-fg)', flexShrink: 0 }} />
+                  <span style={{ flex: 1, fontWeight: 600 }}>Góp ý sản phẩm</span>
+                </button>
+
+                <div style={{ borderTop: '1px solid var(--border-subtle)', margin: '6px 0' }} />
+
+                <button
+                  type="button"
+                  className="g-nav-item"
+                  style={{ height: 38, padding: '0 10px' }}
+                  onClick={() => {
+                    setHelpMenuOpen(false);
+                    navigate('/support');
+                  }}
+                >
+                  <LifeBuoy size={15} style={{ flexShrink: 0 }} />
+                  <span style={{ flex: 1 }}>Trung tâm hỗ trợ</span>
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Single Unified Theme & Noel Popover Button */}
           <div style={{ position: 'relative' }} className="hide-mobile">
             <button
@@ -817,6 +905,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               className="btn-icon"
               onClick={() => {
                 setThemeMenuOpen((v) => !v);
+                setHelpMenuOpen(false);
                 setLauncherOpen(false);
               }}
               aria-label="Tuỳ chỉnh giao diện"
@@ -966,6 +1055,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               onClick={() => {
                 setLauncherOpen((v) => !v);
                 setThemeMenuOpen(false);
+                setHelpMenuOpen(false);
               }}
               aria-label="Mở tất cả ứng dụng iKame"
               title="Ứng dụng iKame"
@@ -1070,7 +1160,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                         title={sidebarCollapsed ? item.label : undefined}
                       >
                         <Icon size={18} style={{ flexShrink: 0 }} />
-                        {!sidebarCollapsed && <span style={{ flex: 1 }}>{item.label}</span>}
+                        {!sidebarCollapsed && (
+                          <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {item.label}
+                          </span>
+                        )}
+                        {!sidebarCollapsed && item.badge !== undefined && (
+                          <span className={`g-nav-badge ${item.badgeTone || ''}`}>{item.badge}</span>
+                        )}
                       </button>
                     );
                   }
@@ -1264,6 +1361,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <CommandSearchModal />
       <NotificationDrawer />
       <QuickAskDrawer />
+      <WhatsNewModal />
+      <ProductFeedbackModal />
       <SsoHandoffModal />
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
