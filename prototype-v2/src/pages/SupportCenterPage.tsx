@@ -8,18 +8,31 @@ import {
   ChevronDown,
   ChevronUp,
   ChevronsUpDown,
+  Compass,
+  Layers,
   Maximize2,
+  Megaphone,
   Play,
+  ShieldCheck,
   Sparkles,
+  UserCheck,
+  Users,
   X,
 } from 'lucide-react';
 import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
 import { LensKey } from '../types';
 import { OfficialAppGlyph } from '../lib/workspaceApps';
-import { HOME_OVERVIEW_SHOT, PRODUCT_MEDIA } from '../lib/productScreenshots';
+import {
+  HOME_OVERVIEW_SHOT,
+  MANAGER_OVERVIEW_SHOT,
+  ONBOARDING_OVERVIEW_SHOT,
+  PRODUCT_MEDIA,
+  ROOM_FINDER_SHOT,
+} from '../lib/productScreenshots';
 import { ProductBrandId } from '../lib/productCatalog';
 import { CoreAppsDock } from '../components/CoreAppsDock';
+import { AboutIkameView } from '../components/AboutIkameView';
 import {
   AI_SHOWCASE_CARDS,
   AiShowcaseCard,
@@ -29,55 +42,158 @@ import {
 const OVERVIEW_ANCHORS = [
   { id: 'ov-day', label: 'Một ngày cùng My iKame' },
   { id: 'ov-ai', label: 'Trợ lý AI' },
-  { id: 'ov-journey', label: 'Hành trình iKamer' },
+  { id: 'ov-journey', label: 'Hành trình & Vai trò' },
   { id: 'ov-ecosystem', label: 'Hệ sinh thái' },
-  { id: 'ov-faq', label: 'Câu hỏi thường gặp' },
+  { id: 'ov-faq', label: 'Hướng dẫn & FAQ' },
+];
+
+const HERO_VALUE_PILLARS = [
+  {
+    value: 'Một nền tảng, xuyên suốt mọi ứng dụng',
+    label: 'Kết nối mượt mà My iKame, iCheck, iGoal, iCom và iWiki trên cùng một tài khoản SSO — chuyển việc trong tích tắc, không còn mở nhiều tab rời rạc.',
+  },
+  {
+    value: 'Cá nhân hoá theo từng vai trò',
+    label: 'Dù bạn là nhân sự mới, thành viên chuyên môn, quản lý hay đội ngũ truyền thông, My iKame tự sắp xếp đúng thông tin và công cụ cần thiết.',
+  },
+  {
+    value: 'Trợ lý AI hiểu việc, luôn chờ bạn duyệt',
+    label: 'Gọi nhanh ở bất cứ đâu (Ctrl+J) để hỏi chính sách hay soạn sẵn đơn từ. AI tự rà quỹ phép, kiểm tra trùng lịch và chỉ gửi khi bạn xác nhận.',
+  },
+];
+
+const BEFORE_AFTER_SHIFTS = [
+  {
+    before: 'Mỗi sáng phải mở 5–7 tab rời rạc, lội nhiều nhóm chat mới nắm hết thông báo quan trọng',
+    after: 'Mở một trang duy nhất là nắm trọn chấm công, việc cần ưu tiên, lịch họp và tin chính thức',
+  },
+  {
+    before: 'Phải bấm thử từng khung giờ mới biết phòng họp Peak View nào còn trống',
+    after: 'Thấy ngay số phòng trống ở từng khung giờ và chọn đặt cả 8 phòng Peak View trong vài giây',
+  },
+  {
+    before: 'Phải nhớ nhiều hệ thống và biểu mẫu riêng cho nghỉ phép, WFH, hỗ trợ IT hay thanh toán',
+    after: 'Tạo và theo dõi đề xuất tập trung một chỗ — hoặc nhắn Trợ lý AI điền sẵn, kiểm tra giúp lịch trùng',
+  },
 ];
 
 const DAILY_MOMENTS = [
   {
     id: 'morning',
-    time: '08:20 · Khởi đầu ngày mới',
-    title: 'Mở một trang, nắm trọn việc hôm nay',
-    desc: 'Chấm công 1 chạm iCheck ngay tại Home, đọc Bản tin sáng gộp việc ưu tiên, tin bắt buộc xác nhận và lịch họp trong ngày.',
+    time: '08:20 · Bắt đầu ngày làm việc',
+    title: 'Một trang duy nhất để nắm trọn nhịp việc hôm nay',
+    desc: 'Chấm công một chạm kèm chuỗi ngày đúng giờ ngay đầu trang, mở nhanh các biểu mẫu quen thuộc, xử lý danh sách việc ưu tiên và xem lịch họp trong ngày.',
     image: HOME_OVERVIEW_SHOT,
-    caption: 'Trang chủ My iKame · Điểm bắt đầu ngày làm việc',
+    caption: 'Trang chủ My iKame · Nơi bắt đầu ngày làm việc',
     to: '/home',
     cta: 'Mở Trang chủ ngay',
-    tint: 'tint-blue',
+    tint: 'tint-warm',
   },
   {
     id: 'knowledge',
     time: '10:00 · Tra cứu tri thức tức thì',
-    title: 'Hỏi iWiki AI, có câu trả lời kèm nguồn chuẩn',
-    desc: 'Tra cứu chính sách P&OD hay tài liệu kỹ thuật với 3 chế độ Nhanh · Tư duy · Pro — luôn trích nguồn chuẩn theo quyền đọc.',
+    title: 'Hỏi iWiki AI, nhận câu trả lời kèm nguồn gốc rõ ràng',
+    desc: 'Tìm nhanh chính sách P&OD, quy định bảo mật IT hay tài liệu chuyên môn theo 7 thư mục chuẩn với 3 chế độ Nhanh · Tư duy · Pro — luôn dẫn về bài viết gốc.',
     image: PRODUCT_MEDIA.iwiki.bentoImages[0],
-    caption: 'iWiki AI · Trích nguồn minh bạch theo Space đơn vị',
+    caption: 'iWiki AI · Trích dẫn trực tiếp từ tài liệu nội bộ iKame',
     to: '/iwiki/ai',
     cta: 'Thử iWiki AI',
-    tint: 'tint-warm',
+    tint: 'tint-blue',
   },
   {
-    id: 'goals',
-    time: '14:00 · Đồng bộ mục tiêu & nhịp team',
-    title: 'Bám sát My EKS, báo cáo gọn và rõ căn cứ',
-    desc: 'Cập nhật tiến độ mục tiêu 3 hướng trên iGoal, lưu nhật ký đóng góp xuyên suốt kỳ và theo dõi lịch làm việc đồng bộ.',
-    image: PRODUCT_MEDIA.igoal.heroImage,
-    caption: 'iGoal · My EKS & tiến trình Checkpoint minh bạch',
-    to: '/igoal/my-eks',
-    cta: 'Xem My EKS',
+    id: 'room',
+    time: '13:30 · Đặt phòng họp Peak View',
+    title: 'Đặt phòng họp gọn gàng, không còn phải dò giờ trống',
+    desc: 'Xem tình trạng cả 8 phòng họp tại tòa nhà Peak View (Tầng 9, 10, 19, 20) qua thanh khung giờ hiển thị sẵn số phòng trống hoặc chuyển sang Bảng giờ 09h–17h để chọn phòng và giờ cùng lúc.',
+    image: ROOM_FINDER_SHOT,
+    caption: 'Lịch & Đặt phòng họp · 8 phòng Peak View kèm Bảng giờ 09h–17h',
+    to: '/calendar?action=book-room',
+    cta: 'Thử đặt phòng ngay',
     tint: 'tint-green',
   },
   {
+    id: 'goals',
+    time: '15:00 · Bám sát mục tiêu công việc',
+    title: 'Cập nhật My EKS đều đặn, báo cáo nhẹ nhàng và có căn cứ',
+    desc: 'Theo dõi My EKS theo 3 nhóm (Grow Your Team · Grow Yourself · Grow iKame), ghi nhận kết quả qua 4 loại báo cáo để kỳ Checkpoint 5 bước luôn rõ ràng, công bằng.',
+    image: PRODUCT_MEDIA.igoal.heroImage,
+    caption: 'iGoal · My EKS 3 nhóm & Báo cáo tiến độ đồng bộ',
+    to: '/igoal/my-eks',
+    cta: 'Xem My EKS',
+    tint: 'tint-warm',
+  },
+  {
     id: 'culture',
-    time: '16:30 · Kết nối văn hoá & ghi nhận',
-    title: 'Không trôi tin chính thống, lan toả Kudos mỗi ngày',
-    desc: 'Đọc thông báo chính thức từ COM đúng đối tượng, gửi Kudos cho đồng đội, đăng ký sự kiện và sinh hoạt CLB trên iCom.',
+    time: '17:00 · Gắn kết cộng đồng iKame',
+    title: 'Không bỏ lỡ tin quan trọng, gửi lời cảm ơn mỗi ngày',
+    desc: 'Đọc và xác nhận các thông báo chính thức từ COM, gửi Kudos ghi nhận đồng đội, đăng ký sự kiện Learn & Share và tham gia sinh hoạt cùng 6 câu lạc bộ trên iCom.',
     image: PRODUCT_MEDIA.icom.heroImage,
-    caption: 'iCom · Bản tin chính thống, Kudos & Cộng đồng iKamers',
+    caption: 'iCom · Bản tin chính thức, Kudos & Đời sống iKamers',
     to: '/icom/feed',
     cta: 'Khám phá iCom',
     tint: 'tint-neutral',
+  },
+];
+
+const AI_TRUST_PILLARS = [
+  {
+    title: 'Hiển thị rõ từng bước & có thể dừng ngay',
+    desc: 'Luôn cho bạn thấy AI đang tra cứu nguồn nào (iCheck, iGoal, iWiki, Calendar) và cho phép bấm Dừng bất cứ lúc nào.',
+  },
+  {
+    title: 'Tự kiểm tra trước khi tạo đơn',
+    desc: 'Tự tính số ngày phép còn lại, báo trước nếu trùng lịch họp và nhắc đúng quy định nội bộ trước khi bạn xác nhận.',
+  },
+  {
+    title: 'Bạn luôn giữ quyền quyết định',
+    desc: 'AI không bao giờ tự ý gửi đơn thay bạn. Sau khi duyệt luôn có biên nhận, đường dẫn tới ứng dụng gốc và nút Thu hồi nhanh.',
+  },
+];
+
+const ROLE_LENSES_OVERVIEW: {
+  lens: LensKey;
+  title: string;
+  tag: string;
+  question: string;
+  highlight: string;
+  to: string;
+  icon: typeof Users;
+}[] = [
+  {
+    lens: 'ikamer',
+    title: 'iKamer',
+    tag: 'Mặc định',
+    question: '“Hôm nay mình cần làm gì, có tin gì đáng chú ý?”',
+    highlight: 'Chấm công một chạm, danh sách việc cần ưu tiên, đề xuất tập trung, đặt phòng Peak View và Trợ lý AI.',
+    to: '/home',
+    icon: UserCheck,
+  },
+  {
+    lens: 'ikamer_new',
+    title: 'Thành viên mới (<60 ngày)',
+    tag: 'Tự động bật',
+    question: '“Trong 60 ngày đầu mình cần làm những gì tiếp theo?”',
+    highlight: 'Hành trình hội nhập 60 ngày (4 chặng · 12 bước), kết nối Buddy, cẩm nang người mới và mục tiêu thử việc.',
+    to: '/onboarding',
+    icon: Compass,
+  },
+  {
+    lens: 'manager',
+    title: 'Quản lý (Manager)',
+    tag: 'Đồng hành đội ngũ',
+    question: '“Đội ngũ đang cần mình hỗ trợ hay duyệt những gì?”',
+    highlight: 'Theo dõi nhịp làm việc của team, nhận gợi ý quan tâm sớm (không giám sát), Hồ sơ 360° cho buổi 1:1 và duyệt đơn tập trung.',
+    to: '/manager/overview',
+    icon: Users,
+  },
+  {
+    lens: 'com_admin',
+    title: 'Truyền thông (COM)',
+    tag: 'Vận hành nội bộ',
+    question: '“Thông báo chính thức đã đến đủ mọi người chưa?”',
+    highlight: 'Theo dõi tỷ lệ đọc và xác nhận thông báo bắt buộc (mục tiêu ≥95%), tổ chức Sự kiện và vận hành 6 Câu lạc bộ.',
+    to: '/icom/admin',
+    icon: Megaphone,
   },
 ];
 
@@ -99,16 +215,16 @@ const JOURNEY_STAGES: {
     id: 'onboarding',
     num: '01',
     shortLabel: 'Hội nhập 60 ngày',
-    title: 'Từ Ngày 0 đến Ngày 60 rõ ràng, ấm áp và không bỡ ngỡ',
-    desc: 'New iKamer có một Hành trình 60 ngày trực quan: Welcome Pack, Buddy đồng hành, nhiệm vụ theo mốc và kỳ EKS Onboarding riêng.',
-    stat: '80% quyết định gắn bó diễn ra trong 90 ngày đầu · Quản lý đồng hành tăng 3,4× hiệu quả',
+    title: '60 ngày đầu tiên rõ ràng, ấm áp và không còn bỡ ngỡ',
+    desc: 'Thành viên mới được đồng hành trọn vẹn qua Hành trình 60 ngày với 4 chặng rõ ràng (Welcome Pack → Hoà nhập → Vững vàng → Chính thức), có Buddy kề bên, cẩm nang sẵn sàng và mục tiêu thử việc minh bạch.',
+    stat: '80% quyết định gắn bó hình thành trong 90 ngày đầu · Quản lý đồng hành giúp tăng 3,4× hiệu quả hội nhập',
     bullets: [
-      'Cấp thiết bị & tài khoản qua ITPlatform sẵn sàng từ Ngày 1',
-      'Checklist 4 mốc gắn đúng tài liệu hội nhập từ iWiki',
-      'Huy hiệu cột mốc 30/60 ngày & lời chào tự động trên iCom',
+      'Thiết bị và tài khoản qua ITPlatform sẵn sàng ngay từ ngày đầu đi làm',
+      '12 bước hội nhập gắn trực tiếp các tài liệu hướng dẫn chuẩn trên iWiki',
+      'Huy hiệu cột mốc 30/60 ngày, khảo sát cảm nhận ẩn danh và nhắn Buddy chỉ với một chạm',
     ],
-    image: HOME_OVERVIEW_SHOT,
-    caption: 'Lớp phủ Hành trình 60 ngày cho New iKamer ngay trên My iKame',
+    image: ONBOARDING_OVERVIEW_SHOT,
+    caption: 'Hành trình 60 ngày · 4 chặng rõ ràng, Buddy đồng hành & Cẩm nang người mới',
     cta: 'Trải nghiệm Hành trình 60 ngày',
     to: '/onboarding',
     lensTarget: 'ikamer_new',
@@ -116,17 +232,17 @@ const JOURNEY_STAGES: {
   {
     id: 'daily',
     num: '02',
-    shortLabel: 'Nhịp làm việc hằng ngày',
-    title: 'Mọi tác vụ lặp lại gói gọn trong vài giây',
-    desc: 'Chấm công iCheck, tạo đơn WFH/nghỉ phép, xem đồng đội ở văn phòng hay online và quản lý lịch họp tại một cửa vào.',
-    stat: '1 cửa vào duy nhất thay thế 4+ kênh rời rạc mỗi sáng',
+    shortLabel: 'Công việc hằng ngày',
+    title: 'Gọn nhẹ mọi thao tác lặp lại mỗi ngày',
+    desc: 'Chấm công iCheck một chạm, gửi đơn nghỉ phép/WFH/đi muộn, xem đồng đội đang làm việc ở văn phòng hay từ xa và đặt 8 phòng họp Peak View trên cùng một không gian.',
+    stat: 'Thay thế 5–7 tab rời rạc mỗi sáng bằng một trải nghiệm liền mạch duy nhất',
     bullets: [
-      'Chấm công 1 chạm & theo dõi chuỗi đúng giờ ngay trên Home',
-      'Bản tin sáng nhắc việc ưu tiên, không gây nhiễu',
-      'Tự ghim công cụ hay dùng lên thanh Topbar cá nhân hoá',
+      'Chấm công một chạm và giữ chuỗi đi làm đúng giờ ngay tại Trang chủ',
+      'Thanh Thao tác nhanh tuỳ chỉnh giúp mở thẳng biểu mẫu nghiệp vụ bạn hay dùng',
+      'Gom gọn toàn bộ đơn từ từ iCheck, ITPlatform, iFinance và Google Calendar về một nơi',
     ],
     image: PRODUCT_MEDIA.icheck.heroImage,
-    caption: 'iCheck · Chấm công, quỹ phép và trạng thái làm việc đội ngũ',
+    caption: 'iCheck · Chấm công, quỹ phép và tình trạng làm việc của team',
     cta: 'Mở iCheck & Đề xuất',
     to: '/icheck',
     lensTarget: 'ikamer',
@@ -136,52 +252,52 @@ const JOURNEY_STAGES: {
     num: '03',
     shortLabel: 'Mục tiêu & Phát triển',
     title: 'Minh bạch kỳ vọng, rõ ràng lộ trình trưởng thành',
-    desc: 'Đặt My EKS 3 hướng trên iGoal, tích luỹ căn cứ qua từng tuần, nhận Feedback 360 ẩn danh và bước vào Checkpoint công bằng.',
-    stat: 'Liên kết mục tiêu 3 tầng: Công ty · Team · Bản thân',
+    desc: 'Thiết lập My EKS 3 nhóm trên iGoal, lưu lại minh chứng qua từng kỳ Check-in, nhận góp ý ẩn danh Feedback 360 (mẫu EARN) và bước vào kỳ Checkpoint 5 bước công bằng.',
+    stat: 'Đánh giá minh bạch theo tỷ trọng 70% iKameWHAT (Kết quả) + 30% iKameHOW (Cách làm việc)',
     bullets: [
-      'Báo cáo 4 hạng mục tự động gom thành căn cứ Checkpoint',
-      'Feedback 360 ẩn danh khuyến khích góp ý xây dựng',
-      'iWiki + iWiki AI giúp học nhanh từ tri thức toàn công ty',
+      '4 loại báo cáo trên iGoal tự tổng hợp thành minh chứng rõ ràng cho kỳ đánh giá',
+      'Feedback 360 ẩn danh theo mẫu EARN khuyến khích góp ý chân thành, mang tính xây dựng',
+      'Kho tri thức iWiki, chuỗi Learn & Share AI và chính sách tài trợ 30%–100% học phí bên ngoài',
     ],
     image: PRODUCT_MEDIA.igoal.bentoImages[1],
-    caption: 'iGoal · Tiến trình Checkpoint minh bạch & Feedback 360',
+    caption: 'iGoal · Quy trình Checkpoint 5 bước minh bạch & Feedback 360',
     cta: 'Khám phá iGoal',
-    to: '/igoal/my-eks',
+    to: '/igoal/checkpoint',
     lensTarget: 'ikamer',
   },
   {
     id: 'culture',
     num: '04',
-    shortLabel: 'Văn hoá & Ghi nhận',
-    title: 'Giữ trọn nhịp đập cộng đồng, không bỏ lỡ điều ý nghĩa',
-    desc: 'iCom mang lại kênh truyền thông chính thống sạch sẽ: bản tin có xác nhận đọc, Kudos đồng đội, Hub Sự kiện và Câu lạc bộ.',
-    stat: 'Xác nhận đọc bắt buộc cho tin chính sách · Kudos gắn Hồ sơ 360°',
+    shortLabel: 'Văn hoá & Cộng đồng',
+    title: 'Giữ trọn nhịp đập cộng đồng, lan toả năng lượng tích cực',
+    desc: 'iCom mang đến kênh thông tin chính thức rõ ràng và ấm áp: bản tin có xác nhận đọc, lời cảm ơn Kudos, trang Sự kiện đăng ký nhanh và không gian của 6 Câu lạc bộ.',
+    stat: 'Thông báo quan trọng luôn có xác nhận đọc · Kudos lan toả 6 Giá trị cốt lõi iKame',
     bullets: [
-      'Tin chính thống COM nổi bật, không trôi giữa dòng chat',
-      'Đăng ký sự kiện 1 chạm, tự thêm Lịch & lưu album kỷ niệm',
-      'Kết nối đam mê cùng các CLB Runners, AI Guild, Cầu lông…',
+      'Tin chính thức từ COM luôn nổi bật, không bị trôi giữa dòng tin nhắn hằng ngày',
+      'Đăng ký sự kiện Learn & Share, iKame Connect chỉ trong một chạm và tự lưu vào Lịch',
+      'Kết nối đồng đội cùng đam mê qua 6 CLB: iRace, AI Guild, Bóng đá, Cầu lông, Boardgame…',
     ],
     image: PRODUCT_MEDIA.icom.bentoImages[1],
-    caption: 'iCom · Không gian Sự kiện & Câu lạc bộ iKamers',
-    cta: 'Vào không gian iCom',
+    caption: 'iCom · Không gian Sự kiện & 6 Câu lạc bộ iKamers',
+    cta: 'Vào không gian CLB',
     to: '/icom/clubs',
     lensTarget: 'ikamer',
   },
   {
     id: 'leadership',
     num: '05',
-    shortLabel: 'Lãnh đạo & Dẫn dắt',
-    title: 'Nhìn sớm tín hiệu đội ngũ, hỗ trợ đúng lúc trong 2 phút',
-    desc: 'Manager Workspace tổng hợp nhịp team theo thời gian thực: tiến độ EKS, đơn chờ duyệt và thành viên mới đang hội nhập.',
-    stat: 'Một shell thống nhất — chuyển mượt sang lăng kính Quản lý',
+    shortLabel: 'Đồng hành & Dẫn dắt',
+    title: 'Nắm bắt nhịp đội ngũ, hỗ trợ kịp thời mỗi tuần',
+    desc: 'Không gian Quản lý tổng hợp toàn cảnh nhịp làm việc của team: mức độ gắn kết WAER, tiến độ Check-in mục tiêu, thành viên mới đang hội nhập và các gợi ý quan tâm sớm.',
+    stat: 'Nguyên tắc nhân văn từ P&OD: Tín hiệu sớm để kịp thời gỡ vướng, tuyệt đối không giám sát hay chấm điểm',
     bullets: [
-      'Duyệt đề xuất iCheck & theo dõi công việc nhóm tập trung',
-      'Hồ sơ 360° giúp các buổi 1:1 sâu sắc và giàu ngữ cảnh',
-      'Đo lường độ gắn kết thực chất (WAER) cùng COM & P&OD',
+      'Bản tin AI đầu tuần giúp quản lý nhìn nhanh những điểm cần quan tâm của đội ngũ',
+      'Hồ sơ 360° đầy đủ ngữ cảnh để mỗi buổi trao đổi 1:1 thực sự chất lượng',
+      'Duyệt đề xuất iCheck và theo dõi đầu việc nhóm gọn gàng trên cùng một không gian',
     ],
-    image: PRODUCT_MEDIA.itplatform.heroImage,
-    caption: 'Điều phối yêu cầu, tiến độ đội ngũ và phê duyệt tập trung',
-    cta: 'Xem góc nhìn Quản lý',
+    image: MANAGER_OVERVIEW_SHOT,
+    caption: 'Không gian Quản lý · Nhịp đội ngũ WAER, Bản tin AI & Hỗ trợ kịp thời',
+    cta: 'Trải nghiệm không gian Quản lý',
     to: '/manager/overview',
     lensTarget: 'manager',
   },
@@ -259,19 +375,27 @@ const MORE_ECOSYSTEM_APPS: {
 
 const WORKSPACE_FAQS = [
   {
+    q: 'Đặt phòng họp tại văn phòng Peak View (Tầng 9, 10, 19, 20) thế nào cho nhanh nhất?',
+    a: 'Mở Lịch làm việc (/calendar) hoặc bấm nhanh Đặt phòng họp trên Trang chủ — hệ thống hiển thị đủ 8 phòng họp chuẩn (Creative Space, Autonomy Space, Recognition booth - Yellow ở Tầng 9; Passion, Think Big ở Tầng 10; Innovation ở Tầng 19; Grow Everyday, Level Up ở Tầng 20) kèm Thanh giờ báo sẵn số phòng trống và Bảng giờ 09h–17h bấm chọn 1 chạm.',
+  },
+  {
+    q: 'Trợ lý AI có tự ý gửi đơn hoặc đọc dữ liệu ngoài quyền của tôi không?',
+    a: 'Không. Trợ lý AI kết nối qua hạ tầng chuẩn và tuân thủ tuyệt đối phân quyền tài khoản Platform SSO / HRIS của bạn. Mọi thao tác ghi dữ liệu (nghỉ phép, WFH, đặt phòng, ticket IT) đều hiển thị kết quả kiểm tra trước khi gửi, bắt buộc bạn xác nhận và luôn có nút Thu hồi nhanh.',
+  },
+  {
     q: 'Quên chấm công hoặc bị thiếu công thì xử lý thế nào?',
-    a: 'Mở iCheck (icheck.ikameglobal.com) để xem ngày thiếu công và nguyên nhân, sau đó tạo đề xuất Quên chấm công (hệ thống hỗ trợ tự chọn đúng ngày và hỗ trợ nhiều trạng thái trong một ngày). Lưu ý kiểm tra và chốt công đúng hạn theo thông báo từng kỳ.',
+    a: 'Mở iCheck (icheck.ikameglobal.com) để xem ngày thiếu công và nguyên nhân, sau đó tạo đề xuất Quên chấm công (hệ thống hỗ trợ tự chọn đúng ngày và nhiều trạng thái trong một ngày). Lưu ý kiểm tra và chốt công đúng hạn theo thông báo từng kỳ.',
   },
   {
     q: 'Cần yêu cầu hỗ trợ IT, thiết bị hay license thì tạo ticket ở đâu?',
-    a: 'Tạo trực tiếp trên IT Platform (it.ikameglobal.com) bằng tài khoản Google Workspace iKame Global. Từ ngày 15/09/2026, toàn bộ ticket IT mới không còn tạo trên Asana (đầu mối hỗ trợ: Sang Trần, Thanh Chung).',
+    a: 'Tạo trực tiếp trên IT Platform (it.ikameglobal.com) hoặc mục Đề xuất (/my-requests) bằng tài khoản Google Workspace iKame Global. Từ ngày 15/09/2026, toàn bộ ticket IT mới không còn tạo trên Asana (đầu mối hỗ trợ: Sang Trần, Thanh Chung).',
   },
   {
     q: 'Thanh toán chi phí công việc thực hiện trên hệ thống nào?',
     a: 'Tạo đề nghị thanh toán chi phí trên iFinance (ifinance.ikameglobal.com/expense-requests) — phiên bản nâng cấp ra mắt 13/11/2026 — và thực hiện theo quy định của Finance & Accounting (đầu mối: Thảo Nguyễn).',
   },
   {
-    q: 'Thất lạc đồ tại văn phòng PeakView thì báo ở đâu?',
+    q: 'Thất lạc đồ tại văn phòng Peak View thì báo ở đâu?',
     a: 'Theo quy định văn phòng (21/08/2026), Admin & Cleaning thu gom đồ để quên hàng ngày tại pantry, phòng họp và khu ăn uống. Bạn kiểm tra mục Lost & Found hoặc gửi form Asana báo thất lạc — dự kiến phản hồi trong 1–2 ngày làm việc.',
   },
   {
@@ -281,10 +405,6 @@ const WORKSPACE_FAQS = [
   {
     q: 'Có được dán dữ liệu nhạy cảm vào công cụ AI không?',
     a: 'Tuyệt đối không dán API key, secret token, private key, mật khẩu, file .env hoặc dữ liệu cá nhân (PII) vào AI. Hãy xóa hoặc thay bằng dữ liệu mock trước khi gửi và luôn ưu tiên sử dụng tài khoản công ty.',
-  },
-  {
-    q: 'Muốn thanh lý đồ cá nhân, bán đặc sản hoặc đồ handmade thì đăng ở đâu?',
-    a: 'Đăng tại kênh Slack #ikame-market hoặc sử dụng chợ nội bộ iMarket (imarket.begamob.com) đăng nhập bằng email công ty — không đăng bài mua bán cá nhân trên kênh chung #ikame-global.',
   },
 ];
 
@@ -401,6 +521,12 @@ export const SupportCenterPage: React.FC = () => {
             ))}
           </div>
         </div>
+
+        {/* Dedicated Magazine-Grade Brand & Culture Story for /support/about */}
+        {currentTopic.slug === 'about' ? (
+          <AboutIkameView />
+        ) : (
+        <>
 
         {/* 1. Editorial Split Hero */}
         <section className="sup-hero">
@@ -604,6 +730,8 @@ export const SupportCenterPage: React.FC = () => {
             </div>
           </div>
         )}
+        </>
+        )}
       </div>
     );
   }
@@ -614,19 +742,21 @@ export const SupportCenterPage: React.FC = () => {
 
   return (
     <div className="ov-page">
-      {/* 1. Centered Editorial Mission Hero + Full-Width Retina Showcase */}
+      {/* 1. Centered Editorial Mission Hero + 3-Pillar Essence + Full-Width Retina Showcase */}
       <header className="ov-hero">
         <span className="ov-hero-eyebrow">
           <img src={ikameMascot} alt="" style={{ width: 20, height: 20, objectFit: 'contain' }} />
-          <span>My iKame Workspace · Trải nghiệm nhân sự AI-Native</span>
+          <span>My iKame · Không gian làm việc hợp nhất của iKamers</span>
         </span>
 
         <h1 className="ov-hero-title">
-          Một không gian duy nhất cho mọi hành trình tại iKame.
+          Một điểm khởi đầu.
+          <br />
+          Trọn vẹn hành trình iKamer.
         </h1>
 
         <p className="ov-hero-sub">
-          Nền tảng trải nghiệm nhân sự toàn diện, xuyên suốt và thông minh — hội tụ công việc hằng ngày, mục tiêu, tri thức, văn hoá và sức mạnh AI.
+          Nền tảng trải nghiệm nhân sự thống nhất của iKame — nơi công việc hằng ngày, mục tiêu My EKS, tri thức iWiki, đời sống văn hoá và Trợ lý AI liền mạch trên cùng một không gian.
         </p>
 
         <div className="ov-hero-actions">
@@ -636,40 +766,40 @@ export const SupportCenterPage: React.FC = () => {
           <button
             type="button"
             className="gp-btn-outline"
-            onClick={() => openAiWithPrompt('Hôm nay tôi cần ưu tiên những việc gì?')}
+            onClick={() => openAiWithPrompt('Xin nghỉ phép chiều thứ 6 và kiểm tra lịch họp')}
           >
             <Sparkles size={15} style={{ color: 'var(--ikame-orange)' }} />
-            <span>Trải nghiệm Trợ lý AI</span>
+            <span>Thử Trợ lý AI (Ctrl+J)</span>
           </button>
         </div>
 
-        {/* Full-Width Retina Product Stage */}
-        <div className="ov-hero-stage tint-blue">
-          <div className="ov-browser-frame">
-            <div className="gp-browser-chrome" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-              <div className="gp-browser-url">my.ikame.vn · Đồng bộ Web &amp; Mobile App · HRIS SSO</div>
+        {/* 3-Pillar "Hiểu My iKame trong 10 giây" Strip */}
+        <div className="ov-metrics-bar" aria-label="3 giá trị cốt lõi của My iKame">
+          {HERO_VALUE_PILLARS.map((pillar) => (
+            <div key={pillar.value} className="ov-metric-item">
+              <div className="ov-metric-value">{pillar.value}</div>
+              <div className="ov-metric-label">{pillar.label}</div>
             </div>
-            <button
-              type="button"
-              className="ov-shot-trigger"
-              aria-label="Phóng to ảnh giao diện Trang chủ My iKame"
-              onClick={() => setZoomedShot({ src: HOME_OVERVIEW_SHOT, title: 'Trang chủ My iKame Workspace' })}
-            >
-              <img
-                src={HOME_OVERVIEW_SHOT}
-                alt="Giao diện Trang chủ My iKame Workspace"
-                width={2320}
-                height={1480}
-                decoding="async"
-                className="ov-shot-img"
-              />
-              <span className="ov-zoom-pill">
-                <Maximize2 size={12} /> Phóng to
-              </span>
-            </button>
+          ))}
+        </div>
+
+        {/* Full-Width Showcase Video Stage (source + re-render script: /showcase-video) */}
+        <div className="ov-hero-stage tint-warm">
+          <div className="ov-browser-frame">
+            <video
+              className="ov-hero-video"
+              src="/showcase/my-ikame-showcase.mp4"
+              poster="/showcase/my-ikame-showcase-poster.jpg"
+              width={1920}
+              height={1080}
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls
+              preload="metadata"
+              aria-label="Video giới thiệu nhanh My iKame: Trang chủ, Trợ lý AI, đặt phòng họp, kho ứng dụng và giao diện Tối / Noel"
+            />
           </div>
         </div>
       </header>
@@ -677,14 +807,30 @@ export const SupportCenterPage: React.FC = () => {
       {/* Isolated Floating Sticky Pill Section Anchor Bar */}
       <OverviewAnchorBar />
 
-      {/* 2. Interactive Vertical Accordion + Large Crisp Switching Screenshots */}
+      {/* 2. Before vs. After Shift + Interactive 5-Moment Daily Accordion */}
       <section id="ov-day" className="ov-section gp-anchor-target">
         <div className="ov-section-head">
           <span className="ov-kicker">Nhịp sống &amp; làm việc hằng ngày</span>
-          <h2 className="ov-heading">Một ngày trôi chảy hơn cùng My iKame</h2>
+          <h2 className="ov-heading">Một ngày làm việc nhẹ nhàng hơn cùng My iKame</h2>
           <p className="ov-sub">
-            Mọi thông tin quan trọng tự tìm đến đúng lúc — giảm chuyển tab, tăng thời gian cho việc tạo giá trị.
+            Những thông tin bạn cần được sắp xếp gọn gàng đúng lúc — bớt thời gian tìm kiếm, dành trọn năng lượng cho công việc tạo ra giá trị.
           </p>
+        </div>
+
+        {/* Inspiring Before -> After Contrast Strip */}
+        <div className="ov-shift-grid" aria-label="Thay đổi trước và sau khi dùng My iKame">
+          {BEFORE_AFTER_SHIFTS.map((s) => (
+            <div key={s.after} className="ov-shift-card">
+              <div className="ov-shift-before">
+                <span className="ov-shift-tag muted">Trước đây</span>
+                <p>{s.before}</p>
+              </div>
+              <div className="ov-shift-after">
+                <span className="ov-shift-tag brand">Với My iKame</span>
+                <p>{s.after}</p>
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className="ov-day-grid">
@@ -765,23 +911,41 @@ export const SupportCenterPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Google Workspace AI Solutions Showcase (3×2 Royal Cobalt Cards + Expandable + Interactive Live Demo) */}
+      {/* 3. My iKame AI Assistant Solutions Showcase (Cam iKame Flame Cards + Trust Strip + Interactive Live Demo) */}
       <section id="ov-ai" className="ov-section gp-anchor-target">
-        <div className="ov-gai-head">
-          <svg className="ov-gai-sparkle" viewBox="0 0 28 28" aria-hidden="true">
-            <defs>
-              <linearGradient id="ovGaiSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#1a73e8" />
-                <stop offset="55%" stopColor="#4285f4" />
-                <stop offset="100%" stopColor="#34a853" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M14 2C14.8 9.2 18.8 13.2 26 14C18.8 14.8 14.8 18.8 14 26C13.2 18.8 9.2 14.8 2 14C9.2 13.2 13.2 9.2 14 2Z"
-              fill="url(#ovGaiSparkGrad)"
-            />
-          </svg>
-          <h2 className="ov-gai-title">AI được thiết kế để phù hợp với cách bạn làm việc</h2>
+        <div className="ov-gai-head" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <svg className="ov-gai-sparkle" viewBox="0 0 28 28" aria-hidden="true">
+              <defs>
+                <linearGradient id="ovGaiSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#FF9A62" />
+                  <stop offset="52%" stopColor="#F26522" />
+                  <stop offset="100%" stopColor="#C2410C" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M14 2C14.8 9.2 18.8 13.2 26 14C18.8 14.8 14.8 18.8 14 26C13.2 18.8 9.2 14.8 2 14C9.2 13.2 13.2 9.2 14 2Z"
+                fill="url(#ovGaiSparkGrad)"
+              />
+            </svg>
+            <h2 className="ov-gai-title">Trợ lý AI hiểu việc &amp; luôn chờ bạn xác nhận</h2>
+          </div>
+          <p className="ov-sub" style={{ maxWidth: 740 }}>
+            Không dừng lại ở hỏi đáp — Trợ lý AI hiểu quy trình tại iKame, giúp bạn kiểm tra quỹ phép, phát hiện trùng lịch họp và soạn sẵn đơn từ chỉ sau một câu nhắn.
+          </p>
+        </div>
+
+        {/* 3 AI Trust Pillars */}
+        <div className="ov-ai-trust-strip">
+          {AI_TRUST_PILLARS.map((item) => (
+            <div key={item.title} className="ov-ai-trust-item">
+              <ShieldCheck size={16} style={{ color: 'var(--primary-text)', flexShrink: 0, marginTop: 2 }} />
+              <div>
+                <div className="ov-ai-trust-title">{item.title}</div>
+                <div className="ov-ai-trust-desc">{item.desc}</div>
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className="ov-gai-grid">
@@ -814,7 +978,7 @@ export const SupportCenterPage: React.FC = () => {
                   {card.brandId === 'assistant' ? (
                     <img src={ikameMascot} alt="" style={{ width: 16, height: 16, objectFit: 'contain' }} />
                   ) : card.brandId === 'calendar' ? (
-                    <Calendar size={14} style={{ color: '#1a73e8' }} />
+                    <Calendar size={14} style={{ color: 'var(--primary-text)' }} />
                   ) : (
                     <OfficialAppGlyph brandId={card.brandId} size={15} />
                   )}
@@ -933,15 +1097,91 @@ export const SupportCenterPage: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* 4 Interactive Role-Adaptive Views */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 12 }}>
+          <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto' }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--text-strong)' }}>
+              Thiết kế riêng cho từng vai trò tại iKame
+            </div>
+            <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-secondary)' }}>
+              Giao diện, quyền truy cập và danh sách việc cần ưu tiên tự điều chỉnh theo vị trí công việc của bạn. Chọn một vai trò bên dưới để trải nghiệm ngay:
+            </p>
+          </div>
+
+          <div className="ov-role-grid">
+            {ROLE_LENSES_OVERVIEW.map((role) => {
+              const RIcon = role.icon;
+              return (
+                <article key={role.lens} className="ov-role-card">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 11,
+                        background: 'var(--primary-light)',
+                        color: 'var(--primary-text)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <RIcon size={18} />
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 600,
+                        padding: '3px 9px',
+                        borderRadius: 999,
+                        background: 'var(--bg-surface)',
+                        border: '1px solid var(--border-primary)',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      {role.tag}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 700, color: 'var(--text-strong)' }}>
+                      {role.title}
+                    </h3>
+                    <div style={{ fontSize: 12.5, fontStyle: 'italic', color: 'var(--primary-text)', marginTop: 4, lineHeight: 1.45 }}>
+                      {role.question}
+                    </div>
+                  </div>
+
+                  <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--text-secondary)', flex: 1 }}>
+                    {role.highlight}
+                  </p>
+
+                  <button
+                    type="button"
+                    className="gprod-link-open"
+                    style={{ background: 'none', border: 'none', padding: 0, fontSize: 13, alignSelf: 'flex-start' }}
+                    onClick={() => {
+                      switchLens(role.lens);
+                      navigate(role.to);
+                    }}
+                  >
+                    Trải nghiệm ngay <ArrowRight size={13.5} />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
       {/* 5. Ecosystem Showcase: CoreAppsDock + Large Crisp 2-Up Flagship Cards + Clean 4-App Strip */}
       <section id="ov-ecosystem" className="ov-section ov-lazy-section gp-anchor-target">
         <div className="ov-section-head">
           <span className="ov-kicker">Hệ sinh thái sản phẩm nội bộ</span>
-          <h2 className="ov-heading">Mọi ứng dụng mạnh đúng vai, kết nối làm một</h2>
+          <h2 className="ov-heading">Hệ sinh thái ứng dụng chuyên sâu, trải nghiệm liền mạch</h2>
           <p className="ov-sub">
-            Di chuột qua từng biểu tượng hoặc bấm vào sản phẩm để khám phá chi tiết.
+            Mỗi ứng dụng giải quyết trọn vẹn một nghiệp vụ, kết nối thông suốt với nhau bằng một tài khoản iKame duy nhất.
           </p>
         </div>
 
@@ -1032,10 +1272,42 @@ export const SupportCenterPage: React.FC = () => {
           ))}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <Link to="/apps" className="gp-btn-outline">
-            Khám phá toàn bộ Ứng dụng &amp; App Hub <ArrowRight size={15} />
-          </Link>
+        {/* Open Platform & Personalization Inspiration Banner */}
+        <div className="ov-open-platform">
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, flex: 1, minWidth: 240 }}>
+            <span
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 13,
+                background: 'var(--primary-light)',
+                color: 'var(--primary-text)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Layers size={20} />
+            </span>
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 16.5, fontWeight: 700, color: 'var(--text-strong)' }}>
+                Kho ứng dụng mở — Tự do tuỳ biến &amp; chia sẻ công cụ nội bộ
+              </div>
+              <p style={{ margin: '4px 0 0', fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                Ghim tối đa <strong>4 công cụ hay dùng</strong> lên thanh điều hướng cá nhân. Các đội ngũ cũng có thể chia sẻ những tiện ích và công cụ AI tự xây lên <strong>Kho ứng dụng My iKame</strong> theo bộ chuẩn <strong>iKame App Kit</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
+            <Link to="/apps" className="gp-btn-primary">
+              Khám phá App Hub <ArrowRight size={15} />
+            </Link>
+            <Link to="/iwiki?article=w-app-kit" className="gp-btn-outline">
+              Xem iKame App Kit
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -1124,8 +1396,8 @@ export const SupportCenterPage: React.FC = () => {
             </svg>
           )}
         </div>
-        <h2 className="gp-heading-center" style={{ maxWidth: 580 }}>
-          Bắt đầu một ngày làm việc thông minh và trọn vẹn hơn cùng My iKame.
+        <h2 className="gp-heading-center" style={{ maxWidth: 620 }}>
+          Sẵn sàng cho một ngày làm việc nhẹ nhàng và hiệu quả hơn cùng My iKame?
         </h2>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
           <Link to="/home" className="gp-btn-primary">
@@ -1159,7 +1431,7 @@ export const SupportCenterPage: React.FC = () => {
                 {activeAiPreview.brandId === 'assistant' ? (
                   <img src={ikameMascot} alt="" style={{ width: 16, height: 16, objectFit: 'contain' }} />
                 ) : activeAiPreview.brandId === 'calendar' ? (
-                  <Calendar size={14} style={{ color: '#1a73e8' }} />
+                  <Calendar size={14} style={{ color: 'var(--primary-text)' }} />
                 ) : (
                   <OfficialAppGlyph brandId={activeAiPreview.brandId} size={15} />
                 )}

@@ -295,7 +295,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [ssoLocked, setSsoLocked] = useState(false);
-  const [lens, setLens] = useState<LensKey>('ikamer');
+  const [lens, setLens] = useState<LensKey>(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('lens');
+      if (q === 'ikamer' || q === 'ikamer_new' || q === 'manager' || q === 'com_admin') {
+        return q;
+      }
+    }
+    return 'ikamer';
+  });
   const [people, setPeople] = useState<PersonProfile[]>(PEOPLE);
   const [posts, setPosts] = useState<FeedPost[]>(INITIAL_POSTS);
   const [events, setEvents] = useState<EventItem[]>(INITIAL_EVENTS);

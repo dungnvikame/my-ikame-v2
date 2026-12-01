@@ -14,11 +14,16 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { HOME_OVERVIEW_SHOT, PRODUCT_MEDIA } from '../lib/productScreenshots';
+import {
+  AI_ASSISTANT_SHOT,
+  HOME_OVERVIEW_SHOT,
+  PRODUCT_MEDIA,
+  ROOM_FINDER_SHOT,
+} from '../lib/productScreenshots';
 import { ProductBrandId } from '../lib/productCatalog';
 
 /* ============================================================================
-   1. Google Workspace AI Solutions Showcase Cards (Overview Page #ov-ai)
+   1. My iKame AI Assistant Solutions Showcase Cards (Overview Page #ov-ai)
    ============================================================================ */
 export interface AiShowcaseCard {
   id: string;
@@ -34,100 +39,100 @@ export interface AiShowcaseCard {
 
 export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
   {
+    id: 'ai-leave',
+    title: 'Tạo đơn nghỉ phép & tự kiểm tra trùng lịch họp',
+    appLabel: 'Trợ lý AI · iCheck',
+    brandId: 'assistant',
+    image: AI_ASSISTANT_SHOT,
+    prompt: 'Xin nghỉ phép chiều thứ 6 và kiểm tra lịch họp',
+    summary:
+      'Chỉ cần nhắn một câu tự nhiên — AI tự kiểm tra số ngày phép còn lại trên iCheck, phát hiện cuộc họp bị trùng trên Google Calendar, điền sẵn đơn ngay trong khung chat và cho phép bạn xác nhận hoặc Thu hồi nhanh.',
+    steps: [
+      'Hiển thị rõ từng bước tra cứu dữ liệu và cho phép bấm Dừng bất cứ lúc nào.',
+      'Kiểm tra trước khi gửi: số phép còn lại (2.5 → 2 ngày) và cảnh báo trùng lịch kèm nút soạn tin xin vắng họp.',
+      'Xác nhận gửi trực tiếp sang iCheck — kèm biên nhận và nút Thu hồi nhanh nếu bạn đổi kế hoạch.',
+    ],
+    wikiRoute: '/iwiki?article=w-leave-policy',
+  },
+  {
+    id: 'ai-room',
+    title: 'Tìm & đặt phòng họp Peak View trong vài giây',
+    appLabel: 'Calendar · Peak View',
+    brandId: 'calendar',
+    image: ROOM_FINDER_SHOT,
+    prompt: 'Đặt phòng họp chiều nay lúc 15:00',
+    summary:
+      'AI rà lịch trống cả 8 phòng họp tại tòa nhà Peak View (Tầng 9, 10, 19, 20), mở bảng chọn phòng trực quan kèm thanh khung giờ hiển thị sẵn số phòng trống và chế độ Bảng giờ 09h–17h.',
+    steps: [
+      'Xem ngay số phòng trống ở từng khung giờ hoặc bấm trực tiếp vào ô trống trên Bảng giờ 09h–17h.',
+      'Lọc nhanh theo tầng Peak View (9, 10, 19, 20) và sức chứa từ 4 đến 40 chỗ (Creative Space, Autonomy Space, Think Big…).',
+      'Xác nhận để đồng bộ lịch mời Google Calendar và tự động đính kèm đường dẫn Google Meet.',
+    ],
+    wikiRoute: '/calendar',
+  },
+  {
     id: 'ai-daily',
-    title: 'Để AI hỗ trợ bạn mỗi ngày',
+    title: 'Tổng hợp việc cần làm mỗi sáng trong một câu hỏi',
     appLabel: 'Trợ lý AI',
     brandId: 'assistant',
     image: HOME_OVERVIEW_SHOT,
     prompt: 'Hôm nay tôi cần làm gì?',
     summary:
-      'Mở một câu hỏi tự nhiên mỗi sáng để AI tự gom việc cần ưu tiên, trạng thái chấm công iCheck, tin bắt buộc từ iCom và lịch họp trong ngày sang bảng tổng hợp ngay bên cạnh.',
+      'Gọi nhanh Trợ lý AI (Ctrl+J) từ bất kỳ màn hình nào để tổng hợp các việc cần ưu tiên, trạng thái chấm công iCheck, thông báo cần xác nhận trên iCom và lịch họp trong ngày đúng theo quyền tài khoản của bạn.',
     steps: [
-      'Gõ câu hỏi tự nhiên trên AI Spotlight (Ctrl+J) hoặc Trợ lý AI toàn màn hình.',
-      'AI đối chiếu dữ liệu đúng quyền HRIS từ iCheck, iGoal, iCom & Google Calendar.',
-      'Mở ngay Bảng điều phối Việc hôm nay bên cạnh chat để chấm công & xử lý 1 chạm.',
+      'Nhấn Ctrl+J (hoặc biểu tượng Ngọn lửa iKame) ở bất kỳ ứng dụng nào.',
+      'AI tổng hợp dữ liệu theo đúng quyền truy cập từ iCheck, iGoal, iCom và Google Calendar.',
+      'Bấm trực tiếp vào từng đầu việc để mở màn hình xử lý ngay lập tức.',
     ],
     wikiRoute: '/iwiki?article=w-ai-mcp',
   },
   {
-    id: 'ai-leave',
-    title: 'Tạo đơn nghỉ phép & WFH trong 15 giây',
-    appLabel: 'iCheck',
-    brandId: 'icheck',
-    image: PRODUCT_MEDIA.icheck.heroImage,
-    prompt: 'Xin nghỉ phép ngày thứ 6',
-    summary:
-      'Không cần nhớ nhiều biểu mẫu — chỉ cần nhắn ngày muốn nghỉ hoặc WFH, AI tự kiểm tra quỹ phép năm thực tế và điền sẵn đơn để bạn kiểm tra rồi gửi duyệt.',
-    steps: [
-      'Nhắn yêu cầu nghỉ phép, WFH hoặc đi muộn/về sớm bằng tiếng Việt tự nhiên.',
-      'Xem ngay quỹ phép còn lại, chọn cả ngày hoặc nửa ngày ngay bên cạnh khung chat.',
-      'Xác nhận gửi sang iCheck — quản lý nhận thông báo duyệt 1 chạm trên Slack.',
-    ],
-    wikiRoute: '/iwiki?article=w-leave-policy',
-  },
-  {
     id: 'ai-iwiki',
-    title: 'Trích xuất chính sách & tri thức nhanh hơn',
-    appLabel: 'iWiki',
+    title: 'Tra cứu chính sách & quy trình kèm nguồn gốc iWiki',
+    appLabel: 'iWiki AI',
     brandId: 'iwiki',
     image: PRODUCT_MEDIA.iwiki.bentoImages[0],
-    prompt: 'Chính sách bảo hiểm iKame 2027',
+    prompt: 'Chính sách bảo mật IT và FortiClient VPN thế nào?',
     summary:
-      'Tra cứu nhanh quy định phúc lợi, bảo hiểm iKame Care, quy trình kỹ thuật hay tài liệu phòng ban — mọi câu trả lời đều kèm trích dẫn bài viết gốc chuẩn xác trên iWiki.',
+      'Tìm nhanh chính sách P&OD, phúc lợi, bảo mật IT, quy định thanh toán iFinance hay sổ tay công cụ — mọi câu trả lời đều kèm đường dẫn về bài viết gốc đã xuất bản trên iWiki để kiểm chứng ngay.',
     steps: [
-      'Đặt câu hỏi về bất kỳ chính sách P&OD, tài chính hay quy trình nội bộ nào.',
-      'Trình đọc Chính sách mở ngay bên cạnh khung chat với các con số nổi bật.',
-      'Bấm 1 chạm để mở toàn văn bài gốc trên iWiki hoặc tạo đơn áp dụng ngay.',
+      'Đặt câu hỏi tự nhiên bằng tiếng Việt trên Trợ lý AI hoặc iWiki AI (3 chế độ Nhanh · Tư duy · Pro).',
+      'Nhận câu trả lời ngắn gọn, bám sát đúng tài liệu thuộc phạm vi phòng ban của bạn.',
+      'Bấm mở toàn văn bài gốc trên iWiki hoặc thực hiện thao tác liên quan ngay sau đó.',
     ],
     wikiRoute: '/iwiki?article=w-product-ai',
   },
   {
-    id: 'ai-room',
-    title: 'Đưa các cuộc họp vào thực tiễn hành động',
-    appLabel: 'Calendar',
-    brandId: 'calendar',
-    image: PRODUCT_MEDIA.icheck.bentoImages[1],
-    prompt: 'Đặt phòng họp chiều nay',
-    summary:
-      'AI kiểm tra phòng trống theo sức chứa & thiết bị, mở trình chọn phòng trực quan kèm thanh khung giờ 09:00–17:00 và tự động đính kèm link Google Meet.',
-    steps: [
-      'Nhắn khung giờ hoặc buổi họp bạn cần đặt (ví dụ: chiều nay, 15:00).',
-      'Chọn phòng họp trống Peak View (Creative Space, Autonomy Space, Passion, Think Big, Innovation, Grow Everyday, Level Up, Recognition booth - Yellow) ngay bên cạnh khung chat.',
-      'Xác nhận để đồng bộ lịch mời và link Google Meet ngay lập tức.',
-    ],
-    wikiRoute: '/calendar',
-  },
-  {
-    id: 'ai-it',
-    title: 'Tự động hoá yêu cầu thiết bị & hỗ trợ',
-    appLabel: 'ITPlatform',
-    brandId: 'itplatform',
-    image: PRODUCT_MEDIA.itplatform.heroImage,
-    prompt: 'Tạo ticket ITPlatform nâng cấp RAM laptop',
-    summary:
-      'Thay thế hoàn toàn các form rời rạc — nhắn nhu cầu cấp máy, nâng cấp thiết bị, cấp quyền truy cập để AI điền sẵn phiếu yêu cầu đúng nhóm xử lý trên ITPlatform.',
-    steps: [
-      'Mô tả vấn đề kỹ thuật hoặc thiết bị cần hỗ trợ ngay trong khung chat.',
-      'AI phân loại đúng hạng mục IT / Phần mềm / Thiết bị & điền sẵn phiếu.',
-      'Xác nhận gửi và theo dõi tiến độ xử lý tập trung tại Đề xuất của tôi.',
-    ],
-    wikiRoute: '/my-requests',
-  },
-  {
     id: 'ai-report',
-    title: 'Từ ghi chú rời rạc đến báo cáo tuần sắc nét',
+    title: 'Tổng hợp báo cáo tuần từ tiến độ My EKS trên iGoal',
     appLabel: 'iGoal',
     brandId: 'igoal',
     image: PRODUCT_MEDIA.igoal.heroImage,
     prompt: 'Viết nháp báo cáo tuần 48',
     summary:
-      'Tổng hợp tự động các đầu việc đã hoàn thành cùng tiến độ mục tiêu EKS, mở sẵn bản nháp ngay bên cạnh để bạn rút gọn, bổ sung số liệu và gửi sang iGoal.',
+      'AI tự tổng hợp tiến độ mục tiêu My EKS 3 nhóm và các đầu việc đã hoàn thành trong tuần, mở sẵn khung soạn thảo ngay bên cạnh để bạn chỉnh sửa, rút gọn và gửi thẳng sang iGoal.',
     steps: [
-      'AI tổng hợp kết quả tuần từ mục tiêu My EKS trên iGoal và đầu việc đã xong.',
-      'Chỉnh sửa từng câu trực tiếp hoặc bấm Rút gọn / Văn phong quản lý chỉ với 1 chạm.',
-      'Gửi thẳng sang báo cáo tuần trên iGoal hoặc sao chép chỉ với 1 cú bấm.',
+      'AI lấy tiến độ tuần từ My EKS kỳ H2/2026 trên iGoal cùng danh sách đầu việc đã hoàn tất.',
+      'Chỉnh sửa trực tiếp từng dòng hoặc bấm Rút gọn / Bổ sung số liệu / Văn phong báo cáo.',
+      'Gửi thẳng sang báo cáo tuần trên iGoal hoặc sao chép chỉ với một lần bấm.',
     ],
     wikiRoute: '/iwiki?article=w-okr-cfr',
+  },
+  {
+    id: 'ai-it',
+    title: 'Gửi yêu cầu thiết bị & hỗ trợ kỹ thuật lên ITPlatform',
+    appLabel: 'ITPlatform',
+    brandId: 'itplatform',
+    image: PRODUCT_MEDIA.itplatform.heroImage,
+    prompt: 'Tạo ticket ITPlatform nâng cấp RAM laptop',
+    summary:
+      'Không cần tìm biểu mẫu rời rạc — chỉ cần mô tả nhu cầu cấp máy, phần mềm hay quyền VPN để AI phân loại đúng nhóm xử lý, điền sẵn phiếu và theo dõi tiến độ tập trung tại Đề xuất của tôi.',
+    steps: [
+      'Mô tả ngắn gọn vấn đề kỹ thuật hoặc thiết bị cần hỗ trợ ngay trong khung chat.',
+      'AI tự phân loại đúng hạng mục IT / Phần mềm / Thiết bị và hiển thị thời gian xử lý dự kiến.',
+      'Xác nhận gửi sang ITPlatform và theo dõi tập trung cùng các đề xuất iCheck, iFinance.',
+    ],
+    wikiRoute: '/my-requests',
   },
   {
     id: 'ai-icom',
@@ -137,25 +142,25 @@ export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
     image: PRODUCT_MEDIA.icom.heroImage,
     prompt: 'Thông báo nào tôi chưa xác nhận?',
     summary:
-      'Nhanh chóng rà soát các thông báo bắt buộc xác nhận đọc từ COM, lịch sự kiện sắp diễn ra và những cập nhật quan trọng dành riêng cho team của bạn.',
+      'Rà soát tức thì các thông báo bắt buộc xác nhận đọc từ COM (như Platform SSO, bảo mật IT), lịch sự kiện Learn & Share và hoạt động CLB dành cho team của bạn.',
     steps: [
-      'Hỏi nhanh các thông báo quan trọng hoặc sự kiện nội bộ trong tuần.',
-      'AI lọc đúng bản tin thuộc phạm vi phòng ban của bạn trên iCom.',
+      'Hỏi nhanh các thông báo cần xác nhận hoặc sự kiện nội bộ sắp diễn ra.',
+      'AI lọc chính xác các bản tin thuộc phạm vi phòng ban của bạn trên iCom.',
       'Mở đọc nhanh và xác nhận ngay mà không cần lội lại hàng loạt nhóm chat.',
     ],
     wikiRoute: '/icom/feed',
   },
   {
     id: 'ai-checkpoint',
-    title: 'Chuẩn bị đánh giá Checkpoint & Feedback 360',
+    title: 'Chuẩn bị đánh giá Checkpoint 5 bước & Feedback 360',
     appLabel: 'iGoal',
     brandId: 'igoal',
     image: PRODUCT_MEDIA.igoal.bentoImages[1],
     prompt: 'Quy trình Checkpoint trên iGoal thế nào?',
     summary:
-      'Nắm rõ 6 bước Checkpoint, cách tổng hợp Nhật ký đóng góp xuyên suốt kỳ và hướng dẫn gửi Feedback 360 ẩn danh mang tính xây dựng cao.',
+      'Nắm rõ quy trình Performance Checkpoint 5 bước, công thức 70% iKameWHAT / 30% iKameHOW, cách tổng hợp minh chứng Check-in và viết Feedback 360 ẩn danh theo mẫu EARN.',
     steps: [
-      'Hỏi quy trình Checkpoint hoặc cách chuẩn bị tự đánh giá cuối kỳ H1/H2.',
+      'Hỏi quy trình Checkpoint 5 bước hoặc cách chuẩn bị tự đánh giá cuối kỳ H1/H2.',
       'AI đối chiếu trực tiếp hướng dẫn chuẩn P&OD từ iWiki.',
       'Đi thẳng tới trang Checkpoint & Feedback 360 trên iGoal để thực hiện.',
     ],
@@ -169,11 +174,11 @@ export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
     image: PRODUCT_MEDIA.hris.heroImage,
     prompt: 'Số dư phép năm của tôi',
     summary:
-      'Xem tức thì số ngày phép năm còn lại, tình trạng hồ sơ cá nhân và tài sản được cấp phát — mọi dữ liệu nhạy cảm đều tuân thủ phân quyền chặt chẽ của HRIS.',
+      'Xem tức thì số ngày phép năm còn lại, tình trạng hồ sơ cá nhân và tài sản được cấp phát — mọi dữ liệu nhạy cảm đều chỉ đọc từ nguồn sự thật HRIS theo đúng phân quyền SSO.',
     steps: [
-      'Hỏi số ngày phép còn lại hoặc giấy tờ hồ sơ cần bổ sung.',
+      'Hỏi số ngày phép còn lại, tình trạng thiếu công tháng này hoặc hồ sơ cần bổ sung.',
       'AI chỉ đọc dữ liệu của riêng tài khoản iKame SSO đang đăng nhập.',
-      'Chuyển nhanh sang trang Hồ sơ để cập nhật thông tin trong phạm vi cho phép.',
+      'Chuyển nhanh sang iCheck hoặc Hồ sơ để thao tác tiếp khi cần.',
     ],
     wikiRoute: '/profile',
   },
@@ -232,10 +237,10 @@ export const SUPPORT_TOPICS_DATA: SupportTopicConfig[] = [
   {
     slug: 'about',
     navLabel: 'Về iKame',
-    eyebrow: 'Giới thiệu · Văn hoá · Hội nhập',
-    title: 'Về iKame & Hệ sinh thái My iKame',
+    eyebrow: 'Tầm nhìn · Sứ mệnh · Văn hoá & Con người',
+    title: 'Về iKame Global',
     tagline:
-      'Điểm bắt đầu mỗi ngày của một iKamer — nơi nắm trọn 6 Giá trị cốt lõi, không gian PeakView, lộ trình Newbie 4 bước và hệ sinh thái công cụ đồng bộ Platform SSO.',
+      'Câu chuyện từ 2014 đến hơn 4 tỷ lượt tải toàn cầu: Tầm nhìn, Sứ mệnh, 6 Giá trị cốt lõi, văn hoá con người iKame và ngôi nhà Peak View.',
     icon: Building2,
     toneBg: 'var(--info-bg)',
     toneFg: 'var(--info-fg)',
@@ -257,8 +262,8 @@ export const SUPPORT_TOPICS_DATA: SupportTopicConfig[] = [
       },
       {
         icon: Laptop,
-        title: 'Platform SSO & Không gian PeakView',
-        desc: 'Đăng nhập 1 lần Platform SSO (công bố 18/11/2026) xuyên suốt iGoal, iWiki, iCheck. Văn phòng PeakView gồm tầng 9 (2 phòng họp gồm Creative Space & sân khấu), tầng 10 (thư viện & iKame Games) và tầng 19.',
+        title: 'Platform SSO & Không gian Peak View (4 tầng)',
+        desc: 'Đăng nhập 1 lần Platform SSO (18/11/2026) xuyên suốt iGoal, iWiki, iCheck. Văn phòng Peak View gồm 8 phòng họp tại Tầng 9 (Creative Space, Autonomy Space, Recognition booth - Yellow), Tầng 10 (Passion, Think Big), Tầng 19 (Innovation) và Tầng 20 (Grow Everyday, Level Up).',
       },
     ],
     referenceTitle: 'Đầu mối hỗ trợ & Không gian văn phòng',
@@ -282,12 +287,12 @@ export const SUPPORT_TOPICS_DATA: SupportTopicConfig[] = [
         tag: 'Quan trọng',
       },
       {
-        title: 'Hướng dẫn không gian văn phòng PeakView (Tầng 9, 10, 19) & Quy định văn phòng',
-        desc: 'Phòng họp Creative Space, sân khấu tầng 9, thư viện tầng 10, Lost & Found (form Asana phản hồi 1–2 ngày).',
+        title: 'Hướng dẫn không gian văn phòng Peak View (Tầng 9, 10, 19, 20) & Quy định văn phòng',
+        desc: '8 phòng họp chuẩn Peak View (Creative Space, Autonomy Space, Passion, Think Big, Innovation, Grow Everyday, Level Up, Booth Yellow), thư viện & Lost & Found.',
         source: 'iWiki · My iKame',
         readTime: '3 phút đọc',
         to: '/iwiki?article=w-apps-launch',
-        tag: 'PeakView',
+        tag: 'Peak View',
       },
       {
         title: 'Bộ tiêu chuẩn phát triển ứng dụng Native trên My iKame (iKame App Kit)',
@@ -614,8 +619,8 @@ export const SUPPORT_TOPICS_DATA: SupportTopicConfig[] = [
         tag: 'Bảo mật IT',
       },
       {
-        title: 'Quy định văn phòng PeakView & Quy trình Lost & Found (21/08/2026)',
-        desc: 'Sử dụng không gian tầng 9/10/19, bảo quản tài sản chung và báo thất lạc đồ với Admin & Cleaning.',
+        title: 'Quy định văn phòng Peak View (Tầng 9, 10, 19, 20) & Quy trình Lost & Found',
+        desc: 'Sử dụng 8 phòng họp chuẩn Peak View, bảo quản tài sản chung và báo thất lạc đồ với Admin & Cleaning.',
         source: 'iWiki · My iKame',
         readTime: '3 phút đọc',
         to: '/iwiki?article=w-apps-launch',

@@ -1,4 +1,8 @@
 import homeShot from '../assets/screenshots/home.png';
+import aiAssistantShot from '../assets/screenshots/ai-assistant.png';
+import roomFinderShot from '../assets/screenshots/room-finder.png';
+import onboardingShot from '../assets/screenshots/onboarding-60d.png';
+import managerOverviewShot from '../assets/screenshots/manager-overview.png';
 import icheckMainShot from '../assets/screenshots/icheck-main.png';
 import icheckTeamShot from '../assets/screenshots/icheck-team.png';
 import igoalEksShot from '../assets/screenshots/igoal-eks.png';
@@ -26,12 +30,16 @@ export interface ProductMediaSet {
 }
 
 export const HOME_OVERVIEW_SHOT = homeShot;
+export const AI_ASSISTANT_SHOT = aiAssistantShot;
+export const ROOM_FINDER_SHOT = roomFinderShot;
+export const ONBOARDING_OVERVIEW_SHOT = onboardingShot;
+export const MANAGER_OVERVIEW_SHOT = managerOverviewShot;
 
 export const PRODUCT_MEDIA: Record<ProductBrandId, ProductMediaSet> = {
   icheck: {
     heroImage: icheckMainShot,
     heroCaption: 'Giao diện chấm công, quỹ phép & hiện diện đội ngũ trên iCheck',
-    bentoImages: [icheckTeamShot, calendarSyncShot],
+    bentoImages: [icheckTeamShot, roomFinderShot],
     tabImages: [icheckTeamShot, icheckMainShot, homeShot],
   },
   igoal: {
