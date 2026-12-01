@@ -1,0 +1,1 @@
+{"name":"my-ikame-showcase-video","private":true,"type":"module","scripts":{"render":"node render.mjs"},"devDependencies":{"playwright-core":"^1.50.0"}}

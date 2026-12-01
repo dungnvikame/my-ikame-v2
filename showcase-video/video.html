@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<title>My iKame — Showcase video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --orange: #F26522; --cta: #C2410C; --ink: #202124; --cream: #FFF6EE; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #111; overflow: hidden; }
+  body { font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif; }
+  /* Stage is always 1920x1080; preview mode scales it to fit the window. */
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--cream); transform-origin: 0 0; }
+  .abs { position: absolute; left: 0; top: 0; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+  #darkbg { position: absolute; inset: 0; background: #0E0E10; }
+  #darkglow { position: absolute; inset: 0;
+    background: radial-gradient(900px 600px at 50% 46%, rgba(242,101,34,.34), transparent 70%); }
+
+  /* 3D rig holding the app window */
+  #rig { position: absolute; inset: 0; perspective: 2600px; perspective-origin: 960px 470px; }
+  #tilt { position: absolute; inset: 0; transform-origin: 960px 470px; transform-style: preserve-3d; }
+  #win { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0;
+    border-radius: 22px; overflow: hidden; background: #F8F9FA;
+    box-shadow: 0 50px 120px -30px rgba(120,50,10,.38), 0 18px 40px -18px rgba(60,30,10,.25), 0 0 0 1px rgba(60,30,10,.08); }
+  #win img.L, #win .L { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; }
+  .strip { position: absolute; background-size: 1600px 900px; background-repeat: no-repeat; }
+  #ring { position: absolute; border: 3px solid var(--orange); border-radius: 18px;
+    box-shadow: 0 0 0 6px rgba(242,101,34,.18), 0 0 40px rgba(242,101,34,.45); }
+  #cursor { position: absolute; width: 34px; height: 34px; transform-origin: 4px 3px; z-index: 5;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+  #ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%;
+    border: 4px solid var(--orange); background: rgba(242,101,34,.16); z-index: 4; }
+
+  #fade { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; pointer-events: none; }
+
+  /* Captions */
+  .cap { position: absolute; left: 0; right: 0; top: 888px; text-align: center; font-weight: 800;
+    font-size: 64px; letter-spacing: -1.6px; line-height: 1.12; color: var(--ink); white-space: nowrap; }
+  .cap .w { display: inline-block; white-space: pre; will-change: transform, opacity; }
+  .cap .o { color: var(--orange); }
+  .cap.light { color: #fff; }
+  .sub { position: absolute; left: 0; right: 0; top: 974px; text-align: center; font-weight: 600;
+    font-size: 30px; color: #6B5B50; letter-spacing: -.3px; }
+  .sub.light { color: rgba(255,255,255,.72); }
+  .sub kbd { min-width: 0; padding: 0 12px 2px; margin: 0 6px; border-radius: 10px; box-shadow: 0 3px 0 #E7D5C8; transform: translateY(-2px); }
+  kbd { display: inline-block; min-width: 68px; padding: 2px 18px 6px; margin: 0 10px; border-radius: 16px;
+    background: #fff; border: 2px solid #E7D5C8; box-shadow: 0 6px 0 #E7D5C8; color: var(--cta);
+    font: inherit; transform: translateY(-4px); }
+
+  /* Intro */
+  .chip { position: absolute; padding: 16px 30px 18px; border-radius: 999px; background: #fff; font-weight: 700;
+    font-size: 34px; color: var(--ink); box-shadow: 0 16px 40px -14px rgba(120,50,10,.35), 0 0 0 1px rgba(60,30,10,.06);
+    white-space: nowrap; }
+  .chip i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 14px; transform: translateY(-2px); }
+  .big { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; letter-spacing: -3px; color: var(--ink); }
+  #mascot { position: absolute; width: 276px; height: 276px; left: 822px; }
+  #burst { position: absolute; left: 960px; top: 400px; width: 10px; height: 10px; margin: -5px; border-radius: 50%;
+    border: 6px solid var(--orange); }
+
+  /* AI side chips */
+  .src { position: absolute; padding: 14px 24px 15px; border-radius: 18px; background: #fff; font-weight: 700; font-size: 26px;
+    color: var(--ink); box-shadow: 0 18px 44px -16px rgba(120,50,10,.4), 0 0 0 1px rgba(60,30,10,.06); white-space: nowrap; }
+  .src b { color: #137333; margin-left: 10px; }
+  .src small { display: block; font-size: 18px; font-weight: 600; color: #7A6A5E; margin-top: 2px; }
+
+  /* Coverflow */
+  #flow { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 960px 470px; }
+  .card { position: absolute; left: 160px; top: 20px; width: 1600px; height: 900px; border-radius: 22px; overflow: hidden;
+    background: #F8F9FA; box-shadow: 0 50px 120px -30px rgba(120,50,10,.42), 0 0 0 1px rgba(60,30,10,.08); }
+  .card img { width: 100%; height: 100%; display: block; }
+  .card .dim { position: absolute; inset: 0; background: var(--cream); }
+  .pill { position: absolute; left: 0; right: 0; top: 52px; text-align: center; }
+  .pill span { display: inline-block; padding: 12px 30px 14px; border-radius: 999px; background: var(--ink); color: #fff;
+    font-weight: 700; font-size: 30px; letter-spacing: -.3px; }
+  .pill span b { color: #FFB27D; font-weight: 800; }
+
+  /* Outro */
+  #cta { position: absolute; left: 50%; top: 842px; padding: 26px 58px 30px; border-radius: 999px; color: #fff;
+    font-weight: 800; font-size: 44px; letter-spacing: -.6px; white-space: nowrap;
+    background: linear-gradient(100deg, #F26522, #FF9A3C); box-shadow: 0 24px 70px -10px rgba(242,101,34,.75); }
+  .trio { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-weight: 800; font-size: 62px;
+    letter-spacing: -1.4px; color: #fff; white-space: nowrap; }
+  .trio span { display: inline-block; margin: 0 20px; }
+  .trio .g { background: linear-gradient(100deg, #FF8A3D, #FFC27A); -webkit-background-clip: text; color: transparent; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1" style="width:900px;height:900px;background:#FFD2B0;left:-250px;top:-300px"></div>
+  <div class="blob" id="b2" style="width:800px;height:800px;background:#FFE3A8;left:1300px;top:500px"></div>
+  <div class="blob" id="b3" style="width:600px;height:600px;background:#FFC3C0;left:1200px;top:-250px;opacity:.6"></div>
+  <div id="darkbg"></div><div id="darkglow"></div>
+
+  <div id="intro" class="abs" style="width:1920px;height:1080px"></div>
+
+  <div id="rig"><div id="tilt"><div id="win">
+    <div id="layers"></div>
+    <div id="typecover" style="position:absolute;top:203px;height:26px;background:#fff"></div>
+    <div id="caret" style="position:absolute;top:206px;width:1.5px;height:19px;background:#202124"></div>
+    <div id="ring"></div>
+    <div id="ripple"></div>
+    <svg id="cursor" viewBox="0 0 34 34"><path d="M4 3 L4 27 L10.5 21 L15 31 L19.5 29 L15 19.5 L24 19.5 Z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+  </div></div></div>
+
+  <div id="flow"></div>
+  <div id="srcs"></div>
+  <div id="snow" class="abs" style="width:1920px;height:1080px;pointer-events:none"></div>
+  <div id="fade"></div>
+  <div id="pills"></div>
+  <div id="caps"></div>
+  <div class="sub" id="altsub">Một cú chạm trên thanh ứng dụng — hoặc phím tắt <kbd>Alt</kbd>+<kbd id="altn">1</kbd></div>
+  <div id="outro" class="abs" style="width:1920px;height:1080px"></div>
+</div>
+
+<script>
+/* ============================================================================
+ * My iKame showcase — deterministic timeline.
+ * Everything on screen is a pure function of time: window.renderAt(seconds).
+ * render.mjs steps through frames; opening this file directly plays it live.
+ * ========================================================================== */
+const DURATION = 57.3;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);                         // ease-out cubic
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const win2 = (t, a, b, fi = 0.35, fo = 0.3) => Math.min(p(t, a, a + fi), 1 - p(t, b - fo, b)); // fade in/out window
+
+/* ---------- Scene clock ---------- */
+const T = { intro: 0, home: 4.4, ai: 10.6, room: 20.4, sw: 25.8, apps: 31.4, flow: 39.0, dark: 42.9, noel: 47.2, outro: 51.8 };
+
+/* ---------- Window image layers ---------- */
+// Order = z-order (later on top).
+const SHOTS = ['home', 'checkin', 'cmd-open', 'cmd-typed', 'ai-think1', 'ai-done1', 'calendar', 'room-cards', 'room-matrix',
+  'icheck', 'igoal', 'feed', 'iwiki', 'launcher', 'apps', 'theme-menu', 'dark-menu', 'noel-menu', 'noel-home'];
+const WIPES = ['dark-menu', 'noel-menu'];
+const layers = {};
+for (const n of SHOTS) {
+  const im = new Image(); im.src = `assets/${n}.png`; im.className = 'L'; im.id = 'L-' + n;
+  $('layers').appendChild(im); layers[n] = im;
+}
+// Typing reveal: three clipped copies of the "typed" state over the "open" state.
+const typed = ['txt', 'btn', 'drop'].map((k) => {
+  const im = new Image(); im.src = 'assets/cmd-typed.png'; im.className = 'L'; $('layers').appendChild(im); return im;
+});
+// AI modal true-scroll: the chat scroll box is [391,162,818,558]; three captures taken 186px apart.
+const SB = { x: 391, y: 162, w: 818, h: 558, step: 186 };
+const scrollBox = document.createElement('div');
+scrollBox.className = 'strip';
+Object.assign(scrollBox.style, { left: SB.x + 'px', top: SB.y + 'px', width: SB.w + 'px', height: SB.h + 'px', overflow: 'hidden' });
+const scrollInner = document.createElement('div'); scrollInner.style.position = 'absolute'; scrollInner.style.left = 0; scrollInner.style.top = 0;
+[['ai-done1', 0, SB.h, 0], ['ai-done2', SB.h - SB.step, SB.step, SB.h], ['ai-done3', SB.h - SB.step, SB.step, SB.h + SB.step]].forEach(([n, srcY, h, dstY]) => {
+  const d = document.createElement('div'); d.className = 'strip';
+  Object.assign(d.style, { left: 0, top: dstY + 'px', width: SB.w + 'px', height: h + 'px',
+    backgroundImage: `url(assets/${n}.png)`, backgroundPosition: `${-SB.x}px ${-(SB.y + srcY)}px` });
+  scrollInner.appendChild(d);
+});
+scrollBox.appendChild(scrollInner); $('layers').appendChild(scrollBox);
+
+// Apps Hub true-scroll: content area below the topbar, right of the sidebar; one capture every 800px.
+const AB = { x: 256, y: 66, w: 1344, h: 834, ys: [0, 800, 1600, 2400, 3200, 3531] };
+const appsBox = document.createElement('div'); appsBox.className = 'strip';
+Object.assign(appsBox.style, { left: AB.x + 'px', top: AB.y + 'px', width: AB.w + 'px', height: AB.h + 'px', overflow: 'hidden' });
+const appsInner = document.createElement('div'); appsInner.style.position = 'absolute'; appsInner.style.left = 0; appsInner.style.top = 0;
+AB.ys.forEach((y, i) => {
+  const d = document.createElement('div'); d.className = 'strip';
+  Object.assign(d.style, { left: 0, top: y + 'px', width: AB.w + 'px', height: AB.h + 'px',
+    backgroundImage: `url(assets/apps-s${i}.png)`, backgroundPosition: `${-AB.x}px ${-AB.y}px` });
+  appsInner.appendChild(d);
+});
+appsBox.appendChild(appsInner); $('layers').appendChild(appsBox);
+
+/* ---------- Captions ---------- */
+const CAPS = [
+  { a: T.home + 0.5, b: T.home + 2.5, h: 'Mở ra là biết <o>hôm nay làm gì.</o>' },
+  { a: T.home + 2.5, b: T.home + 4.3, h: 'Chấm công. <o>Một chạm.</o>' },
+  { a: T.home + 4.3, b: T.ai, h: 'Việc, lịch, tin mới — <o>tự gom về một nơi.</o>' },
+  { a: T.ai + 0.1, b: T.ai + 2.7, h: 'Nhấn <kbd>/</kbd> và <o>nói một câu.</o>' },
+  { a: T.ai + 2.7, b: T.ai + 5.0, h: 'AI kiểm tra quỹ phép, <o>soi cả lịch họp.</o>' },
+  { a: T.ai + 5.0, b: T.ai + 7.6, h: 'Đơn điền sẵn. <o>Lịch trùng báo ngay.</o>' },
+  { a: T.ai + 7.6, b: T.room, h: 'Bạn chỉ cần bấm <o>Xác nhận.</o>' },
+  { a: T.room + 0.3, b: T.room + 2.6, h: 'Cần phòng họp? <o>Thấy ngay phòng trống.</o>' },
+  { a: T.room + 2.6, b: T.sw, h: 'Chọn giờ, chọn phòng — <o>xong trong 3 giây.</o>' },
+  { a: T.sw + 0.3, b: T.sw + 3.9, h: 'Đổi app nhanh như <o>đổi tab.</o>' },
+  { a: T.sw + 3.9, b: T.apps, h: '9 sản phẩm lõi, <o>cách một cú chạm.</o>' },
+  { a: T.apps + 0.2, b: T.apps + 2.7, h: 'Không chỉ là cổng vào. <o>Là cả một hệ sinh thái.</o>' },
+  { a: T.apps + 2.7, b: T.apps + 5.2, h: 'Sản phẩm lõi và công cụ AI <o>do iKamer tự xây.</o>' },
+  { a: T.apps + 5.2, b: T.flow, h: 'Ai cũng có thể <o>đưa app của mình lên.</o>' },
+  { a: T.flow + 0.3, b: T.dark, h: 'Văn hoá, gắn kết, đội ngũ — <o>chung một nhà.</o>' },
+  { a: T.dark + 2.1, b: T.noel + 0.4, h: 'Và đẹp cả khi <o>tắt đèn.</o>', light: true },
+  { a: T.noel + 0.9, b: T.outro - 0.1, h: 'Vào mùa lễ hội? <o>Bật Noel.</o>', light: true },
+];
+for (const c of CAPS) {
+  const el = document.createElement('div'); el.className = 'cap' + (c.light ? ' light' : '');
+  // Split into word spans, keeping <o>…</o> accent and <kbd> intact.
+  let html = '', accent = false;
+  c.h.split(/(<o>|<\/o>|<kbd>.*?<\/kbd>|\s+)/).filter(Boolean).forEach((tok) => {
+    if (tok === '<o>') accent = true; else if (tok === '</o>') accent = false;
+    else if (/^\s+$/.test(tok)) html += '<span class="w"> </span>';
+    else html += `<span class="w a${accent ? ' o' : ''}">${tok}</span>`;
+  });
+  el.innerHTML = html; $('caps').appendChild(el); c.el = el; c.words = [...el.querySelectorAll('.a')];
+}
+
+/* ---------- Intro ---------- */
+const CHIPS = [
+  ['iCheck', '#F26522', 250, 200], ['iGoal', '#10B981', 1420, 170], ['iWiki', '#0EA5E9', 140, 520], ['iCom', '#8B5CF6', 1560, 500],
+  ['ITPlatform', '#64748B', 330, 820], ['HRIS', '#E11D74', 1330, 840], ['Lịch họp', '#1967D2', 780, 130], ['Đề xuất', '#9A5200', 880, 900],
+].map(([name, color, x, y], i) => {
+  const el = document.createElement('div'); el.className = 'chip'; el.innerHTML = `<i style="background:${color}"></i>${name}`;
+  $('intro').appendChild(el); return { el, x, y, i };
+});
+$('intro').insertAdjacentHTML('beforeend', `
+  <div class="big" id="i1" style="top:420px;font-size:112px">8 công cụ. 8 tab.</div>
+  <div class="big" id="i2" style="top:560px;font-size:64px;letter-spacing:-1.5px;color:#8A7466">Mỗi. Buổi. Sáng.</div>
+  <div id="burst"></div>
+  <img id="mascot" src="assets/ikame-mascot.png" />
+  <div class="big" id="i3" style="top:560px;font-size:150px">My <span style="color:var(--orange)">iKame</span></div>
+  <div class="big" id="i4" style="top:760px;font-size:46px;letter-spacing:-.8px;font-weight:600;color:#5F5148">Một không gian duy nhất cho mọi hành trình tại iKame.</div>`);
+
+/* ---------- AI source chips ---------- */
+const SRCS = [
+  ['iCheck', 'Quỹ phép còn 2,5 ngày', 90, 300, 0.35], ['Google Calendar', 'Trùng 1 cuộc họp 14:00', 1490, 520, 0.8],
+].map(([n, s, x, y, d]) => {
+  const el = document.createElement('div'); el.className = 'src'; el.innerHTML = `${n}<b>✓</b><small>${s}</small>`;
+  Object.assign(el.style, { left: x + 'px', top: y + 'px' }); $('srcs').appendChild(el); return { el, d };
+});
+
+/* ---------- Coverflow ---------- */
+const FLOW = [
+  ['events', '<b>Sự kiện</b> · Đăng ký 1 chạm'], ['clubs', '<b>Câu lạc bộ</b> · Sống cùng đam mê'],
+  ['onboarding', '<b>Onboarding</b> · Hành trình 60 ngày'], ['manager', '<b>Quản lý</b> · Nhịp đội ngũ'],
+].map(([n, label]) => {
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<img src="assets/${n}.png" /><div class="dim"></div>`; $('flow').appendChild(card);
+  const pill = document.createElement('div'); pill.className = 'pill'; pill.innerHTML = `<span>${label}</span>`; $('pills').appendChild(pill);
+  return { card, dim: card.querySelector('.dim'), pill };
+});
+const FLOW_STEP = 0.78;
+
+/* ---------- Snow flakes (deterministic pseudo-random) ---------- */
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const FLAKES = Array.from({ length: 90 }, (_, i) => {
+  const el = document.createElement('i'); const size = 4 + rnd(i) * 9;
+  Object.assign(el.style, { position: 'absolute', left: 0, top: 0, width: size + 'px', height: size + 'px', borderRadius: '50%',
+    background: '#fff', opacity: 0.35 + rnd(i + 50) * 0.6, filter: size > 9 ? 'blur(1.5px)' : 'none' });
+  $('snow').appendChild(el);
+  return { el, x: rnd(i + 7) * 1920, y: rnd(i + 13) * 1160, v: 60 + size * 14, w: 0.6 + rnd(i + 21) * 1.2, ph: rnd(i + 3) * 6.28 };
+});
+
+/* ---------- Outro ---------- */
+$('outro').innerHTML = `
+  <img id="om" src="assets/ikame-mascot.png" style="position:absolute;left:822px;top:150px;width:276px;height:276px" />
+  <div class="big" id="o1" style="top:440px;font-size:170px;color:#fff">My <span style="color:#FF8A3D">iKame</span></div>
+  <div class="trio"><span id="t1">Đẹp hơn.</span><span id="t2">Thông minh hơn.</span><span id="t3" class="g">Mượt hơn.</span></div>
+  <div id="cta">Trải nghiệm ngay →</div>`;
+
+/* ---------- Camera: s = scale, (cx,cy) = window point placed at stage focus, rx/ry tilt ---------- */
+const FULL = { s: 0.86, cx: 800, cy: 450, rx: 0, ry: 0 };
+const CAM = [
+  { t: T.home, d: 0, s: 0.62, cx: 800, cy: 250, rx: 24, ry: -8 },
+  { t: T.home + 1.3, d: 1.3, ...FULL },
+  { t: T.home + 3.0, d: 1.0, s: 1.45, cx: 1020, cy: 150, rx: 0, ry: 0 },          // hero + check-in
+  { t: T.home + 5.2, d: 1.0, s: 1.12, cx: 800, cy: 330, rx: 2, ry: 0 },           // tasks + schedule
+  { t: T.ai + 0.9, d: 0.9, s: 1.3, cx: 800, cy: 240, rx: 0, ry: 0 },              // omni bar
+  { t: T.ai + 3.4, d: 0.8, s: 1.14, cx: 800, cy: 452, rx: 0, ry: 0 },             // AI modal
+  { t: T.ai + 9.0, d: 1.2, s: 1.24, cx: 830, cy: 500, rx: 0, ry: 0 },
+  { t: T.room + 0.9, d: 0.9, ...FULL, ry: 4 },
+  { t: T.room + 2.2, d: 0.9, s: 1.2, cx: 900, cy: 400, rx: 0, ry: 0 },            // booking modal
+  { t: T.room + 4.2, d: 1.0, s: 1.42, cx: 900, cy: 510, rx: 0, ry: 0 },           // hour matrix
+  { t: T.sw + 0.9, d: 0.9, s: 0.9, cx: 800, cy: 432, rx: 0, ry: 0 },             // app switcher
+  { t: T.sw + 4.7, d: 0.7, s: 1.25, cx: 1230, cy: 240, rx: 0, ry: 0 },            // launcher
+  { t: T.apps + 0.9, d: 0.9, s: 0.98, cx: 840, cy: 440, rx: 0, ry: 0 },           // Apps Hub
+  { t: T.dark, d: 0, s: 0.86, cx: 800, cy: 450, rx: 0, ry: 0 },
+  { t: T.dark + 1.3, d: 0.8, s: 1.3, cx: 1240, cy: 215, rx: 0, ry: 0 },           // theme menu
+  { t: T.dark + 3.4, d: 0.9, s: 0.92, cx: 800, cy: 440, rx: 0, ry: 0 },           // dark reveal
+  { t: T.noel + 0.5, d: 0.7, s: 1.3, cx: 1240, cy: 215, rx: 0, ry: 0 },
+  { t: T.noel + 3.0, d: 1.0, s: 0.92, cx: 800, cy: 440, rx: 3, ry: -4 },          // noel reveal
+];
+function camAt(t) {
+  let cur = CAM[0];
+  for (let i = 1; i < CAM.length; i++) {
+    const k = CAM[i]; if (t < k.t - k.d) break;
+    const e = k.d === 0 ? 1 : eio(p(t, k.t - k.d, k.t));
+    cur = { s: lerp(cur.s, k.s, e), cx: lerp(cur.cx, k.cx, e), cy: lerp(cur.cy, k.cy, e), rx: lerp(cur.rx, k.rx, e), ry: lerp(cur.ry, k.ry, e) };
+  }
+  return cur;
+}
+
+/* ---------- Cursor path (window coordinates) and clicks ---------- */
+const CUR = [
+  { t: T.home + 2.2, d: 0, x: 900, y: 420 },
+  { t: T.home + 3.2, d: 0.9, x: 1352, y: 150 },   // "Chấm công ngay"
+  { t: T.home + 5.4, d: 1.1, x: 1050, y: 420 },
+  { t: T.ai + 0.6, d: 0.6, x: 1010, y: 318 },
+  { t: T.ai + 2.6, d: 0.5, x: 1396, y: 222 },     // "Hỏi AI"
+  { t: T.ai + 7.6, d: 0, x: 900, y: 420 },
+  { t: T.ai + 8.5, d: 0.8, x: 1092, y: 566 },     // "Xác nhận gửi"
+  { t: T.room + 1.6, d: 0, x: 760, y: 560 },
+  { t: T.room + 2.9, d: 0.9, x: 1052, y: 428 },   // "Bảng giờ"
+  { t: T.room + 4.4, d: 1.0, x: 968, y: 518 },    // picked cell
+  { t: T.sw + 0.95, d: 0.75, x: 680, y: 36 },     // iCheck pill
+  { t: T.sw + 1.65, d: 0.4, x: 771, y: 36 },      // iGoal
+  { t: T.sw + 2.35, d: 0.4, x: 857, y: 36 },      // iCom
+  { t: T.sw + 3.05, d: 0.4, x: 942, y: 36 },      // iWiki
+  { t: T.sw + 4.0, d: 0.7, x: 1521, y: 36 },      // launcher
+  { t: T.sw + 5.3, d: 0.8, x: 1380, y: 393 },     // "Khám phá Kho ứng dụng"
+  { t: T.dark + 0.3, d: 0, x: 1100, y: 420 },
+  { t: T.dark + 1.0, d: 0.7, x: 1479, y: 36 },    // theme button
+  { t: T.dark + 1.85, d: 0.6, x: 1376, y: 130 },  // "Tối"
+  { t: T.noel + 0.75, d: 0.6, x: 1451, y: 130 },  // "Noel"
+];
+const SW = [1.0, 1.7, 2.4, 3.1].map((d) => T.sw + d);   // topbar pill clicks
+const CLICKS = [T.home + 3.35, T.ai + 2.72, T.ai + 8.65, T.room + 3.05, ...SW, T.sw + 4.1, T.sw + 5.42, T.dark + 1.1, T.dark + 1.9, T.noel + 0.8];
+const CUR_ON = [[T.home + 2.2, T.home + 6.0], [T.ai + 0.2, T.ai + 3.0], [T.ai + 7.6, T.ai + 9.6], [T.room + 1.6, T.apps + 0.5], [T.dark + 0.3, T.noel + 1.9]];
+function curAt(t) {
+  let cur = CUR[0];
+  for (let i = 1; i < CUR.length; i++) {
+    const k = CUR[i]; if (t < k.t - k.d) break;
+    const e = k.d === 0 ? 1 : eio(p(t, k.t - k.d, k.t));
+    cur = { x: lerp(cur.x, k.x, e), y: lerp(cur.y, k.y, e) };
+  }
+  return cur;
+}
+
+const setOp = (el, o) => { el.style.opacity = o; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+const TYPE_A = T.ai + 1.0, TYPE_B = T.ai + 2.45, ENTER = T.ai + 2.75, DONE = T.ai + 3.9;
+
+/* ============================== RENDER ============================== */
+window.renderAt = function (t) {
+  t = clamp(t, 0, DURATION);
+
+  /* Background */
+  const darkK = eio(p(t, T.dark + 1.9, T.dark + 2.8));
+  setOp($('darkbg'), darkK);
+  setOp($('darkglow'), eo(p(t, T.outro - 0.2, T.outro + 1.0)));
+  $('b1').style.transform = `translate(${Math.sin(t * 0.35) * 120}px, ${Math.cos(t * 0.28) * 80}px)`;
+  $('b2').style.transform = `translate(${Math.cos(t * 0.3) * 140}px, ${Math.sin(t * 0.33) * 90}px)`;
+  $('b3').style.transform = `translate(${Math.sin(t * 0.22 + 1) * 100}px, ${Math.cos(t * 0.4) * 70}px)`;
+
+  /* ---------- Intro ---------- */
+  const inIntro = t < T.home + 0.6;
+  $('intro').style.display = inIntro ? 'block' : 'none';
+  if (inIntro) {
+    const gather = eio(p(t, 2.0, 2.65));
+    for (const c of CHIPS) {
+      const a = back(p(t, 0.1 + c.i * 0.07, 0.6 + c.i * 0.07));
+      const fx = c.x + Math.sin(t * 1.3 + c.i * 1.7) * 16, fy = c.y + Math.cos(t * 1.1 + c.i * 2.3) * 14;
+      const x = lerp(fx, 900, gather), y = lerp(fy, 380, gather);
+      c.el.style.transform = `translate(${x}px, ${y}px) scale(${a * (1 - gather)}) rotate(${Math.sin(t + c.i) * 4}deg)`;
+      setOp(c.el, a > 0 ? 1 - gather * gather : 0);
+    }
+    const k1 = eo(p(t, 0.35, 0.8)), out1 = p(t, 1.95, 2.3);
+    $('i1').style.transform = `translateY(${(1 - k1) * 40}px) scale(${lerp(1, 0.86, out1)})`; setOp($('i1'), k1 * (1 - out1));
+    const k2 = eo(p(t, 0.95, 1.35));
+    $('i2').style.transform = `translateY(${(1 - k2) * 30}px)`; setOp($('i2'), k2 * (1 - out1));
+    const m = back(p(t, 2.5, 3.1)), leave = eio(p(t, T.home - 0.15, T.home + 0.5));
+    $('mascot').style.top = '230px';
+    $('mascot').style.transform = `translateY(${-leave * 160 + Math.sin(t * 2.2) * 6}px) scale(${m * (1 - leave * 0.3)}) rotate(${(1 - m) * -20}deg)`;
+    setOp($('mascot'), p(t, 2.5, 2.6) * (1 - leave));
+    const bu = p(t, 2.55, 3.3);
+    $('burst').style.transform = `scale(${1 + eo(bu) * 90})`; $('burst').style.borderWidth = `${6 * (1 - bu) / (1 + eo(bu) * 30) + 0.05}px`;
+    setOp($('burst'), bu > 0 && bu < 1 ? 1 - bu : 0);
+    const k3 = eo(p(t, 2.75, 3.3));
+    $('i3').style.transform = `translateY(${(1 - k3) * 50 - leave * 120}px)`; setOp($('i3'), k3 * (1 - leave));
+    const k4 = eo(p(t, 3.15, 3.7));
+    $('i4').style.transform = `translateY(${(1 - k4) * 30 - leave * 90}px)`; setOp($('i4'), k4 * (1 - leave));
+  }
+
+  /* ---------- App window ---------- */
+  const winOn = (t >= T.home - 0.05 && t < T.flow + 0.5) || (t >= T.dark - 0.5 && t < T.outro + 0.5);
+  $('rig').style.display = winOn ? 'block' : 'none';
+  if (winOn) {
+    const c = camAt(t);
+    let ty = 0, op = 1;
+    if (t < T.home + 1.3) { const k = eo(p(t, T.home, T.home + 1.2)); ty = (1 - k) * 760; op = p(t, T.home, T.home + 0.4); }
+    if (t > T.flow - 0.2 && t < T.dark - 0.6) { const k = eio(p(t, T.flow - 0.2, T.flow + 0.45)); ty = k * 900; op = 1 - k; }
+    if (t >= T.dark - 0.5 && t < T.dark + 0.6) { const k = eo(p(t, T.dark - 0.45, T.dark + 0.4)); ty = (1 - k) * 900; op = k; }
+    if (t > T.outro - 0.2) { const k = eio(p(t, T.outro - 0.2, T.outro + 0.45)); op = 1 - k; c.s *= 1 + k * 0.12; }
+    $('tilt').style.transform = `translateY(${ty}px) rotateX(${c.rx}deg) rotateY(${c.ry}deg)`;
+    $('win').style.transform = `translate(${960 - c.cx * c.s}px, ${466 - c.cy * c.s}px) scale(${c.s})`;
+    setOp($('win'), op);
+    // In the dark scene the window needs a warm glow to separate it from the dark backdrop.
+    $('win').style.boxShadow = darkK > 0.5
+      ? '0 0 0 1px rgba(255,255,255,.14), 0 40px 160px -10px rgba(242,101,34,.5), 0 0 90px -20px rgba(255,154,60,.35)' : '';
+
+    // Which screenshot states are visible
+    const o = {}; SHOTS.forEach((n) => (o[n] = 0));
+    let typeK = 0, scrollOn = 0, scrollY = 0;
+    if (t < T.ai) { o.home = 1; o.checkin = p(t, T.home + 3.4, T.home + 3.6); }
+    else if (t < T.room) {
+      o.home = 1;
+      o['cmd-open'] = p(t, T.ai + 0.65, T.ai + 0.85);
+      typeK = p(t, TYPE_A, TYPE_B);
+      o['ai-think1'] = p(t, ENTER, ENTER + 0.22);
+      o['ai-done1'] = p(t, DONE, DONE + 0.2);
+      scrollOn = t >= DONE + 0.2 ? 1 : 0;
+      scrollY = eio(p(t, T.ai + 5.1, T.ai + 6.3)) * SB.step + eio(p(t, T.ai + 6.5, T.ai + 7.6)) * SB.step;
+    } else if (t < T.sw) {
+      o.calendar = 1;
+      o['room-cards'] = p(t, T.room + 1.0, T.room + 1.25);
+      o['room-matrix'] = p(t, T.room + 3.08, T.room + 3.3);
+    } else if (t < T.dark - 0.5) {
+      // App switcher -> launcher -> Apps Hub
+      const k = 1 - p(t, T.sw + 0.1, T.sw + 0.4);
+      o.home = 1; o.calendar = o['room-cards'] = o['room-matrix'] = k;
+      ['icheck', 'igoal', 'feed', 'iwiki'].forEach((n, i) => (o[n] = p(t, SW[i] + 0.02, SW[i] + 0.12)));
+      o.launcher = p(t, T.sw + 4.12, T.sw + 4.3);
+      o.apps = p(t, T.apps, T.apps + 0.2);
+    } else {
+      o.home = 1;
+      o['theme-menu'] = p(t, T.dark + 1.12, T.dark + 1.28);
+      o['noel-home'] = p(t, T.noel + 1.9, T.noel + 2.25);
+    }
+    SHOTS.forEach((n) => { if (!WIPES.includes(n)) setOp(layers[n], o[n]); });
+
+    // Apps Hub scroll: hero -> native products -> business suite -> iKamer-built tools -> "build yours"
+    const a0 = T.apps;
+    const appsY = 560 * eio(p(t, a0 + 1.3, a0 + 2.3)) + 730 * eio(p(t, a0 + 2.9, a0 + 3.9)) + 1050 * eio(p(t, a0 + 4.4, a0 + 5.5)) + 1191 * eio(p(t, a0 + 6.0, a0 + 7.2));
+    setOp(appsBox, t >= a0 + 0.2 && t < T.dark - 0.5 ? 1 : 0);
+    appsInner.style.transform = `translateY(${-appsY}px)`;
+
+    // Typing reveal (only while the command bar is open, before the modal covers it)
+    const typing = t >= TYPE_A && t < ENTER + 0.25;
+    const chars = Math.floor(typeK * 44) / 44;                       // step per character
+    // Whole input row comes from the "typed" state; a white cover hides the characters not typed yet.
+    typed[0].style.clipPath = `inset(190px 260px ${900 - 238}px 380px)`;
+    const tx = 426 + chars * 296;
+    Object.assign($('typecover').style, { left: tx + 'px', width: (770 - tx) + 'px' });
+    setOp($('typecover'), typing && typeK > 0 && typeK < 1 ? 1 : 0);
+    $('caret').style.left = tx + 'px';
+    setOp($('caret'), typing && typeK > 0 && t < ENTER ? 1 : 0);
+    typed[1].style.clipPath = `inset(190px 150px ${900 - 238}px 1340px)`;
+    typed[2].style.clipPath = `inset(240px 150px 0 380px)`;
+    typed.forEach((im) => setOp(im, typing && typeK > 0 ? 1 : 0));
+
+    setOp(scrollBox, scrollOn && t < T.room ? 1 : 0);
+    scrollInner.style.transform = `translateY(${-scrollY}px)`;
+
+    // Dark-mode circular wipe from the theme toggle (window coords 1478,32)
+    const wipe = eio(p(t, T.dark + 1.9, T.dark + 2.8));
+    layers['dark-menu'].style.clipPath = `circle(${wipe * 1900}px at 1376px 126px)`;
+    setOp(layers['dark-menu'], t >= T.dark - 0.5 && wipe > 0 ? 1 : 0);
+    const wipe2 = eio(p(t, T.noel + 0.8, T.noel + 1.7));
+    layers['noel-menu'].style.clipPath = `circle(${wipe2 * 1900}px at 1451px 126px)`;
+    setOp(layers['noel-menu'], t >= T.dark - 0.5 && wipe2 > 0 ? 1 : 0);
+
+    // Highlight ring
+    let ring = null;
+    if (t >= T.home + 4.5 && t < T.ai - 0.2) ring = [356, 336, 772, 350, win2(t, T.home + 4.5, T.ai - 0.2)];
+    if (t >= T.ai + 5.5 && t < T.ai + 7.4) ring = null;
+    if (t >= T.room + 4.9 && t < T.sw - 0.2) ring = [926, 500, 84, 38, win2(t, T.room + 4.9, T.sw - 0.2) * (0.7 + 0.3 * Math.sin(t * 9))];
+    if (ring) { Object.assign($('ring').style, { left: ring[0] + 'px', top: ring[1] + 'px', width: ring[2] + 'px', height: ring[3] + 'px' }); }
+    setOp($('ring'), ring ? ring[4] : 0);
+
+    // Cursor + click ripple
+    const cu = curAt(t);
+    const on = CUR_ON.some(([a, b]) => t >= a && t < b);
+    let press = 1, rip = -1;
+    for (const ck of CLICKS) { const k = p(t, ck - 0.12, ck + 0.12); if (k > 0 && k < 1) press = 1 - Math.sin(k * Math.PI) * 0.22; const r = p(t, ck, ck + 0.5); if (r > 0 && r < 1) rip = r; }
+    $('cursor').style.transform = `translate(${cu.x}px, ${cu.y}px) scale(${press / c.s * 1.25})`;
+    setOp($('cursor'), on ? 1 : 0);
+    $('ripple').style.transform = `translate(${cu.x}px, ${cu.y}px) scale(${rip < 0 ? 0 : (0.3 + eo(rip) * 0.9) / c.s})`;
+    setOp($('ripple'), rip < 0 ? 0 : 1 - rip);
+  }
+
+  /* ---------- AI source chips ---------- */
+  for (const s of SRCS) {
+    const a = T.ai + 3.0 + s.d, k = back(p(t, a, a + 0.45)), out = p(t, T.ai + 7.3, T.ai + 7.7);
+    s.el.style.transform = `translateY(${Math.sin(t * 1.6 + s.d * 5) * 7}px) scale(${k})`;
+    setOp(s.el, t >= a ? 1 - out : 0);
+  }
+
+  /* ---------- Coverflow ---------- */
+  const flowOn = t >= T.flow && t < T.dark + 0.2;
+  $('flow').style.display = $('pills').style.display = flowOn ? 'block' : 'none';
+  if (flowOn) {
+    const lt = t - T.flow - 0.35;
+    const idx = Math.floor(lt / FLOW_STEP), fr = (lt / FLOW_STEP) - idx;
+    const pos = clamp(idx + eio(clamp((fr - 0.45) / 0.55)), -1, FLOW.length - 1 + 0.001) ;
+    const enter = eo(p(t, T.flow, T.flow + 0.7)), exit = eio(p(t, T.dark - 0.45, T.dark + 0.1));
+    FLOW.forEach((f, i) => {
+      const d = i - pos, ad = Math.abs(d);
+      const x = d * 1180 - Math.sign(d) * Math.min(ad, 1) * 60;
+      const sc = lerp(0.68, 0.5, Math.min(ad, 1)) * lerp(0.9, 1, enter) * (1 - exit * 0.15);
+      f.card.style.transform = `translate(${x}px, ${(1 - enter) * 500 + exit * -80}px) rotateY(${clamp(-d, -1, 1) * 38}deg) scale(${sc})`;
+      f.card.style.zIndex = 100 - Math.round(ad * 10);
+      setOp(f.card, ad > 2.2 ? 0 : enter * (1 - exit));
+      setOp(f.dim, Math.min(ad, 1) * 0.55);
+      const pk = 1 - clamp(ad * 2.2);
+      f.pill.style.transform = `translateY(${(1 - pk) * (d > 0 ? 24 : -24)}px)`;
+      setOp(f.pill, pk * enter * (1 - exit));
+    });
+  }
+
+  /* ---------- Shortcut hint under the switcher caption ---------- */
+  const altOn = t >= T.sw + 0.5 && t < T.sw + 3.9;
+  $('altsub').style.display = altOn ? 'block' : 'none';
+  if (altOn) {
+    const hit = SW.filter((c) => t >= c);
+    const last = hit.length ? hit[hit.length - 1] : -9;
+    $('altn').textContent = 1 + hit.length;
+    $('altn').style.transform = `translateY(-2px) scale(${1 + Math.sin(p(t, last, last + 0.25) * Math.PI) * 0.25})`;
+    $('altsub').style.opacity = Math.min(p(t, T.sw + 0.5, T.sw + 0.9), 1 - p(t, T.sw + 3.6, T.sw + 3.9));
+  }
+
+  /* ---------- Snow (Noel) ---------- */
+  const snowK = p(t, T.noel + 1.0, T.noel + 2.0);
+  $('snow').style.display = snowK > 0 ? 'block' : 'none';
+  if (snowK > 0) {
+    $('snow').style.opacity = snowK * 0.9;
+    FLAKES.forEach((f) => {
+      const y = ((f.y + (t - T.noel) * f.v) % 1160) - 40, x = f.x + Math.sin(t * f.w + f.ph) * 26;
+      f.el.style.transform = `translate(${x}px, ${y}px)`;
+    });
+  }
+
+  /* ---------- Bottom fade (keeps captions readable over zoomed UI) ---------- */
+  const fadeOn = t >= T.home && t < T.outro;
+  const fc = darkK > 0.5 ? '14,14,16' : '255,246,238';
+  $('fade').style.background = `linear-gradient(to bottom, rgba(${fc},0), rgba(${fc},.96) 42%, rgba(${fc},1))`;
+  setOp($('fade'), fadeOn ? Math.min(p(t, T.home + 0.3, T.home + 0.9), 1 - p(t, T.outro - 0.3, T.outro)) : 0);
+
+  /* ---------- Captions ---------- */
+  for (const c of CAPS) {
+    const on = t >= c.a - 0.05 && t < c.b;
+    c.el.style.display = on ? 'block' : 'none';
+    if (!on) continue;
+    const out = eo(p(t, c.b - 0.28, c.b));
+    c.words.forEach((w, i) => {
+      const k = eo(p(t, c.a + i * 0.055, c.a + 0.42 + i * 0.055));
+      w.style.transform = `translateY(${(1 - k) * 38 - out * 22}px)`;
+      w.style.opacity = k * (1 - out);
+    });
+  }
+
+  /* ---------- Outro ---------- */
+  const outOn = t >= T.outro - 0.1;
+  $('outro').style.display = outOn ? 'block' : 'none';
+  if (outOn) {
+    const lt = t - T.outro;
+    const m = back(p(lt, 0.35, 0.95));
+    $('om').style.transform = `translateY(${Math.sin(t * 2.2) * 8}px) scale(${m}) rotate(${(1 - m) * -25}deg)`; setOp($('om'), p(lt, 0.35, 0.45));
+    const k1 = eo(p(lt, 0.6, 1.2)); $('o1').style.transform = `translateY(${(1 - k1) * 60}px)`; setOp($('o1'), k1);
+    ['t1', 't2', 't3'].forEach((id, i) => {
+      const k = back(p(lt, 1.35 + i * 0.42, 1.8 + i * 0.42));
+      $(id).style.transform = `translateY(${(1 - k) * 30}px) scale(${lerp(0.8, 1, k)})`; setOp($(id), p(lt, 1.35 + i * 0.42, 1.55 + i * 0.42));
+    });
+    const kc = back(p(lt, 2.9, 3.45)), pulse = 1 + Math.sin(Math.max(0, lt - 3.5) * 5) * 0.025;
+    $('cta').style.transform = `translateX(-50%) scale(${kc * pulse})`; setOp($('cta'), p(lt, 2.9, 3.05));
+    setOp($('outro'), 1);
+  }
+};
+
+/* ---------- Ready signal + live preview ---------- */
+const imgs = [...document.images];
+window.ready = Promise.all([document.fonts.ready, ...imgs.map((im) => im.decode().catch(() => {}))]).then(() => document.fonts.load('800 64px "Plus Jakarta Sans"', 'ắ'));
+window.DURATION = DURATION;
+if (!new URLSearchParams(location.search).has('render')) {
+  const fit = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  window.ready.then(() => {
+    const start = +(new URLSearchParams(location.search).get('t') || 0); const t0 = performance.now();
+    const loop = () => { renderAt((start + (performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); }; loop();
+  });
+}
+</script>
+</body>
+</html>
