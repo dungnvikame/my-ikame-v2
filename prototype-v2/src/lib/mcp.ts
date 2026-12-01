@@ -86,6 +86,45 @@ export const INITIAL_MCP_SERVERS: McpServerStatus[] = [
  */
 export function buildThinkingPreview(prompt: string): { label: string; source: string }[] {
   const q = prompt.normalize('NFC').toLowerCase().trim();
+  if (
+    q.includes('ikamehow') ||
+    q.includes('giá trị cốt lõi') ||
+    q.includes('ngọn lửa chung') ||
+    q.includes('nghĩ lớn') ||
+    q.includes('sáng tạo – cải tiến') ||
+    q.includes('trao quyền – tự chủ') ||
+    q.includes('tôn trọng') ||
+    q.includes('khát khao nâng tầm')
+  ) {
+    return [
+      { label: 'Tra cứu Bộ 6 Giá trị cốt lõi & khung đánh giá iKameHOW trên iWiki…', source: 'iWiki · P&OD' },
+      { label: 'Đối chiếu tiêu chí Checkpoint & Feedback 360 trên iGoal…', source: 'iGoal' },
+    ];
+  }
+  if (
+    q.includes('60 ngày') ||
+    q.includes('thành viên mới') ||
+    q.includes('nhân sự mới') ||
+    q.includes('newbie') ||
+    q.includes('onboarding') ||
+    q.includes('hội nhập')
+  ) {
+    return [
+      { label: 'Đọc Cẩm nang Newbie & Lộ trình hội nhập 60 ngày trên iWiki…', source: 'iWiki · My iKame' },
+      { label: 'Kiểm tra khoá Orientation 4 phần & lịch iKame Unlocked…', source: 'P&OD · iCom' },
+    ];
+  }
+  if (q.includes('learning pioneer') || q.includes('học phí') || q.includes('learn & share') || q.includes('đào tạo')) {
+    return [
+      { label: 'Tra cứu Chính sách Đào tạo & Learning Pioneer 2026 trên iWiki…', source: 'iWiki · L&D' },
+      { label: 'Kiểm tra lịch chuỗi Learn & Share trên iCom…', source: 'iCom' },
+    ];
+  }
+  if (q.includes('peak view') || q.includes('peakview') || q.includes('4 tầng')) {
+    return [
+      { label: 'Đọc Sổ tay văn phòng Peak View (Tầng 9, 10, 19, 20) trên iWiki…', source: 'iWiki · My iKame' },
+    ];
+  }
   if (q.includes('nghỉ phép') || q.includes('xin nghỉ')) {
     return [
       { label: 'Kiểm tra quỹ phép năm trên iCheck…', source: 'iCheck' },
@@ -176,8 +215,40 @@ export function routeAiPrompt(params: {
   }
 
   // 1. Distinguish Policy / Knowledge Question vs Action Request
+  const isCoreValueOrHowQuestion =
+    q.includes('ikamehow') ||
+    q.includes('giá trị cốt lõi') ||
+    q.includes('ngọn lửa chung') ||
+    q.includes('on fire together') ||
+    q.includes('nghĩ lớn') ||
+    q.includes('think big') ||
+    q.includes('sáng tạo – cải tiến') ||
+    q.includes('sáng tạo - cải tiến') ||
+    q.includes('trao quyền – tự chủ') ||
+    q.includes('trao quyền - tự chủ') ||
+    q.includes('autonomy') ||
+    (q.includes('tôn trọng') && q.includes('giá trị')) ||
+    q.includes('khát khao nâng tầm') ||
+    q.includes('level-up');
+
+  const isOnboardingQuestion =
+    q.includes('60 ngày') ||
+    q.includes('thành viên mới') ||
+    q.includes('nhân sự mới') ||
+    q.includes('newbie') ||
+    q.includes('onboarding') ||
+    q.includes('hội nhập') ||
+    q.includes('tuần đầu');
+
+  const isPeakViewGuideQuestion =
+    (q.includes('peak view') || q.includes('peakview') || q.includes('tiện ích văn phòng') || q.includes('4 tầng')) &&
+    !q.includes('đặt phòng');
+
   const isPolicyQuestion =
-    (q.includes('chính sách') ||
+    (isCoreValueOrHowQuestion ||
+      isOnboardingQuestion ||
+      isPeakViewGuideQuestion ||
+      q.includes('chính sách') ||
       q.includes('quy định') ||
       q.includes('bảo hiểm') ||
       q.includes('phúc lợi') ||
@@ -196,6 +267,7 @@ export function routeAiPrompt(params: {
       q.includes('bao nhiêu ngày') ||
       q.includes('thế nào') ||
       q.includes('như thế nào') ||
+      q.includes('ra sao') ||
       q.includes('cách tính') ||
       q.includes('hướng dẫn') ||
       q.includes('được nghỉ')) &&
@@ -204,13 +276,14 @@ export function routeAiPrompt(params: {
     !q.includes('đăng ký') &&
     !q.includes('xin nghỉ');
 
-  // 2. "Hôm nay tôi cần làm gì?"
+  // 2. "Hôm nay tôi cần làm gì?" (avoid hijacking Newbie / Onboarding questions!)
   if (
-    q.includes('hôm nay') ||
-    q.includes('cần làm gì') ||
-    q.includes('ưu tiên') ||
-    q.includes('việc hôm nay') ||
-    q.includes('bản tin sáng')
+    !isOnboardingQuestion &&
+    (q.includes('hôm nay') ||
+      q.includes('cần làm gì') ||
+      q.includes('ưu tiên') ||
+      q.includes('việc hôm nay') ||
+      q.includes('bản tin sáng'))
   ) {
     const degraded = servers.filter((s) => s.status !== 'connected');
     return {
@@ -246,6 +319,217 @@ export function routeAiPrompt(params: {
         text: 'Hệ thống **iWiki** đang tạm gián đoạn kết nối nên mình chưa thể trích dẫn chính xác quy định lúc này. Bạn vui lòng thử lại sau ít phút hoặc liên hệ trực tiếp đội ngũ P&OD.',
         sources: ['iWiki · Đang bảo trì'],
         warningNote: 'Kết nối iWiki tạm thời gián đoạn.',
+      };
+    }
+
+    if (isCoreValueOrHowQuestion) {
+      // Specific per-Core-Value detailed breakdown for all 6 values
+      const valueGuides: {
+        match: boolean;
+        vi: string;
+        en: string;
+        room: string;
+        essence: string;
+        behaviors: string[];
+        tip: string;
+      }[] = [
+        {
+          match: q.includes('ngọn lửa chung') || q.includes('on fire together'),
+          vi: 'Ngọn lửa chung',
+          en: 'On Fire Together',
+          room: 'Phòng họp Passion · Tầng 10',
+          essence:
+            'Tinh thần đặt mục tiêu chung của team & công ty lên trên cái tôi cá nhân, chủ động tiếp sức cho đồng đội và hành động quyết liệt tới cùng.',
+          behaviors: [
+            '**Đồng lòng khi có việc khó:** Chủ động hỗ trợ chéo giữa các nhóm (Product, Tech, Art, UA, P&OD) khi sản phẩm gặp mốc gấp thay vì tách biệt phần việc.',
+            '**Truyền năng lượng tích cực:** Ghi nhận đóng góp của đồng đội (qua Kudos trên iCom, Feedback 360), giữ tinh thần xây dựng ngay cả khi đối mặt áp lực.',
+            '**Cam kết tới kết quả cuối:** Không chỉ dừng ở "xong phần mình", mà theo sát để mục tiêu chung của team thực sự về đích.',
+          ],
+          tip: 'Trong kỳ Checkpoint trên iGoal, bạn hãy trích dẫn 1–2 tình huống cụ thể bạn đã phối hợp liên phòng ban hoặc hỗ trợ đồng đội tháo gỡ nút thắt chung.',
+        },
+        {
+          match: q.includes('nghĩ lớn') || q.includes('think big'),
+          vi: 'Nghĩ lớn',
+          en: 'Think Big',
+          room: 'Phòng họp Think Big · Tầng 10',
+          essence:
+            'Lấy cảm hứng từ những mục tiêu lớn đầy thách thức (BHAGs), chủ động đặt tiêu chuẩn cao hơn vùng an toàn và dám thử sai có học hỏi.',
+          behaviors: [
+            '**Đặt mục tiêu vượt ngưỡng an toàn:** Khi thiết lập My EKS kỳ 6 tháng, dám nhận bài toán có tác động lớn tới người dùng toàn cầu thay vì chỉ chọn mục tiêu dễ đạt.',
+            '**Dám đề xuất giải pháp mới:** Nhìn bài toán ở quy mô hệ thống và dài hạn, sẵn sàng thử nghiệm nhanh, đo lường bằng dữ liệu và rút kinh nghiệm thẳng thắn.',
+            '**Không chấp nhận mức "vừa đủ":** Liên tục nâng chuẩn chất lượng sản phẩm để đạt tiêu chuẩn cạnh tranh quốc tế.',
+          ],
+          tip: 'Khi tự đánh giá iKameHOW, hãy nêu rõ một mục tiêu đầy thách thức bạn đã dám nhận, cách bạn đo lường rủi ro và bài học rút ra dù thành công hay chưa trọn vẹn.',
+        },
+        {
+          match: q.includes('sáng tạo') || q.includes('cải tiến') || q.includes('innovation'),
+          vi: 'Sáng tạo – Cải tiến',
+          en: 'Innovation',
+          room: 'Phòng họp Innovation · Tầng 19',
+          essence:
+            'Đổi mới liên tục từ những cải tiến nhỏ mỗi ngày đến các ý tưởng đột phá, ứng dụng công nghệ và AI để tạo lợi thế cạnh tranh bền vững.',
+          behaviors: [
+            '**Tối ưu cách làm hiện tại:** Chủ động phát hiện điểm nghẽn lặp đi lặp lại trong quy trình và đề xuất giải pháp rút ngắn thời gian / nâng chất lượng.',
+            '**Ứng dụng AI thực chiến:** Tận dụng công cụ AI, tự động hoá hoặc chia sẻ sáng kiến mới trong chuỗi Learn & Share và AI & Vibe Coding Guild.',
+            '**Tạo trải nghiệm khác biệt:** Luôn đặt câu hỏi *"Có cách nào làm tốt hơn và thú vị hơn cho người dùng không?"* trước khi chốt phương án.',
+          ],
+          tip: 'Ghi lại số liệu trước – sau khi cải tiến (ví dụ: giảm thời gian xử lý, tăng hiệu suất hoặc chất lượng trải nghiệm) để minh chứng thuyết phục trong iKameHOW.',
+        },
+        {
+          match: q.includes('trao quyền') || q.includes('tự chủ') || q.includes('autonomy'),
+          vi: 'Trao quyền – Tự chủ',
+          en: 'Autonomy',
+          room: 'Autonomy Space · Tầng 9',
+          essence:
+            'Chủ động làm chủ công việc từ đầu đến cuối (ownership), tự tìm kiếm nguồn lực giải quyết vấn đề và minh bạch tiến độ mà không cần nhắc nhở.',
+          behaviors: [
+            '**Làm chủ mục tiêu cá nhân:** Tự theo dõi My EKS, chủ động cập nhật Báo cáo Check-in đúng hạn trên iGoal và báo sớm rủi ro kèm phương án đề xuất.',
+            '**Chủ động tìm lời giải:** Trước khi đẩy vấn đề lên quản lý, đã tự tra cứu iWiki, trao đổi các bên liên quan và chuẩn bị sẵn 2–3 lựa chọn.',
+            '**Trao quyền đi kèm trách nhiệm:** Nếu ở vai trò lead/quản lý, biết giao quyền rõ ràng, tin tưởng đồng đội và chỉ can thiệp gỡ vướng đúng lúc.',
+          ],
+          tip: 'Minh chứng mạnh nhất cho Tự chủ là chuỗi Check-in đều đặn trên iGoal và các đầu việc bạn tự dẫn dắt trọn vẹn từ phát hiện vấn đề đến bàn giao.',
+        },
+        {
+          match: q.includes('tôn trọng') || q.includes('respect'),
+          vi: 'Tôn trọng',
+          en: 'Respect',
+          room: 'Recognition Booth · Tầng 9',
+          essence:
+            'Xem con người là tài sản quý giá nhất — lắng nghe đa chiều, phản hồi thẳng thắn trên tinh thần xây dựng và tôn trọng thời gian, cam kết của đồng đội.',
+          behaviors: [
+            '**Phản hồi văn minh theo mẫu EARN:** Góp ý thẳng vào hành động và tác động thực tế trong Feedback 360 & 1:1, tuyệt đối không công kích cá nhân.',
+            '**Tôn trọng cam kết & thời gian chung:** Đúng giờ họp, chuẩn bị kỹ agenda, phản hồi rõ ràng và giữ đúng deadline đã hẹn với đồng đội.',
+            '**Lắng nghe & ghi nhận công bằng:** Trân trọng ý tưởng khác biệt từ cả thành viên mới lẫn senior, kịp thời cảm ơn những đóng góp thầm lặng.',
+          ],
+          tip: 'Chất lượng những góp ý bạn viết cho đồng đội trong kỳ Feedback 360 ẩn danh (theo cấu trúc EARN) cũng là biểu hiện rất rõ của giá trị Tôn trọng.',
+        },
+        {
+          match: q.includes('nâng tầm') || q.includes('level-up') || q.includes('grow everyday'),
+          vi: 'Khát khao Nâng tầm',
+          en: 'Level-up · Grow Everyday',
+          room: 'Level Up & Grow Everyday · Tầng 20',
+          essence:
+            'Không dừng lại ở vùng an toàn hiện tại — mỗi ngày học thêm một kỹ năng mới, nâng chuẩn năng lực bản thân và chia sẻ để cả đội ngũ cùng lớn lên.',
+          behaviors: [
+            '**Chủ động học hỏi theo IDP:** Xây dựng kế hoạch phát triển cá nhân, tận dụng chính sách tài trợ 30%–100% học phí hoặc tham gia Learn & Share Làm chủ AI.',
+            '**Biến phản hồi thành bước tiến:** Tiếp thu góp ý sau mỗi kỳ Checkpoint / 1:1 và chứng minh sự tiến bộ rõ rệt ở chu kỳ tiếp theo.',
+            '**Lan toả tri thức (Grow Your Team):** Đóng góp bài viết chuẩn lên iWiki, làm Buddy/Mentor hoặc tích điểm chương trình Learning Pioneer 2026.',
+          ],
+          tip: 'Đừng quên gắn các chứng chỉ, bài chia sẻ nội bộ hoặc tiến độ nhóm mục tiêu **Grow Yourself** trên iGoal làm minh chứng cho giá trị này.',
+        },
+      ];
+
+      const specificValue = valueGuides.find((v) => v.match);
+      if (specificValue) {
+        return {
+          id,
+          role: 'assistant',
+          timestamp: nowStr,
+          durationLabel: '0,9 giây',
+          steps: [
+            { id: 'st-cv1', label: `Tra cứu tiêu chí "${specificValue.vi}" trong khung iKameHOW trên iWiki`, source: 'iWiki · P&OD', detail: 'Khớp 98%', status: 'done' },
+            { id: 'st-cv2', label: 'Đối chiếu cách chấm 30% iKameHOW trong Performance Checkpoint', source: 'iGoal · Checkpoint', status: 'done' },
+          ],
+          text: `Giá trị **${specificValue.vi} (${specificValue.en})** trong khung đánh giá **iKameHOW (chiếm 30% Rating Checkpoint)**:\n\n**Tinh thần cốt lõi:** ${specificValue.essence}\n\n**Biểu hiện cụ thể được ghi nhận (mức 3–5 sao):**\n• ${specificValue.behaviors[0]}\n• ${specificValue.behaviors[1]}\n• ${specificValue.behaviors[2]}\n\n**Gợi ý chuẩn bị minh chứng:** ${specificValue.tip}\n\n*Góc văn hoá Peak View: Giá trị này cũng là tên gọi của **${specificValue.room}**.*`,
+          sources: ['iWiki · 6 Giá trị cốt lõi & iKameHOW', 'iGoal · Cẩm nang Performance Checkpoint'],
+          clarification: {
+            question: 'Bạn muốn xem tiếp nội dung nào liên quan đến iKameHOW?',
+            options: [
+              { label: 'Tổng quan cả 6 Giá trị trong iKameHOW', sub: 'Công thức 70% WHAT / 30% HOW', prompt: '6 Giá trị cốt lõi của iKame được áp dụng trong đánh giá iKameHOW thế nào?' },
+              { label: 'Quy trình Checkpoint 5 bước & EARN', sub: 'Cách viết tự đánh giá & Feedback 360', prompt: 'Hướng dẫn tôi thực hiện Tự đánh giá và Feedback 360' },
+              { label: `Đặt phòng họp Peak View`, sub: specificValue.room, prompt: 'Đặt phòng họp chiều nay lúc 15:00' },
+            ],
+          },
+        };
+      }
+
+      // Overview of ALL 6 Core Values in iKameHOW
+      return {
+        id,
+        role: 'assistant',
+        timestamp: nowStr,
+        durationLabel: '1,0 giây',
+        steps: [
+          { id: 'st-how1', label: 'Tra cứu tài liệu "6 Giá trị cốt lõi & Khung đánh giá iKameHOW" trên iWiki', source: 'iWiki · P&OD', detail: 'Khớp 99%', status: 'done' },
+          { id: 'st-how2', label: 'Đối chiếu quy định Rating 70/30 của Performance Checkpoint trên iGoal', source: 'iGoal', status: 'done' },
+        ],
+        text: `Trong hệ thống đánh giá **Performance Checkpoint** (2 kỳ/năm vào **tháng 6 & tháng 12** trên iGoal), **6 Giá trị cốt lõi** được đánh giá trực tiếp qua trụ cột **iKameHOW**:\n\n• **Tỷ trọng minh bạch:** Rating tổng (1–5 sao) = **70% iKameWHAT** *(kết quả & tác động thực tế từ My EKS)* + **30% iKameHOW** *(cách làm việc theo 6 Giá trị cốt lõi)*.\n• **Ngưỡng bắt buộc cho mức xuất sắc:** Để đạt mức **4–5 sao**, iKamer bắt buộc đạt \`iKameHOW ≥ 3\` — khẳng định văn hoá *"làm đúng cách quan trọng không kém kết quả"*.\n• **6 Giá trị được soi chiếu qua hành vi thực tế:**\n  1. **Ngọn lửa chung** *(On Fire Together)* — Đồng lòng vì mục tiêu chung, chủ động tiếp sức đồng đội.\n  2. **Nghĩ lớn** *(Think Big)* — Dám đặt mục tiêu thách thức (BHAGs), bước ra khỏi vùng an toàn.\n  3. **Sáng tạo – Cải tiến** *(Innovation)* — Đổi mới mỗi ngày, ứng dụng AI & tối ưu trải nghiệm.\n  4. **Trao quyền – Tự chủ** *(Autonomy)* — Làm chủ công việc trọn vẹn, chủ động tìm lời giải.\n  5. **Tôn trọng** *(Respect)* — Lắng nghe đa chiều, góp ý văn minh theo mẫu EARN.\n  6. **Khát khao Nâng tầm** *(Level-up)* — Học hỏi không ngừng theo tinh thần *Grow Yourself – Grow Your Team – Grow iKame*.\n\n• **Cách đánh giá khách quan:** Kết hợp giữa **Tự đánh giá** (có AI Nhận xét), **Feedback 360 ẩn danh (mẫu EARN)** từ đồng đội và **Đối thoại 1:1 với Quản lý**.\n• **Đầu mối P&OD:** Đỗ Ngọc Anh (\`anhdn@ikameglobal.com\`).`,
+        sources: ['iWiki · 6 Giá trị cốt lõi & iKameHOW', 'iWiki · Cẩm nang Performance Checkpoint'],
+        clarification: {
+          question: 'Bạn muốn đi sâu vào giá trị nào hoặc xem quy trình Checkpoint?',
+          options: [
+            { label: 'Ngọn lửa chung (On Fire Together)', sub: 'Biểu hiện & cách ghi minh chứng', prompt: 'Giá trị "Ngọn lửa chung" (On Fire Together) thể hiện thế nào trong đánh giá iKameHOW?' },
+            { label: 'Trao quyền – Tự chủ (Autonomy)', sub: 'Biểu hiện & cách ghi minh chứng', prompt: 'Giá trị "Trao quyền – Tự chủ" (Autonomy) thể hiện thế nào trong đánh giá iKameHOW?' },
+            { label: 'Quy trình Checkpoint 5 bước & EARN', sub: 'Chuẩn bị tự đánh giá cuối kỳ', prompt: 'Hướng dẫn tôi thực hiện Tự đánh giá và Feedback 360' },
+          ],
+        },
+      };
+    }
+
+    if (isOnboardingQuestion) {
+      return {
+        id,
+        role: 'assistant',
+        timestamp: nowStr,
+        durationLabel: '1,0 giây',
+        steps: [
+          { id: 'st-onb1', label: 'Đọc "Checklist Newbie 4 bước & Lộ trình 60 ngày" trên iWiki', source: 'iWiki · My iKame', detail: 'Khớp 99%', status: 'done' },
+          { id: 'st-onb2', label: 'Kiểm tra khoá Orientation 4 phần & lịch kết nối iKame Unlocked', source: 'P&OD · iCom', status: 'done' },
+        ],
+        text: `Thành viên mới gia nhập iKame sẽ đi qua **Lộ trình Hội nhập 60 ngày gồm 4 cột mốc rõ ràng** (luôn có **Buddy** & Quản lý trực tiếp đồng hành):\n\n• **Mốc 1 · Tuần 1 (Kết nối team & công ty):** Kích hoạt tài khoản **Platform SSO**, làm quen đồng đội & Buddy, cài đặt công cụ chuẩn (iCheck, Slack, FortiClient VPN) và hoàn thành **khoá Orientation 4 phần + Quiz** *(Công ty · Đãi ngộ · Quy trình/Chính sách · Văn hoá)*.\n• **Mốc 2 · Ngày 15 – 30 (Kết nối công việc & công cụ):** Thiết lập mục tiêu **My EKS Onboarding** trên iGoal, tra cứu kho tài liệu **iWiki** của phòng ban và tham gia buổi giao lưu **iKame Unlocked** cùng đại gia đình iKame tại sân khấu tầng 9 Peak View.\n• **Mốc 3 · Ngày 31 – 45 (Thể hiện năng lực qua kết quả cụ thể):** Chủ động triển khai đầu việc thực tế, thực hiện Check-in tiến độ với Quản lý và nhận phản hồi sớm để điều chỉnh kịp thời.\n• **Mốc 4 · Ngày 46 – 60 (Hoà nhập & Review thử việc):** Tổng kết kết quả 60 ngày theo khung **iKameWHAT & iKameHOW**, đối thoại 1:1 cùng Quản lý và chính thức bước vào hành trình phát triển tự chủ.\n\n*Lưu ý nhỏ: Trong thời gian thử việc, bạn vẫn được hưởng trợ cấp ăn trưa **1.000.000đ/tháng**, tối đa **2 ngày phép** và **50%** chi phí Company Trip.*`,
+        sources: ['iWiki · Checklist Newbie 4 bước & Orientation', 'My iKame · Hành trình 60 ngày'],
+        clarification: {
+          question: 'Bạn muốn xem thêm hướng dẫn nào cho thành viên mới?',
+          options: [
+            { label: 'Không gian 4 tầng & 8 phòng họp Peak View', sub: 'Tầng 9, 10, 19, 20 · 36 Hoàng Cầu', prompt: 'Hướng dẫn không gian văn phòng Peak View 4 tầng và 8 phòng họp' },
+            { label: '6 Giá trị cốt lõi trong iKameHOW', sub: 'Nền tảng văn hoá người iKame', prompt: '6 Giá trị cốt lõi của iKame được áp dụng trong đánh giá iKameHOW thế nào?' },
+            { label: 'Chính sách bảo mật IT & VPN', sub: 'FortiClient VPN, 2FA & an toàn AI', prompt: 'Công ty có cho phép sử dụng Tailscale hoặc AnyDesk không?' },
+          ],
+        },
+      };
+    }
+
+    if (isPeakViewGuideQuestion) {
+      return {
+        id,
+        role: 'assistant',
+        timestamp: nowStr,
+        durationLabel: '0,8 giây',
+        steps: [
+          { id: 'st-pv', label: 'Tra cứu "Sổ tay văn phòng Peak View (Tầng 9, 10, 19, 20)" trên iWiki', source: 'iWiki · My iKame', status: 'done' },
+        ],
+        text: `Hướng dẫn nhanh ngôi nhà chung **Peak View (36 Hoàng Cầu, Đống Đa, Hà Nội)** gồm **4 tầng & 8 phòng họp** mang tên các giá trị văn hoá iKame:\n\n• **Tầng 9 (Nhịp đập cộng đồng):** Sân khấu iKame (tổ chức Mentor’s Day, iKame Connect, iKame Unlocked), Pantry & 3 phòng: **Creative Space (15 chỗ)**, **Autonomy Space (40 chỗ)**, **Recognition Booth - Yellow (4 chỗ)**.\n• **Tầng 10 (Thư viện & Giải trí):** Thư viện iKame, khu iKame Games & 2 phòng: **Passion (10 chỗ)**, **Think Big (30 chỗ)**.\n• **Tầng 19 (Không gian sáng tạo):** Khu làm việc mở & phòng **Innovation (12 chỗ)**.\n• **Tầng 20 (Không gian mở rộng):** 2 phòng họp lớn **Grow Everyday (24 chỗ)** và **Level Up (28 chỗ)**.\n\n• **Quy định nhanh:** Dùng dép công ty trong văn phòng, giữ gọn phòng họp sau khi dùng; nếu thất lạc đồ, gửi báo qua **form Lost & Found trên Asana** (Admin & Cleaning phản hồi trong 1–2 ngày).`,
+        sources: ['iWiki · Hướng dẫn không gian Peak View', 'Google Calendar · 8 phòng họp Peak View'],
+        clarification: {
+          question: 'Bạn có muốn đặt nhanh một phòng họp tại Peak View không?',
+          options: [
+            { label: 'Đặt phòng họp chiều nay (15:00)', sub: 'Lọc phòng trống 4 tầng Peak View', prompt: 'Đặt phòng họp chiều nay lúc 15:00' },
+            { label: 'Đặt phòng 1:1 sáng mai', sub: 'Recognition Booth - Yellow (4 chỗ)', prompt: 'Đặt phòng họp sáng mai 1:1' },
+          ],
+        },
+      };
+    }
+
+    if (q.includes('iwiki ai') || q.includes('3 chế độ') || (q.includes('đóng góp bài viết') && q.includes('iwiki'))) {
+      if (q.includes('đóng góp bài viết') || q.includes('viết bài')) {
+        return {
+          id,
+          role: 'assistant',
+          timestamp: nowStr,
+          durationLabel: '0,9 giây',
+          steps: [{ id: 'st-wkc', label: 'Tra cứu hướng dẫn đóng góp bài viết chuẩn trên iWiki', source: 'iWiki · My iKame', status: 'done' }],
+          text: `Quy trình **4 bước đóng góp bài viết chuẩn lên iWiki** để lan toả tri thức & tích điểm **Learning Pioneer 2026**:\n\n• **Bước 1 — Chọn bài học có giá trị lặp lại:** Post-mortem dự án, playbook sản phẩm, hướng dẫn công cụ, mẹo AI hoặc quy trình mới.\n• **Bước 2 — Soạn nháp nhanh cùng iWiki AI Pro:** Mở mục **Bài viết của tôi** trên iWiki, tải ghi chú thô để iWiki AI Pro gợi ý dàn ý mạch lạc trong 1 phút.\n• **Bước 3 — Gắn đúng 1 trong 7 Thư mục công ty:** My iKame · P&OD · Technology · iKame Apps · iKame Games · Finance & Accounting · Legal & Compliance.\n• **Bước 4 — Xuất bản & Ghi nhận:** Khi xuất bản, bài viết lập tức trở thành nguồn trích dẫn chuẩn cho iWiki AI và được ghi nhận điểm vào **Learning Board (Learning Pioneer 2026)**.`,
+          sources: ['iWiki · Hướng dẫn đóng góp tri thức', 'iWiki · Learning Pioneer 2026'],
+        };
+      }
+      return {
+        id,
+        role: 'assistant',
+        timestamp: nowStr,
+        durationLabel: '0,9 giây',
+        steps: [{ id: 'st-wkai', label: 'Đọc Sổ tay dùng iWiki AI đa chế độ (Nhanh · Tư duy · Pro)', source: 'iWiki · Technology', status: 'done' }],
+        text: `**iWiki AI** tích hợp 3 chế độ chuyên biệt (mọi câu trả lời đều kèm link về bài viết gốc đã xuất bản):\n\n• **Chế độ Nhanh (<3 giây):** Tra cứu chính sách, ngày phép, biểu mẫu hay quy định cụ thể.\n• **Chế độ Tư duy:** Tổng hợp & đối chiếu chéo nhiều bài viết từ các Thư mục khác nhau (ví dụ P&OD + Finance + Legal).\n• **Chế độ Pro:** Đọc sâu tài liệu dài bạn tải lên, tóm tắt điểm cốt lõi và gợi ý dàn ý để viết bài chia sẻ mới trên iWiki.\n\n*Lưu ý bảo mật (06/11/2026): Không dán API key, secret token, file \`.env\` hay PII vào công cụ AI.*`,
+        sources: ['iWiki · Hướng dẫn dùng iWiki AI đa chế độ', 'iWiki · Chính sách Bảo mật IT'],
       };
     }
 
@@ -861,8 +1145,8 @@ export function routeAiPrompt(params: {
     );
   }
 
-  // 14. IT TICKET
-  if (q.includes('ticket') || q.includes('request') || q.includes('it') || q.includes('thiết bị') || q.includes('màn hình')) {
+  // 14. IT TICKET (use word boundary for "it" so unrelated words never trigger IT ticket)
+  if (q.includes('ticket') || q.includes('itplatform') || q.includes('it platform') || /\bit\b/.test(q) || q.includes('thiết bị') || q.includes('màn hình') || q.includes('laptop')) {
     return makeProposal(
       {
         server: 'ITPlatform',
