@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AiActionProposal,
   AiMessage,
@@ -29,7 +29,7 @@ import {
   PEOPLE,
 } from '../data/mockData';
 import { buildTodayItems } from '../lib/ranking';
-import { INITIAL_MCP_SERVERS, routeAiPrompt } from '../lib/mcp';
+import { buildThinkingPreview, INITIAL_MCP_SERVERS, routeAiPrompt } from '../lib/mcp';
 import { DEFAULT_QUICK_ACTION_IDS } from '../lib/quickActions';
 import { CustomWorkspaceApp, INITIAL_CUSTOM_APPS } from '../lib/workspaceApps';
 import { ClubItem, INITIAL_CLUBS } from '../lib/clubsData';
@@ -222,9 +222,13 @@ interface AppContextValue {
   mcpServers: McpServerStatus[];
   cycleMcpStatus: (serverId: string) => void;
   aiMessages: AiMessage[];
+  aiThinking: { active: boolean; steps: { label: string; source: string; done: boolean }[] };
+  stopAiThinking: () => void;
   sendAiMessage: (prompt: string) => void;
   approveAiProposal: (messageId: string, updatedFields: Record<string, string>) => void;
   cancelAiProposal: (messageId: string) => void;
+  withdrawAiProposal: (messageId: string) => void;
+  rateAiMessage: (messageId: string, rating: 'up' | 'down') => void;
   resetAiChat: () => void;
   agentMetrics: AgentMetrics;
   recentSearches: string[];
@@ -429,6 +433,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // MCP & AI Assistant
   const [mcpServers, setMcpServers] = useState<McpServerStatus[]>(INITIAL_MCP_SERVERS);
+  const [aiThinking, setAiThinking] = useState<{
+    active: boolean;
+    steps: { label: string; source: string; done: boolean }[];
+  }>({ active: false, steps: [] });
+  const aiTimersRef = useRef<number[]>([]);
   const [aiMessages, setAiMessages] = useState<AiMessage[]>([
     {
       id: 'ai-welcome',
@@ -1813,10 +1822,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [pushToast]
   );
 
+  const clearAiTimers = useCallback(() => {
+    aiTimersRef.current.forEach((t) => window.clearTimeout(t));
+    aiTimersRef.current = [];
+  }, []);
+
+  const stopAiThinking = useCallback(() => {
+    clearAiTimers();
+    setAiThinking({ active: false, steps: [] });
+    pushToast({ title: 'Đã dừng xử lý yêu cầu', tone: 'info' });
+  }, [clearAiTimers, pushToast]);
+
   const sendAiMessage = useCallback(
     (prompt: string) => {
       const trimmed = prompt.trim();
       if (!trimmed) return;
+      clearAiTimers();
+
       const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       const userMsg: AiMessage = {
         id: `u-${Date.now()}`,
@@ -1837,9 +1859,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         teamMembers,
         knowledgeDocs: KNOWLEDGE_DOCS,
       });
-      setAiMessages((prev) => [...prev, userMsg, reply]);
+
+      setAiMessages((prev) => [...prev, userMsg]);
+
+      const previewSteps = buildThinkingPreview(trimmed);
+      setAiThinking({
+        active: true,
+        steps: previewSteps.map((s) => ({ ...s, done: false })),
+      });
+
+      if (previewSteps.length >= 2) {
+        const t1 = window.setTimeout(() => {
+          setAiThinking((prev) => ({
+            ...prev,
+            steps: prev.steps.map((s, idx) => (idx === 0 ? { ...s, done: true } : s)),
+          }));
+        }, 320);
+        aiTimersRef.current.push(t1);
+      }
+
+      const totalDelay = previewSteps.length >= 2 ? 720 : 420;
+      const tDone = window.setTimeout(() => {
+        setAiThinking({ active: false, steps: [] });
+        setAiMessages((prev) => [...prev, reply]);
+      }, totalDelay);
+      aiTimersRef.current.push(tDone);
     },
-    [lens, currentPerson, todayItems, mcpServers, posts, events, objectives, requests, teamMembers]
+    [clearAiTimers, lens, currentPerson, todayItems, mcpServers, posts, events, objectives, requests, teamMembers]
   );
 
   const openAiWithPrompt = useCallback(
@@ -1861,34 +1907,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const receiptId = `IKM-${Math.floor(1000 + Math.random() * 8999)}`;
       const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       const dur = 12 + Math.floor(Math.random() * 11);
-
-      setAiMessages((prev) =>
-        prev.map((m) => {
-          if (m.id !== messageId || !m.actionProposal) return m;
-          return {
-            ...m,
-            actionProposal: {
-              ...m.actionProposal,
-              fields: m.actionProposal.fields.map((f) => ({
-                ...f,
-                value: updatedFields[f.key] ?? f.value,
-              })),
-              status: 'approved',
-              receiptId,
-              executedAt: nowStr,
-              durationSec: dur,
-            },
-          };
-        })
-      );
+      const createdRequestId = `req-${Date.now()}`;
 
       // Mutate real app state so MyRequests / Manager / Objectives stay in sync
+      let didCreateReq = false;
       if (
         prop.server === 'iCheck' ||
         prop.server === 'ITPlatform' ||
         prop.server === 'iRequest' ||
         prop.server === 'Google Calendar'
       ) {
+        didCreateReq = true;
         const reqType: WorkRequest['type'] =
           prop.tool === 'Đơn nghỉ phép' || prop.tool === 'create_leave_request'
             ? 'Nghỉ phép'
@@ -1904,7 +1933,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         const isRoomBooking = reqType === 'Đặt phòng họp';
         const newReq: WorkRequest = {
-          id: `req-${Date.now()}`,
+          id: createdRequestId,
           personId: currentPerson.id,
           personName: currentPerson.name,
           type: reqType,
@@ -1942,6 +1971,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         );
       }
 
+      setAiMessages((prev) =>
+        prev.map((m) => {
+          if (m.id !== messageId || !m.actionProposal) return m;
+          return {
+            ...m,
+            multiStepPlan: m.multiStepPlan?.map((st) =>
+              st.step === 2 ? { ...st, status: 'done', detail: `Đã gửi thành công · Mã ${receiptId}` } : st
+            ),
+            actionProposal: {
+              ...m.actionProposal,
+              fields: m.actionProposal.fields.map((f) => ({
+                ...f,
+                value: updatedFields[f.key] ?? f.value,
+              })),
+              status: 'approved',
+              receiptId,
+              executedAt: nowStr,
+              durationSec: dur,
+              createdRequestId: didCreateReq ? createdRequestId : undefined,
+            },
+          };
+        })
+      );
+
       setAgentMetrics((prev) => ({
         tasksCompleted: prev.tasksCompleted + 1,
         avgSecondsToReceipt: Math.round((prev.avgSecondsToReceipt + dur) / 2),
@@ -1957,8 +2010,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         priority: 'transactional',
         title: `Đã gửi ${prop.title} (${receiptId})`,
         body: `Đã chuyển trực tiếp sang ${prop.server} để xử lý.`,
-        actionRoute: '/my-requests',
-        actionLabel: 'Xem đề xuất',
+        actionRoute: prop.sourceRoute || '/my-requests',
+        actionLabel: prop.sourceRouteLabel || 'Xem đề xuất',
         source: prop.server,
       });
 
@@ -1981,7 +2034,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   }, []);
 
+  const withdrawAiProposal = useCallback(
+    (messageId: string) => {
+      const targetMsg = aiMessages.find((m) => m.id === messageId);
+      const prop = targetMsg?.actionProposal;
+      if (!prop || prop.status !== 'approved') return;
+
+      if (prop.createdRequestId) {
+        setRequests((prev) => prev.filter((r) => r.id !== prop.createdRequestId));
+      }
+
+      setAiMessages((prev) =>
+        prev.map((m) =>
+          m.id === messageId && m.actionProposal
+            ? { ...m, actionProposal: { ...m.actionProposal, status: 'withdrawn' } }
+            : m
+        )
+      );
+
+      pushToast({
+        title: `Đã thu hồi ${prop.title}`,
+        description: `Mã ${prop.receiptId} đã được huỷ trên ${prop.server}.`,
+        tone: 'info',
+      });
+    },
+    [aiMessages, pushToast]
+  );
+
+  const rateAiMessage = useCallback(
+    (messageId: string, rating: 'up' | 'down') => {
+      setAiMessages((prev) =>
+        prev.map((m) => (m.id === messageId ? { ...m, feedback: m.feedback === rating ? undefined : rating } : m))
+      );
+      pushToast({
+        title: rating === 'up' ? 'Cảm ơn đánh giá của bạn!' : 'Đã ghi nhận góp ý để cải thiện Trợ lý AI',
+        tone: 'info',
+      });
+    },
+    [pushToast]
+  );
+
   const resetAiChat = useCallback(() => {
+    clearAiTimers();
+    setAiThinking({ active: false, steps: [] });
     setAiMessages([
       {
         id: `ai-reset-${Date.now()}`,
@@ -1991,7 +2086,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         sources: ['Trợ lý AI My iKame'],
       },
     ]);
-  }, []);
+  }, [clearAiTimers]);
 
   const addRecentSearch = useCallback((q: string) => {
     const trimmed = q.trim();
@@ -2099,9 +2194,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     mcpServers,
     cycleMcpStatus,
     aiMessages,
+    aiThinking,
+    stopAiThinking,
     sendAiMessage,
     approveAiProposal,
     cancelAiProposal,
+    withdrawAiProposal,
+    rateAiMessage,
     resetAiChat,
     agentMetrics,
     recentSearches,

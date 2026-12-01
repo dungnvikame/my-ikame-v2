@@ -44,7 +44,7 @@ export const EventsPage: React.FC = () => {
   const [dateLabel, setDateLabel] = useState('Thứ 6, 12/12/2026');
   const [timeLabel, setTimeLabel] = useState('15:00 – 17:00');
   const [format, setFormat] = useState<'Trực tiếp' | 'Online' | 'Hybrid'>('Hybrid');
-  const [location, setLocation] = useState('Hội trường Tầng 5 & Google Meet');
+  const [location, setLocation] = useState('Autonomy Space (9th) · Tầng 9 & Google Meet');
   const [capacity, setCapacity] = useState(80);
 
   const visibleEvents = useMemo(

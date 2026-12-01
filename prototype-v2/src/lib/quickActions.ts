@@ -1,5 +1,6 @@
 // Customizable Quick Actions catalog & per-person defaults
-export type QuickActionCategory = 'Phổ biến' | 'Chấm công & Đơn từ' | 'Công việc & AI' | 'Văn hoá & Công cụ';
+// Every operational Quick Action switches straight to its native app & opens the manual form directly.
+export type QuickActionCategory = 'Phổ biến' | 'Chấm công & Đơn từ' | 'Công việc & Mục tiêu' | 'Văn hoá & Công cụ';
 
 export interface QuickActionDef {
   id: string;
@@ -33,7 +34,7 @@ export interface QuickActionDef {
 }
 
 export const QUICK_ACTIONS_CATALOG: QuickActionDef[] = [
-  // 6 Phổ biến (Popular actions requested)
+  // 6 Phổ biến — điều hướng thẳng sang công cụ & mở form nghiệp vụ thủ công
   {
     id: 'qa-leave',
     label: 'Xin nghỉ phép',
@@ -41,8 +42,8 @@ export const QUICK_ACTIONS_CATALOG: QuickActionDef[] = [
     iconKey: 'plane',
     accentBg: 'var(--info-bg)',
     accentFg: 'var(--info-fg)',
-    kind: 'ai',
-    aiPrompt: 'Xin nghỉ phép năm ngày thứ 6',
+    kind: 'route',
+    route: '/icheck?action=leave',
   },
   {
     id: 'qa-room',
@@ -51,8 +52,8 @@ export const QUICK_ACTIONS_CATALOG: QuickActionDef[] = [
     iconKey: 'door',
     accentBg: 'var(--info-bg)',
     accentFg: 'var(--info-fg)',
-    kind: 'ai',
-    aiPrompt: 'Đặt phòng họp chiều nay',
+    kind: 'route',
+    route: '/calendar?action=book-room',
   },
   {
     id: 'qa-weekly-report',
@@ -61,8 +62,8 @@ export const QUICK_ACTIONS_CATALOG: QuickActionDef[] = [
     iconKey: 'filePen',
     accentBg: 'var(--brand-primary-subtle)',
     accentFg: 'var(--brand-primary-fg)',
-    kind: 'ai',
-    aiPrompt: 'Viết báo cáo tuần này',
+    kind: 'route',
+    route: '/igoal/my-eks?action=weekly-report',
   },
   {
     id: 'qa-kudos',
@@ -91,11 +92,11 @@ export const QUICK_ACTIONS_CATALOG: QuickActionDef[] = [
     iconKey: 'calendarClock',
     accentBg: 'var(--warning-bg)',
     accentFg: 'var(--warning-fg)',
-    kind: 'ai',
-    aiPrompt: 'Xin đi muộn 60 phút ngày mai',
+    kind: 'route',
+    route: '/icheck?action=late',
   },
 
-  // Chấm công & Đơn từ
+  // Chấm công & Đơn từ (mở form trực tiếp trên iCheck)
   {
     id: 'qa-checkin',
     label: 'Chấm công',
@@ -112,8 +113,8 @@ export const QUICK_ACTIONS_CATALOG: QuickActionDef[] = [
     iconKey: 'home',
     accentBg: 'var(--success-bg)',
     accentFg: 'var(--success-fg)',
-    kind: 'ai',
-    aiPrompt: 'Đăng ký WFH thứ 2 tuần tới',
+    kind: 'route',
+    route: '/icheck?action=wfh',
   },
   {
     id: 'qa-forgot',
@@ -122,8 +123,8 @@ export const QUICK_ACTIONS_CATALOG: QuickActionDef[] = [
     iconKey: 'timer',
     accentBg: 'var(--warning-bg)',
     accentFg: 'var(--warning-fg)',
-    kind: 'ai',
-    aiPrompt: 'Bổ sung quên chấm công sáng nay',
+    kind: 'route',
+    route: '/icheck?action=forgot',
   },
   {
     id: 'qa-balance',
@@ -132,30 +133,30 @@ export const QUICK_ACTIONS_CATALOG: QuickActionDef[] = [
     iconKey: 'calendarDays',
     accentBg: 'var(--success-bg)',
     accentFg: 'var(--success-fg)',
-    kind: 'ai',
-    aiPrompt: 'Số dư phép năm của tôi',
+    kind: 'route',
+    route: '/icheck?action=balance',
   },
 
-  // Công việc & AI
+  // Công việc & Mục tiêu (mở form trực tiếp trên iGoal / Đề xuất)
   {
     id: 'qa-okr',
     label: 'Check-in OKR',
-    category: 'Công việc & AI',
+    category: 'Công việc & Mục tiêu',
     iconKey: 'target',
     accentBg: 'var(--brand-primary-subtle)',
     accentFg: 'var(--brand-primary-fg)',
-    kind: 'ai',
-    aiPrompt: 'Check-in OKR tuần 48',
+    kind: 'route',
+    route: '/igoal/my-eks?action=update-progress',
   },
   {
     id: 'qa-irequest',
     label: 'Tạo ticket IT',
-    category: 'Công việc & AI',
+    category: 'Công việc & Mục tiêu',
     iconKey: 'ticket',
     accentBg: 'var(--violet-bg)',
     accentFg: 'var(--violet-fg)',
-    kind: 'ai',
-    aiPrompt: 'Tạo request IT hỗ trợ thiết bị',
+    kind: 'route',
+    route: '/my-requests?action=it',
   },
 
   // Văn hoá & Công cụ

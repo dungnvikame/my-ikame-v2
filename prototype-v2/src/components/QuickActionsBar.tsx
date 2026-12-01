@@ -186,7 +186,7 @@ export const QuickActionsBar: React.FC<{
     }
   };
 
-  const categories: QuickActionCategory[] = ['Phổ biến', 'Chấm công & Đơn từ', 'Công việc & AI', 'Văn hoá & Công cụ'];
+  const categories: QuickActionCategory[] = ['Phổ biến', 'Chấm công & Đơn từ', 'Công việc & Mục tiêu', 'Văn hoá & Công cụ'];
   const checkInTime = checkedInByPerson[currentPerson.id];
 
   return (

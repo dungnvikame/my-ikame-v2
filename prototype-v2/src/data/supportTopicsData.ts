@@ -92,7 +92,7 @@ export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
       'AI kiểm tra phòng trống theo sức chứa & thiết bị, mở trình chọn phòng trực quan kèm thanh khung giờ 09:00–17:00 và tự động đính kèm link Google Meet.',
     steps: [
       'Nhắn khung giờ hoặc buổi họp bạn cần đặt (ví dụ: chiều nay, 15:00).',
-      'Chọn phòng họp trống (Sao Hoả, Hải Âu, Mặt Trăng, Focus Booth) ngay bên cạnh khung chat.',
+      'Chọn phòng họp trống Peak View (Creative Space, Autonomy Space, Passion, Think Big, Innovation, Grow Everyday, Level Up, Recognition booth - Yellow) ngay bên cạnh khung chat.',
       'Xác nhận để đồng bộ lịch mời và link Google Meet ngay lập tức.',
     ],
     wikiRoute: '/calendar',

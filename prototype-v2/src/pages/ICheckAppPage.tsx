@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   Building2,
   Calendar,
@@ -74,6 +74,7 @@ const NOV_2026_CELLS: CalCell[] = [
 
 export const ICheckAppPage: React.FC = () => {
   const { pathname } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     currentPerson,
     people,
@@ -81,6 +82,7 @@ export const ICheckAppPage: React.FC = () => {
     isCheckedInToday,
     performCheckIn,
     requests,
+    createRequest,
     openAiWithPrompt,
     pushToast,
   } = useApp();
@@ -100,11 +102,42 @@ export const ICheckAppPage: React.FC = () => {
   const [leaveStartDate, setLeaveStartDate] = useState('30/11/2026');
   const [leaveReason, setLeaveReason] = useState('');
 
+  const [forgotModalOpen, setForgotModalOpen] = useState(false);
+  const [forgotDate, setForgotDate] = useState('27/11/2026');
+  const [forgotTime, setForgotTime] = useState('08:25');
+  const [forgotReason, setForgotReason] = useState('');
+
+  const [wfhModalOpen, setWfhModalOpen] = useState(false);
+  const [wfhDate, setWfhDate] = useState('30/11/2026');
+  const [wfhDuration, setWfhDuration] = useState<'Cả ngày' | 'Buổi sáng' | 'Buổi chiều'>('Cả ngày');
+  const [wfhReason, setWfhReason] = useState('');
+
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
+
+  // Auto-open the matching manual modal when navigated from Home Quick Actions (?action=...)
+  useEffect(() => {
+    const action = searchParams.get('action');
+    if (!action) return;
+    if (action === 'leave') setLeaveModalOpen(true);
+    else if (action === 'late') setLateModalOpen(true);
+    else if (action === 'wfh') setWfhModalOpen(true);
+    else if (action === 'forgot') setForgotModalOpen(true);
+    else if (action === 'balance') setHistoryModalOpen(true);
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const handleSubmitLate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!lateReason.trim()) return;
+    createRequest({
+      type: 'Đi muộn / Về sớm',
+      summary: `${lateKind} (${lateDateTime})`,
+      dateRange: lateDateTime,
+      reason: lateReason.trim(),
+      sourceTool: 'iCheck',
+      approverName: currentPerson.managerName,
+      slaLabel: 'Phản hồi dự kiến trong 2 giờ qua Slack',
+    });
     setLateModalOpen(false);
     setLateReason('');
     pushToast({
@@ -117,11 +150,62 @@ export const ICheckAppPage: React.FC = () => {
   const handleSubmitLeave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!leaveReason.trim()) return;
+    createRequest({
+      type: 'Nghỉ phép',
+      summary: `${leaveType} · ${leaveDuration}`,
+      dateRange: `${leaveStartDate} (${leaveDuration})`,
+      reason: leaveReason.trim(),
+      sourceTool: 'iCheck',
+      approverName: currentPerson.managerName,
+      slaLabel: 'Phản hồi dự kiến trong 4 giờ qua Slack',
+    });
     setLeaveModalOpen(false);
     setLeaveReason('');
     pushToast({
       title: `Đã gửi đơn ${leaveType} (${leaveDuration})`,
       description: `Bắt đầu ${leaveStartDate} · Đang chờ Quản lý phê duyệt qua Slack.`,
+      tone: 'success',
+    });
+  };
+
+  const handleSubmitForgot = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotReason.trim()) return;
+    createRequest({
+      type: 'Quên chấm công',
+      summary: `Bổ sung chấm công vào ${forgotTime}`,
+      dateRange: `${forgotDate} · ${forgotTime}`,
+      reason: forgotReason.trim(),
+      sourceTool: 'iCheck',
+      approverName: currentPerson.managerName,
+      slaLabel: 'Phản hồi dự kiến trong 4 giờ qua Slack',
+    });
+    setForgotModalOpen(false);
+    setForgotReason('');
+    pushToast({
+      title: 'Đã gửi yêu cầu bổ sung chấm công',
+      description: `${forgotDate} lúc ${forgotTime} · Đang chờ Quản lý xác nhận.`,
+      tone: 'success',
+    });
+  };
+
+  const handleSubmitWfh = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!wfhReason.trim()) return;
+    createRequest({
+      type: 'WFH',
+      summary: `Đăng ký WFH · ${wfhDuration}`,
+      dateRange: `${wfhDate} (${wfhDuration})`,
+      reason: wfhReason.trim(),
+      sourceTool: 'iCheck',
+      approverName: currentPerson.managerName,
+      slaLabel: 'Phản hồi dự kiến trong 2 giờ qua Slack',
+    });
+    setWfhModalOpen(false);
+    setWfhReason('');
+    pushToast({
+      title: `Đã gửi đăng ký WFH (${wfhDuration})`,
+      description: `Ngày ${wfhDate} · Đang chờ Quản lý phê duyệt.`,
       tone: 'success',
     });
   };
@@ -286,8 +370,8 @@ export const ICheckAppPage: React.FC = () => {
             {[
               { label: 'Xin đi muộn / về sớm', icon: CalendarClock, onClick: () => setLateModalOpen(true) },
               { label: 'Xin nghỉ phép', icon: Calendar, onClick: () => setLeaveModalOpen(true) },
-              { label: 'Quên chấm công', icon: TimerReset, onClick: () => openAiWithPrompt('Bổ sung quên chấm công sáng nay') },
-              { label: 'Đăng ký WFH', icon: Home, onClick: () => openAiWithPrompt('Đăng ký WFH thứ 2 tuần tới') },
+              { label: 'Quên chấm công', icon: TimerReset, onClick: () => setForgotModalOpen(true) },
+              { label: 'Đăng ký WFH', icon: Home, onClick: () => setWfhModalOpen(true) },
             ].map((act) => {
               const Icon = act.icon;
               return (
@@ -669,6 +753,97 @@ export const ICheckAppPage: React.FC = () => {
               value={leaveReason}
               onChange={(e) => setLeaveReason(e.target.value)}
               placeholder="Nhập lý do xin nghỉ phép..."
+            />
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={forgotModalOpen}
+        onClose={() => setForgotModalOpen(false)}
+        title="Bổ sung quên chấm công"
+        subtitle="Gửi yêu cầu ghi nhận lại giờ vào ca tới Quản lý trực tiếp"
+        maxWidth={480}
+        footer={
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => setForgotModalOpen(false)}>Huỷ</button>
+            <button type="submit" form="icheck-forgot-form" className="btn btn-primary" disabled={!forgotReason.trim()}>
+              Gửi yêu cầu bổ sung
+            </button>
+          </>
+        }
+      >
+        <form id="icheck-forgot-form" onSubmit={handleSubmitForgot} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div>
+              <label className="field-label">Ngày quên chấm công *</label>
+              <input className="input" value={forgotDate} onChange={(e) => setForgotDate(e.target.value)} required />
+            </div>
+            <div>
+              <label className="field-label">Giờ vào thực tế *</label>
+              <input className="input tabular" value={forgotTime} onChange={(e) => setForgotTime(e.target.value)} required />
+            </div>
+          </div>
+          <div>
+            <label className="field-label">Lý do *</label>
+            <textarea
+              className="textarea"
+              rows={3}
+              required
+              autoFocus
+              value={forgotReason}
+              onChange={(e) => setForgotReason(e.target.value)}
+              placeholder="Ví dụ: Sáng nay vào họp sớm với team tại tầng 9 nên quên chấm công..."
+            />
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={wfhModalOpen}
+        onClose={() => setWfhModalOpen(false)}
+        title="Đăng ký làm việc từ xa (WFH)"
+        subtitle="Chính sách Hybrid · Tối đa 2 ngày WFH/tuần với nhân sự chính thức"
+        maxWidth={500}
+        footer={
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => setWfhModalOpen(false)}>Huỷ</button>
+            <button type="submit" form="icheck-wfh-form" className="btn btn-primary" disabled={!wfhReason.trim()}>
+              Gửi đăng ký WFH
+            </button>
+          </>
+        }
+      >
+        <form id="icheck-wfh-form" onSubmit={handleSubmitWfh} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div>
+            <label className="field-label">Ngày đăng ký WFH *</label>
+            <input className="input" value={wfhDate} onChange={(e) => setWfhDate(e.target.value)} required />
+          </div>
+          <div>
+            <label className="field-label">Thời lượng</label>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {(['Cả ngày', 'Buổi sáng', 'Buổi chiều'] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  className={`m3-chip ${wfhDuration === d ? 'active' : ''}`}
+                  onClick={() => setWfhDuration(d)}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="field-label">Kế hoạch công việc / Lý do *</label>
+            <textarea
+              className="textarea"
+              rows={3}
+              required
+              autoFocus
+              value={wfhReason}
+              onChange={(e) => setWfhReason(e.target.value)}
+              placeholder="Nhập kế hoạch làm việc hoặc lý do đăng ký WFH..."
             />
           </div>
         </form>

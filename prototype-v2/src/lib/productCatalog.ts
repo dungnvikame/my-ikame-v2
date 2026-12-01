@@ -678,7 +678,7 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
         previewBadge: 'Đồng bộ Calendar',
         previewHeadline: 'Chuẩn bị phỏng vấn chỉ trong 2 phút',
         previewRows: [
-          { label: 'Phỏng vấn chuyên môn · 14:00', meta: 'Phòng Sao Hoả · Kèm CV', status: 'Sắp diễn ra' },
+          { label: 'Phỏng vấn chuyên môn · 14:00', meta: 'Passion (10th) · Kèm CV', status: 'Sắp diễn ra' },
           { label: 'Gửi scorecard sau phỏng vấn', meta: '8 tiêu chí chuẩn', status: 'Hoàn tất 1 chạm' },
         ],
       },

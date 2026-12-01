@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
-  BookOpen,
   Calendar,
   CheckCircle2,
   Copy,
@@ -18,11 +17,20 @@ import {
   Sparkles,
   Sun,
   Target,
+  ThumbsDown,
+  ThumbsUp,
 } from 'lucide-react';
 import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
 import { OfficialAppGlyph } from '../lib/workspaceApps';
 import { AiCanvasPane, CanvasDescriptor, detectCanvasFromMessage } from '../components/AiCanvasPane';
+import {
+  ActionProposalCard,
+  AiClarificationChips,
+  AiMultiStepPlanCard,
+  AiStepsCollapsible,
+  AiThinkingBanner,
+} from '../components/ActionProposalCard';
 import { RichInlineText } from '../components/UI';
 
 const SAVED_THREADS = [
@@ -67,11 +75,18 @@ export const AssistantPage: React.FC = () => {
     lens,
     currentPerson,
     aiMessages,
+    aiThinking,
+    stopAiThinking,
     sendAiMessage,
+    approveAiProposal,
+    cancelAiProposal,
+    withdrawAiProposal,
+    rateAiMessage,
     resetAiChat,
     pushToast,
   } = useApp();
 
+  const navigate = useNavigate();
   const [draft, setDraft] = useState('');
   const [historyCollapsed, setHistoryCollapsed] = useState(false);
   const [activeThreadId, setActiveThreadId] = useState<string>('current');
@@ -82,7 +97,7 @@ export const AssistantPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const handledUrlPromptRef = useRef<string | null>(null);
 
-  // Support deep-link /assistant?prompt=... (auto-runs prompt & opens Split Canvas cleanly)
+  // Support deep-link /assistant?prompt=...
   useEffect(() => {
     const q = searchParams.get('prompt')?.trim();
     if (q && handledUrlPromptRef.current !== q) {
@@ -95,9 +110,9 @@ export const AssistantPage: React.FC = () => {
   }, [searchParams, sendAiMessage, setSearchParams]);
 
   const firstName = currentPerson.name.split(' ').slice(-1)[0];
-  const isFresh = aiMessages.length <= 1;
+  const isFresh = aiMessages.length <= 1 && !aiThinking.active;
 
-  // Map every assistant message to its optional interactive Canvas descriptor
+  // Map assistant messages to their optional right-pane descriptor
   const canvasMap = useMemo(() => {
     const map = new Map<string, CanvasDescriptor>();
     for (const m of aiMessages) {
@@ -107,31 +122,40 @@ export const AssistantPage: React.FC = () => {
     return map;
   }, [aiMessages]);
 
+  // Only Tier-3 heavy workspaces (Room Timeline Picker & Document Editor) auto-open the right split pane.
+  // Tier-1 (Read/Q&A) and Tier-2 (Short Write Forms) stay clean & focused inline inside the chat stream!
+  const isHeavySidePane = (desc?: CanvasDescriptor | null) =>
+    desc?.kind === 'room' || desc?.kind === 'document';
+
   const didAutoInitRef = useRef<boolean>(false);
 
-  // Auto-open the latest Canvas whenever a new AI reply arrives (or once when landing from Spotlight with an active session)
   useEffect(() => {
-    const latestWithCanvas = [...aiMessages].reverse().find((m) => canvasMap.has(m.id));
+    const latestHeavy = [...aiMessages]
+      .reverse()
+      .find((m) => isHeavySidePane(canvasMap.get(m.id)));
     if (aiMessages.length !== lastSeenMsgCount.current) {
       lastSeenMsgCount.current = aiMessages.length;
-      if (latestWithCanvas) {
-        setActiveCanvasMsgId(latestWithCanvas.id);
-        // Automatically collapse left AI history rail so Chat + Canvas get maximum clean width!
+      const newest = aiMessages[aiMessages.length - 1];
+      if (newest && isHeavySidePane(canvasMap.get(newest.id))) {
+        setActiveCanvasMsgId(newest.id);
         setHistoryCollapsed(true);
+      } else if (newest?.role === 'assistant') {
+        // Keep Tier 1 & Tier 2 focused in single column without lingering unrelated side pane
+        setActiveCanvasMsgId(null);
       }
-    } else if (!didAutoInitRef.current && aiMessages.length > 1 && latestWithCanvas) {
+    } else if (!didAutoInitRef.current && aiMessages.length > 1 && latestHeavy) {
       didAutoInitRef.current = true;
-      setActiveCanvasMsgId(latestWithCanvas.id);
+      setActiveCanvasMsgId(latestHeavy.id);
       setHistoryCollapsed(true);
     }
   }, [aiMessages, canvasMap]);
 
-  // Smooth scroll chat to bottom on new messages
+  // Smooth scroll chat to bottom on new messages or thinking updates
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
     }
-  }, [aiMessages.length]);
+  }, [aiMessages.length, aiThinking.active, aiThinking.steps.length]);
 
   const activeCanvasDesc = activeCanvasMsgId ? canvasMap.get(activeCanvasMsgId) || null : null;
   const activeCanvasMsg = activeCanvasMsgId
@@ -144,10 +168,13 @@ export const AssistantPage: React.FC = () => {
     const text = draft.trim();
     if (!text) return;
 
-    // Two-way live Chat -> Canvas editing when a pending Request Canvas is currently open!
+    // Two-way live Chat -> Form editing for the latest pending proposal (works for BOTH inline & side-pane!)
+    const latestPendingMsg = [...aiMessages]
+      .reverse()
+      .find((m) => m.role === 'assistant' && m.actionProposal?.status === 'pending');
+
     if (
-      activeCanvasDesc?.kind === 'request' &&
-      activeCanvasMsg?.actionProposal?.status === 'pending' &&
+      latestPendingMsg &&
       (text.toLowerCase().includes('đổi sang') ||
         text.toLowerCase().includes('nửa ngày') ||
         text.toLowerCase().includes('thứ 2') ||
@@ -167,10 +194,10 @@ export const AssistantPage: React.FC = () => {
       if (Object.keys(patch).length > 0) {
         setLiveOverrides((prev) => ({
           ...prev,
-          [activeCanvasMsg.id]: { ...(prev[activeCanvasMsg.id] || {}), ...patch },
+          [latestPendingMsg.id]: { ...(prev[latestPendingMsg.id] || {}), ...patch },
         }));
         pushToast({
-          title: 'Đã cập nhật nội dung ở bảng bên phải',
+          title: 'Đã cập nhật trực tiếp bản nháp đang mở',
           description: Object.values(patch).join(' · '),
           tone: 'success',
         });
@@ -189,61 +216,61 @@ export const AssistantPage: React.FC = () => {
       ? [
           {
             icon: FileCheck2,
-            tag: 'Đề xuất nhanh · iCheck',
-            title: 'Xin nghỉ phép hoặc tạo đề xuất nhanh',
-            desc: 'Điền sẵn biểu mẫu ngay bên cạnh khung chat để kiểm tra và gửi 1 chạm',
-            prompt: 'Xin nghỉ phép ngày thứ 6',
+            tag: 'Hỏi chốt thông minh · iCheck',
+            title: 'Xin nghỉ phép (kiểm tra quỹ phép & lịch trùng)',
+            desc: 'AI kiểm tra ngày phép, đối chiếu lịch họp trùng rồi dựng thẻ duyệt 1 chạm',
+            prompt: 'Xin nghỉ phép',
           },
           {
             icon: Calendar,
-            tag: 'Phòng họp · Calendar',
-            title: 'Đặt phòng họp & tìm giờ trống',
-            desc: 'Xem phòng trống trực quan theo khung giờ 09:00 – 17:00 ngay bên cạnh',
-            prompt: 'Đặt phòng họp chiều nay',
+            tag: 'Tìm phòng thông minh · Calendar',
+            title: 'Đặt phòng họp trống PeakView',
+            desc: 'Chọn khung giờ nhanh và xem phòng trống trực quan 09:00 – 17:00',
+            prompt: 'Đặt phòng họp',
           },
           {
             icon: Target,
-            tag: 'Soạn thảo · iGoal',
+            tag: 'Soạn thảo sâu · iGoal',
             title: 'Viết nháp báo cáo tuần 48',
-            desc: 'Soạn và chỉnh trực tiếp nội dung báo cáo rồi gửi thẳng sang iGoal',
+            desc: 'Tự gom tiến độ EKS & chỉnh trực tiếp với các nút rút gọn / bổ sung số liệu',
             prompt: 'Viết nháp báo cáo tuần 48',
           },
           {
             icon: Sun,
-            tag: 'Việc hôm nay',
-            title: 'Tổng hợp việc ưu tiên hôm nay',
-            desc: 'Gom chấm công, tin cần xác nhận & lịch họp để xử lý trực tiếp',
-            prompt: 'Hôm nay tôi cần làm gì?',
+            tag: 'Điều phối đội ngũ',
+            title: 'Tổng hợp tình hình team tuần này',
+            desc: 'Rà soát nhịp làm việc, báo cáo iGoal và đơn đang chờ bạn phê duyệt',
+            prompt: 'Tình hình team tuần này',
           },
         ]
       : [
           {
             icon: FileCheck2,
-            tag: 'Đề xuất nhanh · iCheck',
-            title: 'Xin nghỉ phép hoặc đăng ký WFH',
-            desc: 'Điền sẵn biểu mẫu ngay bên cạnh — xem quỹ phép & xác nhận gửi ngay',
-            prompt: 'Xin nghỉ phép ngày thứ 6',
+            tag: 'Hỏi chốt 1 chạm · iCheck',
+            title: 'Xin nghỉ phép',
+            desc: 'Hỏi nhanh thời gian bằng chip, kiểm tra quỹ phép & cảnh báo trùng lịch họp',
+            prompt: 'Xin nghỉ phép',
+          },
+          {
+            icon: Sparkles,
+            tag: 'Xử lý gộp đa bước',
+            title: 'Nghỉ chiều thứ 6 & kiểm tra lịch họp',
+            desc: 'Chạy kế hoạch 3 bước: kiểm tra phép, tạo đơn iCheck và soạn sẵn tin xin vắng',
+            prompt: 'Xin nghỉ phép chiều thứ 6 và kiểm tra lịch họp giúp tôi',
           },
           {
             icon: Target,
-            tag: 'Soạn thảo · iGoal',
+            tag: 'Soạn thảo sâu · iGoal',
             title: 'Viết nháp báo cáo tuần 48',
-            desc: 'Chỉnh sửa trực tiếp, rút gọn hoặc bổ sung số liệu chỉ với 1 chạm',
+            desc: 'Mở khung biên tập bên phải — rút gọn hoặc bổ sung số liệu EKS chỉ 1 chạm',
             prompt: 'Viết nháp báo cáo tuần 48',
           },
           {
             icon: Calendar,
-            tag: 'Phòng họp · Calendar',
-            title: 'Đặt phòng họp trống chiều nay',
-            desc: 'Chọn phòng họp trực quan kèm lịch trống từ Google Calendar',
-            prompt: 'Đặt phòng họp chiều nay',
-          },
-          {
-            icon: BookOpen,
-            tag: 'Tra cứu · iWiki',
-            title: 'Tra cứu bảo hiểm iKame Care 2027',
-            desc: 'Xem nhanh bảng quyền lợi có trích nguồn chuẩn từ iWiki',
-            prompt: 'Chính sách bảo hiểm iKame 2027',
+            tag: 'Tìm phòng thông minh · Calendar',
+            title: 'Đặt phòng họp',
+            desc: 'Hỏi nhanh khung giờ và lọc sẵn phòng trống tốt nhất trên Google Calendar',
+            prompt: 'Đặt phòng họp',
           },
         ];
 
@@ -445,117 +472,230 @@ export const AssistantPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              aiMessages.map((m, idx) => {
-                const isLast = idx === aiMessages.length - 1;
-                if (m.role === 'user') {
+              <>
+                {aiMessages.map((m, idx) => {
+                  const isLast = idx === aiMessages.length - 1;
+                  if (m.role === 'user') {
+                    return (
+                      <div key={m.id} className="gai-msg-user">
+                        {m.text}
+                      </div>
+                    );
+                  }
+
+                  const canvasDesc = canvasMap.get(m.id);
+                  const isHeavy = isHeavySidePane(canvasDesc);
+                  const isThisCanvasOpen = activeCanvasMsgId === m.id;
+                  const isApproved = m.actionProposal?.status === 'approved';
+                  const displayChatText =
+                    canvasDesc?.kind === 'document'
+                      ? `Mình đã soạn sẵn **${canvasDesc.title}** ngay bên phải. Bạn có thể sửa trực tiếp từng dòng, bấm các nút tinh chỉnh nhanh (Rút gọn, Bổ sung số liệu EKS, Văn phong quản lý) hoặc nhắn yêu cầu chỉnh tại đây nhé.`
+                      : isHeavy && canvasDesc
+                        ? m.text
+                        : m.text;
+
                   return (
-                    <div key={m.id} className="gai-msg-user">
-                      {m.text}
-                    </div>
-                  );
-                }
+                    <div key={m.id} className="gai-msg-ai">
+                      <span className="gai-ai-avatar">
+                        <Sparkles size={15} />
+                      </span>
+                      <div className="gai-ai-content">
+                        {/* Collapsible Live Steps Transparency Summary */}
+                        {m.steps && m.steps.length > 0 && (
+                          <AiStepsCollapsible steps={m.steps} durationLabel={m.durationLabel} />
+                        )}
 
-                const canvasDesc = canvasMap.get(m.id);
-                const isThisCanvasOpen = activeCanvasMsgId === m.id;
-                const isApproved = m.actionProposal?.status === 'approved';
-                const displayChatText =
-                  canvasDesc?.kind === 'document'
-                    ? `Mình đã soạn sẵn **${canvasDesc.title}** ngay bên phải. Bạn có thể sửa trực tiếp từng dòng, bấm các nút tinh chỉnh nhanh (Rút gọn, Bổ sung số liệu EKS, Văn phong quản lý) hoặc nhắn yêu cầu chỉnh tại đây nhé.`
-                    : canvasDesc
-                      ? m.text.replace(/bên dưới/gi, 'ở bảng bên phải')
-                      : m.text;
+                        <RichInlineText text={displayChatText} />
 
-                return (
-                  <div key={m.id} className="gai-msg-ai">
-                    <span className="gai-ai-avatar">
-                      <Sparkles size={15} />
-                    </span>
-                    <div className="gai-ai-content">
-                      <RichInlineText text={displayChatText} />
+                        {/* Compound Multi-Step Orchestration Plan */}
+                        {m.multiStepPlan && m.multiStepPlan.length > 0 && (
+                          <AiMultiStepPlanCard plan={m.multiStepPlan} />
+                        )}
 
-                      {/* Sleek Claude Artifacts / ChatGPT Canvas Launcher Card (Replaces bloated inline form!) */}
-                      {canvasDesc && (
-                        <button
-                          type="button"
-                          className={`gcanvas-artifact-pill ${isThisCanvasOpen ? 'active' : ''} ${isApproved ? 'done' : ''}`}
-                          onClick={() => setActiveCanvasMsgId(m.id)}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                            {canvasDesc.brandId ? (
-                              <span className="m3-logo-tile" style={{ width: 36, height: 36, borderRadius: 10, flexShrink: 0 }}>
-                                <OfficialAppGlyph brandId={canvasDesc.brandId} size={22} />
-                              </span>
-                            ) : (
-                              <span className="gai-brand-mark" style={{ width: 36, height: 36 }}>
-                                {canvasDesc.kind === 'room' ? (
-                                  <Calendar size={17} />
-                                ) : canvasDesc.kind === 'today' ? (
-                                  <Flame size={17} />
-                                ) : (
-                                  <FileText size={17} />
+                        {/* Smart 1-Tap Clarification Chips (when missing core info) */}
+                        {m.clarification && (
+                          <AiClarificationChips
+                            clarification={m.clarification}
+                            onSelect={(p) => sendAiMessage(p)}
+                          />
+                        )}
+
+                        {/* Tier 1: Inline Today Items */}
+                        {m.todayItems && m.todayItems.length > 0 && (
+                          <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {m.todayItems.map((it) => (
+                              <div
+                                key={it.id}
+                                style={{
+                                  padding: '10px 14px',
+                                  borderRadius: 12,
+                                  background: 'var(--bg-subtle)',
+                                  border: '1px solid var(--border-primary)',
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  gap: 12,
+                                }}
+                              >
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)' }}>{it.title}</div>
+                                  <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>
+                                    {it.source} · {it.urgencyLabel}
+                                  </div>
+                                </div>
+                                {it.actionRoute && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    onClick={() => navigate(it.actionRoute!)}
+                                  >
+                                    {it.actionLabel}
+                                  </button>
                                 )}
-                              </span>
-                            )}
-                            <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                {canvasDesc.title}
                               </div>
-                              <div style={{ fontSize: 12, color: isApproved ? 'var(--success-fg)' : 'var(--text-secondary)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
-                                {isApproved ? (
-                                  <>
-                                    <CheckCircle2 size={13} /> Đã gửi sang {canvasDesc.appLabel} · Mã {m.actionProposal?.receiptId}
-                                  </>
-                                ) : isThisCanvasOpen ? (
-                                  <span style={{ color: 'var(--primary-text)', fontWeight: 600 }}>● Đang mở bên phải</span>
-                                ) : (
-                                  <span>{canvasDesc.appLabel} · Bấm để xem và chỉnh sửa</span>
-                                )}
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Tier 2: Inline ActionProposalCard (Leave, WFH, Late, Forgot, IT Ticket, OKR) */}
+                        {m.actionProposal && !isHeavy && (
+                          <ActionProposalCard
+                            proposal={m.actionProposal}
+                            liveFieldOverride={liveOverrides[m.id]}
+                            onApprove={(fields) => approveAiProposal(m.id, fields)}
+                            onCancel={() => cancelAiProposal(m.id)}
+                            onWithdraw={() => withdrawAiProposal(m.id)}
+                            onTriggerPrompt={(p) => sendAiMessage(p)}
+                            onExpandSide={
+                              canvasDesc
+                                ? () => {
+                                    setActiveCanvasMsgId(m.id);
+                                    setHistoryCollapsed(true);
+                                  }
+                                : undefined
+                            }
+                          />
+                        )}
+
+                        {/* Tier 3: Heavy Workspace Launcher Card (Room Timeline & Document Editor) */}
+                        {isHeavy && canvasDesc && (
+                          <button
+                            type="button"
+                            className={`gcanvas-artifact-pill ${isThisCanvasOpen ? 'active' : ''} ${isApproved ? 'done' : ''}`}
+                            onClick={() => setActiveCanvasMsgId(m.id)}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                              {canvasDesc.brandId ? (
+                                <span className="m3-logo-tile" style={{ width: 36, height: 36, borderRadius: 10, flexShrink: 0 }}>
+                                  <OfficialAppGlyph brandId={canvasDesc.brandId} size={22} />
+                                </span>
+                              ) : (
+                                <span className="gai-brand-mark" style={{ width: 36, height: 36 }}>
+                                  {canvasDesc.kind === 'room' ? (
+                                    <Calendar size={17} />
+                                  ) : canvasDesc.kind === 'today' ? (
+                                    <Flame size={17} />
+                                  ) : (
+                                    <FileText size={17} />
+                                  )}
+                                </span>
+                              )}
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {canvasDesc.title}
+                                </div>
+                                <div style={{ fontSize: 12, color: isApproved ? 'var(--success-fg)' : 'var(--text-secondary)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
+                                  {isApproved ? (
+                                    <>
+                                      <CheckCircle2 size={13} /> Đã gửi sang {canvasDesc.appLabel} · Mã {m.actionProposal?.receiptId}
+                                    </>
+                                  ) : isThisCanvasOpen ? (
+                                    <span style={{ color: 'var(--primary-text)', fontWeight: 600 }}>● Đang mở bên phải</span>
+                                  ) : (
+                                    <span>{canvasDesc.appLabel} · Bấm để mở bảng chỉnh sửa bên phải</span>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <ArrowRight size={16} style={{ color: isThisCanvasOpen ? 'var(--primary-text)' : 'var(--text-tertiary)', flexShrink: 0 }} />
-                        </button>
-                      )}
+                            <ArrowRight size={16} style={{ color: isThisCanvasOpen ? 'var(--primary-text)' : 'var(--text-tertiary)', flexShrink: 0 }} />
+                          </button>
+                        )}
 
-                      <div className="gai-sources">
-                        {m.sources?.map((src) => (
-                          <span key={src} className="gai-source-link">
-                            {src}
-                          </span>
-                        ))}
-                        <button
-                          type="button"
-                          className="btn-icon"
-                          style={{ width: 28, height: 28 }}
-                          title="Sao chép câu trả lời"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(m.text.replace(/\*\*/g, ''));
-                            pushToast({ title: 'Đã sao chép câu trả lời', tone: 'info' });
-                          }}
-                        >
-                          <Copy size={13} />
-                        </button>
-                      </div>
-
-                      {isLast && followUps.length > 0 && (
-                        <div className="gai-followups">
-                          {followUps.map((f) => (
-                            <button
-                              key={f}
-                              type="button"
-                              className="gai-followup-btn"
-                              onClick={() => sendAiMessage(f)}
-                            >
-                              <Sparkles size={12} style={{ color: 'var(--brand-primary-fg)' }} />
-                              <span>{f}</span>
-                            </button>
+                        {/* Sources + Copy + 👍/👎 Feedback */}
+                        <div className="gai-sources">
+                          {m.sources?.map((src) => (
+                            <span key={src} className="gai-source-link">
+                              {src}
+                            </span>
                           ))}
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            style={{ width: 28, height: 28 }}
+                            title="Sao chép câu trả lời"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(m.text.replace(/\*\*/g, ''));
+                              pushToast({ title: 'Đã sao chép câu trả lời', tone: 'info' });
+                            }}
+                          >
+                            <Copy size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            style={{
+                              width: 28,
+                              height: 28,
+                              color: m.feedback === 'up' ? 'var(--success-fg)' : undefined,
+                              background: m.feedback === 'up' ? 'var(--success-bg)' : undefined,
+                            }}
+                            title="Hữu ích"
+                            aria-pressed={m.feedback === 'up'}
+                            onClick={() => rateAiMessage(m.id, 'up')}
+                          >
+                            <ThumbsUp size={12.5} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            style={{
+                              width: 28,
+                              height: 28,
+                              color: m.feedback === 'down' ? 'var(--error-fg)' : undefined,
+                              background: m.feedback === 'down' ? 'var(--error-bg)' : undefined,
+                            }}
+                            title="Chưa chính xác"
+                            aria-pressed={m.feedback === 'down'}
+                            onClick={() => rateAiMessage(m.id, 'down')}
+                          >
+                            <ThumbsDown size={12.5} />
+                          </button>
                         </div>
-                      )}
+
+                        {isLast && !aiThinking.active && !m.clarification && followUps.length > 0 && (
+                          <div className="gai-followups">
+                            {followUps.map((f) => (
+                              <button
+                                key={f}
+                                type="button"
+                                className="gai-followup-btn"
+                                onClick={() => sendAiMessage(f)}
+                              >
+                                <Sparkles size={12} style={{ color: 'var(--brand-primary-fg)' }} />
+                                <span>{f}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })
+                  );
+                })}
+
+                {aiThinking.active && (
+                  <AiThinkingBanner steps={aiThinking.steps} onStop={stopAiThinking} />
+                )}
+              </>
             )}
           </div>
         </div>

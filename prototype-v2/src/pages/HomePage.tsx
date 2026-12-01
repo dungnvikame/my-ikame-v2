@@ -18,7 +18,6 @@ import {
   Send,
   Snowflake,
   Sparkles,
-  Target,
   User,
   Users,
   Video,
@@ -319,7 +318,7 @@ export const HomePage: React.FC = () => {
         urgencyTone: 'warning',
         actionLabel: 'Bổ sung công',
         actionKind: 'open_route',
-        actionRoute: '/icheck',
+        actionRoute: '/icheck?action=forgot',
       });
     }
 
@@ -339,7 +338,7 @@ export const HomePage: React.FC = () => {
         urgencyTone: 'warning',
         actionLabel: 'Check-in',
         actionKind: 'open_route',
-        actionRoute: '/igoal/my-eks',
+        actionRoute: '/igoal/my-eks?action=update-progress',
       });
     }
     extras.push({
@@ -349,14 +348,14 @@ export const HomePage: React.FC = () => {
       deadlineSort: 3,
       official: false,
       recency: 86,
-      title: 'Viết nháp báo cáo tuần 48 (4 hạng mục iGoal)',
-      subtitle: 'Tổng hợp kết quả, vướng mắc & việc tuần tới bằng Trợ lý AI',
+      title: 'Viết báo cáo tuần 48 (4 hạng mục iGoal)',
+      subtitle: 'Cập nhật kết quả, vướng mắc & kế hoạch tuần tới trên iGoal',
       source: 'iGoal',
       urgencyLabel: 'Thứ 6 · 17:00',
       urgencyTone: 'info',
-      actionLabel: 'Viết với AI',
-      actionKind: 'open_ai',
-      aiPrompt: 'Giúp tôi viết báo cáo tuần dựa trên kết quả công việc',
+      actionLabel: 'Viết báo cáo',
+      actionKind: 'open_route',
+      actionRoute: '/igoal/my-eks?action=weekly-report',
     });
 
     // 3. Project / Personal / iWiki tasks brought over from My Tasks
@@ -555,7 +554,7 @@ export const HomePage: React.FC = () => {
         time: '14:00',
         timeRange: '14:00 – 15:00',
         title: 'Review My iKame v2',
-        place: 'Phòng Sao Hỏa · Tầng 5',
+        place: 'Creative Space (9th) · Tầng 9',
         isMeet: false,
         status: 'upcoming',
         countdown: 'Chiều nay',
@@ -598,16 +597,16 @@ export const HomePage: React.FC = () => {
           section: 'suggest',
           group: 'Lệnh nhanh',
           title: 'Xin nghỉ phép năm',
-          subtitle: 'Soạn nhanh đơn nghỉ phép qua Trợ lý AI',
+          subtitle: 'Mở form xin nghỉ phép trực tiếp trên iCheck',
           icon: <Zap size={14} style={{ color: 'var(--brand-primary-fg)' }} />,
           run: () => {
             recordRecent({
               title: 'Xin nghỉ phép năm',
-              subtitle: 'Trợ lý AI · Lệnh nhanh',
-              kind: 'ai',
-              payload: 'Xin nghỉ phép năm ngày thứ 6',
+              subtitle: 'iCheck · Form nghỉ phép',
+              kind: 'route',
+              payload: '/icheck?action=leave',
             });
-            openAiWithPrompt('Xin nghỉ phép năm ngày thứ 6');
+            navigate('/icheck?action=leave');
           },
         },
         {
@@ -615,16 +614,16 @@ export const HomePage: React.FC = () => {
           section: 'suggest',
           group: 'Lệnh nhanh',
           title: 'Đặt phòng họp chiều nay',
-          subtitle: 'Kiểm tra phòng trống & đặt lịch nhanh',
-          icon: <Sparkles size={14} style={{ color: 'var(--ikame-orange)' }} />,
+          subtitle: 'Mở lịch & chọn phòng họp trống trực tiếp',
+          icon: <Calendar size={14} style={{ color: 'var(--ikame-orange)' }} />,
           run: () => {
             recordRecent({
               title: 'Đặt phòng họp chiều nay',
               subtitle: 'Lịch · Đặt phòng họp',
               kind: 'route',
-              payload: '/calendar',
+              payload: '/calendar?action=book-room',
             });
-            navigate('/calendar');
+            navigate('/calendar?action=book-room');
           },
         },
         {
@@ -1148,41 +1147,39 @@ export const HomePage: React.FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Cần bạn xử lý */}
           <section className="card">
-            <div className="card-header" style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div
+              className="card-header"
+              style={{ marginBottom: 14, flexWrap: 'wrap', rowGap: 10, columnGap: 14 }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                 <h2 className="card-title">Cần bạn xử lý</h2>
                 <span className="tab-count">{filteredTasks.length}</span>
               </div>
-              {completedTaskIds.length > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  style={{ height: 26, fontSize: 12, color: 'var(--text-tertiary)' }}
-                  onClick={() => setCompletedTaskIds([])}
-                >
-                  Khôi phục ({completedTaskIds.length} đã xong)
-                </button>
-              )}
-            </div>
 
-            <div className="feed-filter-row" role="tablist" aria-label="Lọc đầu việc cần bạn xử lý">
-              {taskFilterOptions.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={taskFilter === opt.id}
-                  className={`feed-filter-pill ${taskFilter === opt.id ? 'active' : ''}`}
-                  onClick={() => setTaskFilter(opt.id)}
-                >
-                  {opt.label}
-                  {opt.count > 0 && (
-                    <span className="tabular" style={{ marginLeft: 4, opacity: 0.72 }}>
-                      {opt.count}
-                    </span>
-                  )}
-                </button>
-              ))}
+              <div
+                className="feed-filter-row"
+                role="tablist"
+                aria-label="Lọc đầu việc cần bạn xử lý"
+                style={{ marginBottom: 0, justifyContent: 'flex-end' }}
+              >
+                {taskFilterOptions.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={taskFilter === opt.id}
+                    className={`feed-filter-pill ${taskFilter === opt.id ? 'active' : ''}`}
+                    onClick={() => setTaskFilter(opt.id)}
+                  >
+                    {opt.label}
+                    {opt.count > 0 && (
+                      <span className="tabular" style={{ marginLeft: 4, opacity: 0.72 }}>
+                        {opt.count}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {visibleTasks.length === 0 ? (
@@ -1194,6 +1191,16 @@ export const HomePage: React.FC = () => {
                 <div style={{ fontSize: 12.5, color: 'var(--text-tertiary)', marginTop: 2 }}>
                   Tận hưởng ngày làm việc thật nhẹ nhàng nhé.
                 </div>
+                {completedTaskIds.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ marginTop: 10, fontSize: 12, color: 'var(--text-secondary)' }}
+                    onClick={() => setCompletedTaskIds([])}
+                  >
+                    Khôi phục ({completedTaskIds.length} đã xong)
+                  </button>
+                )}
               </div>
             ) : (
               <>
@@ -1232,18 +1239,30 @@ export const HomePage: React.FC = () => {
                   ))}
                 </div>
 
-                {taskFilter === 'all' && filteredTasks.length > 4 && (
-                  <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 10 }}>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}
-                      onClick={() => setShowAllTasks((v) => !v)}
-                    >
-                      {showAllTasks
-                        ? 'Thu gọn danh sách'
-                        : `Xem thêm ${filteredTasks.length - 4} đầu việc khác`}
-                    </button>
+                {((taskFilter === 'all' && filteredTasks.length > 4) || completedTaskIds.length > 0) && (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, paddingTop: 12 }}>
+                    {taskFilter === 'all' && filteredTasks.length > 4 && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}
+                        onClick={() => setShowAllTasks((v) => !v)}
+                      >
+                        {showAllTasks
+                          ? 'Thu gọn danh sách'
+                          : `Xem thêm ${filteredTasks.length - 4} đầu việc khác`}
+                      </button>
+                    )}
+                    {completedTaskIds.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ fontSize: 12, color: 'var(--text-tertiary)' }}
+                        onClick={() => setCompletedTaskIds([])}
+                      >
+                        Khôi phục ({completedTaskIds.length} đã xong)
+                      </button>
+                    )}
                   </div>
                 )}
               </>
@@ -1252,26 +1271,36 @@ export const HomePage: React.FC = () => {
 
           {/* Tin mới nổi bật — Diverse Clean Category Filters */}
           <section className="card">
-            <div className="card-header" style={{ marginBottom: 8 }}>
-              <h2 className="card-title">Tin mới nổi bật</h2>
-              <Link to="/icom/feed" className="btn btn-ghost btn-sm">
-                iCom Feed <ArrowRight size={13} />
-              </Link>
-            </div>
+            <div
+              className="card-header"
+              style={{ marginBottom: 14, flexWrap: 'wrap', rowGap: 10, columnGap: 14 }}
+            >
+              <h2 className="card-title" style={{ flexShrink: 0 }}>Tin mới nổi bật</h2>
 
-            <div className="feed-filter-row" role="tablist" aria-label="Lọc tin mới nổi bật">
-              {FEED_FILTER_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={feedFilter === opt.id}
-                  className={`feed-filter-pill ${feedFilter === opt.id ? 'active' : ''}`}
-                  onClick={() => setFeedFilter(opt.id)}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                <div
+                  className="feed-filter-row"
+                  role="tablist"
+                  aria-label="Lọc tin mới nổi bật"
+                  style={{ marginBottom: 0 }}
                 >
-                  {opt.label}
-                </button>
-              ))}
+                  {FEED_FILTER_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={feedFilter === opt.id}
+                      className={`feed-filter-pill ${feedFilter === opt.id ? 'active' : ''}`}
+                      onClick={() => setFeedFilter(opt.id)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <Link to="/icom/feed" className="btn btn-ghost btn-sm" style={{ flexShrink: 0 }}>
+                  iCom Feed <ArrowRight size={13} />
+                </Link>
+              </div>
             </div>
 
             {recommendedFeed.length === 0 ? (
@@ -1473,22 +1502,6 @@ export const HomePage: React.FC = () => {
                   </div>
                 );
               })}
-            </div>
-
-            {/* Subtle Single-Line Schedule & EKS Context Footer (airy, zero box-in-box) */}
-            <div className="ghome-cal-context">
-              <Link to="/icheck" className="ghome-cal-ctx-line">
-                <Clock size={12.5} style={{ color: 'var(--success-fg)', flexShrink: 0 }} />
-                <span>
-                  Trống sau <strong>15:00</strong> · Minh Khoa nghỉ phép
-                </span>
-              </Link>
-              <Link to="/igoal/my-eks" className="ghome-cal-ctx-line">
-                <Target size={12.5} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
-                <span>
-                  Kỳ <strong>H2/2026</strong> · Hạn Check-in 30/11
-                </span>
-              </Link>
             </div>
           </section>
 

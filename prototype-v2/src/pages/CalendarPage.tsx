@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Calendar as CalendarIcon,
@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Avatar, Modal } from '../components/UI';
+import { SmartRoomFinder } from '../components/SmartRoomFinder';
+import { IKAME_MEETING_ROOMS, PeakViewFloor } from '../lib/meetingRooms';
 
 type CalCategory = 'meeting' | 'event' | 'okr' | 'oneonone' | 'focus';
 type CalView = 'week' | 'day' | 'agenda';
@@ -36,15 +38,6 @@ interface CalEvent {
   link?: string;
   live?: boolean;
   userCreated?: boolean;
-}
-
-interface RoomInfo {
-  id: string;
-  name: string;
-  floor: string;
-  seats: number;
-  equipment: string;
-  busyHours: number[]; // hours 9..17
 }
 
 const WEEK_DAYS = [
@@ -75,7 +68,7 @@ const INITIAL_EVENTS_CAL: CalEvent[] = [
     startHour: 9.5,
     endHour: 10.5,
     title: 'Weekly Sync Team Business Management',
-    location: 'Phòng Sao Hoả · Tầng 5',
+    location: 'Creative Space (9th) · Tầng 9',
     category: 'meeting',
     attendeeIds: ['u-an', 'u-mai', 'u-huy', 'u-khoa'],
     note: 'Cập nhật tiến độ My iKame V2, iGoal và iWiki AI Search.',
@@ -107,7 +100,7 @@ const INITIAL_EVENTS_CAL: CalEvent[] = [
     startHour: 14,
     endHour: 15,
     title: 'Sync tiến độ QA Agent & Test phân quyền',
-    location: 'Phòng Hải Âu · Tầng 6',
+    location: 'Innovation (19th) · Tầng 19',
     category: 'meeting',
     attendeeIds: ['u-an', 'u-khoa'],
   },
@@ -117,7 +110,7 @@ const INITIAL_EVENTS_CAL: CalEvent[] = [
     startHour: 10,
     endHour: 11,
     title: '1:1 đồng hành cùng Phạm Gia Huy (Ngày 32)',
-    location: 'Focus Booth B2 · Tầng 5',
+    location: 'Recognition booth - Yellow · Tầng 9',
     category: 'oneonone',
     attendeeIds: ['u-an', 'u-huy'],
     note: 'Review trải nghiệm tháng đầu hội nhập và mục tiêu thử việc.',
@@ -129,7 +122,7 @@ const INITIAL_EVENTS_CAL: CalEvent[] = [
     startHour: 12.25,
     endHour: 13.25,
     title: 'AI Guild · Lunch & Demo Vibe Coding',
-    location: 'Pantry Lounge · Tầng 4',
+    location: 'Autonomy Space (9th) · Tầng 9',
     category: 'event',
     attendeeIds: ['u-an', 'u-mai', 'u-huy', 'u-khoa'],
     link: '/icom/clubs/club-ai',
@@ -140,7 +133,7 @@ const INITIAL_EVENTS_CAL: CalEvent[] = [
     startHour: 15,
     endHour: 16.5,
     title: 'Sync MCP Gateway × AI Platform',
-    location: 'Hội trường Tầng 5 & Meet',
+    location: 'Think Big (10th) · Tầng 10 & Meet',
     isMeet: true,
     category: 'meeting',
     attendeeIds: ['u-an', 'u-huy', 'u-mai'],
@@ -151,7 +144,7 @@ const INITIAL_EVENTS_CAL: CalEvent[] = [
     startHour: 9.5,
     endHour: 11,
     title: 'iKame Coffee Talk: AI-Native Culture',
-    location: 'Pantry Lounge · Tầng 4',
+    location: 'Sân khấu tầng 9 · Peak View',
     category: 'event',
     live: true,
     attendeeIds: ['u-an', 'u-ngoc', 'u-huy', 'u-mai'],
@@ -164,7 +157,7 @@ const INITIAL_EVENTS_CAL: CalEvent[] = [
     startHour: 14,
     endHour: 15,
     title: 'Review UI Material 3 · My iKame & iWiki',
-    location: 'Phòng Sao Hoả · Tầng 5',
+    location: 'Creative Space (9th) · Tầng 9',
     isMeet: true,
     category: 'meeting',
     attendeeIds: ['u-an', 'u-mai', 'u-ngoc'],
@@ -201,12 +194,7 @@ const INITIAL_EVENTS_CAL: CalEvent[] = [
   },
 ];
 
-const MEETING_ROOMS: RoomInfo[] = [
-  { id: 'rm-mars', name: 'Phòng Sao Hoả', floor: 'Tầng 5', seats: 8, equipment: 'TV 4K · Bảng kính', busyHours: [9, 10, 14] },
-  { id: 'rm-booth', name: 'Focus Booth B2', floor: 'Tầng 5', seats: 2, equipment: 'Cách âm · 1:1', busyHours: [10, 11] },
-  { id: 'rm-seagull', name: 'Phòng Hải Âu', floor: 'Tầng 6', seats: 12, equipment: 'Camera họp · Mic', busyHours: [13, 14, 15] },
-  { id: 'rm-moon', name: 'Phòng Mặt Trăng', floor: 'Tầng 4', seats: 6, equipment: 'TV 65" · Meet Box', busyHours: [11, 15] },
-];
+const MEETING_ROOMS = IKAME_MEETING_ROOMS;
 
 function formatHour(h: number): string {
   const hh = Math.floor(h);
@@ -252,8 +240,9 @@ export const CalendarPage: React.FC = () => {
   const [newDuration, setNewDuration] = useState(1); // hours
   const [newCategory, setNewCategory] = useState<CalCategory>('meeting');
   const [newMeet, setNewMeet] = useState(true);
-  const [minSeats, setMinSeats] = useState(2);
-  const [selectedRoomId, setSelectedRoomId] = useState<string>('rm-mars');
+  const [minSeats, setMinSeats] = useState(4);
+  const [floorFilter, setFloorFilter] = useState<'Tất cả' | PeakViewFloor>('Tất cả');
+  const [selectedRoomId, setSelectedRoomId] = useState<string>('rm-creative-9');
 
   const visibleDays = showWeekend ? WEEK_DAYS : WEEK_DAYS.slice(0, 5);
 
@@ -270,10 +259,21 @@ export const CalendarPage: React.FC = () => {
     setNewDuration(1);
     setNewCategory('meeting');
     setNewMeet(true);
-    setSelectedRoomId(roomId || 'rm-mars');
+    setSelectedRoomId(roomId || 'rm-creative-9');
     setNewTitle('');
     setCreateOpen(true);
   };
+
+  // Auto-open Create Event + Smart Meeting Room Modal when navigated from Home Quick Actions
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const action = searchParams.get('action');
+    if (action === 'book-room') {
+      openCreateAt(4, 15, 'rm-creative-9');
+      setSearchParams({}, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const handleSaveEvent = (e: React.FormEvent) => {
     e.preventDefault();
@@ -316,9 +316,6 @@ export const CalendarPage: React.FC = () => {
   const toggleCategory = (cat: CalCategory) => {
     setVisibleCats((prev) => ({ ...prev, [cat]: !prev[cat] }));
   };
-
-  // Filtered rooms for modal
-  const candidateRooms = MEETING_ROOMS.filter((r) => r.seats >= minSeats);
 
   return (
     <div className="gcal-page">
@@ -902,7 +899,7 @@ export const CalendarPage: React.FC = () => {
             placeholder="Thêm tiêu đề cuộc họp..."
           />
 
-          {/* Compact Date & Time Row */}
+          {/* Compact Date & Duration Row (Start hour moves to Smart Time-Slot Ribbon when booking a room) */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <CalendarIcon size={16} style={{ color: 'var(--text-tertiary)' }} />
             <select
@@ -917,18 +914,20 @@ export const CalendarPage: React.FC = () => {
                 </option>
               ))}
             </select>
-            <select
-              className="select"
-              style={{ width: 'auto' }}
-              value={newStartHour}
-              onChange={(e) => setNewStartHour(Number(e.target.value))}
-            >
-              {[8, 9, 10, 11, 13, 14, 15, 16, 17].map((h) => (
-                <option key={h} value={h}>
-                  {formatHour(h)}
-                </option>
-              ))}
-            </select>
+            {newCategory === 'focus' && (
+              <select
+                className="select"
+                style={{ width: 'auto' }}
+                value={newStartHour}
+                onChange={(e) => setNewStartHour(Number(e.target.value))}
+              >
+                {[8, 9, 10, 11, 13, 14, 15, 16, 17].map((h) => (
+                  <option key={h} value={h}>
+                    {formatHour(h)}
+                  </option>
+                ))}
+              </select>
+            )}
             <div style={{ display: 'inline-flex', gap: 6 }}>
               {[
                 { val: 0.5, label: '30p' },
@@ -969,86 +968,21 @@ export const CalendarPage: React.FC = () => {
             </label>
           </div>
 
-          {/* Visual Smart Room Finder */}
+          {/* Smart Room Finder: Live Time-Slot Ribbon + Cards / Matrix Toggle */}
           {newCategory !== 'focus' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 6, borderTop: '1px solid var(--border-subtle)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <DoorOpen size={15} style={{ color: 'var(--primary-text)' }} /> Chọn nhanh phòng họp trống
-                </span>
-                <div style={{ display: 'inline-flex', gap: 5 }}>
-                  {[2, 6, 10].map((cap) => (
-                    <button
-                      key={cap}
-                      type="button"
-                      className={`gfeed-format-chip ${minSeats === cap ? 'active' : ''}`}
-                      style={{ height: 26, padding: '0 9px', fontSize: 11.5 }}
-                      onClick={() => setMinSeats(cap)}
-                    >
-                      {cap}+ chỗ
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="gcal-room-grid">
-                {candidateRooms.map((room) => {
-                  const isBusy = room.busyHours.includes(Math.floor(newStartHour));
-                  const selected = selectedRoomId === room.id;
-                  const nextFree = [9, 10, 11, 13, 14, 15, 16, 17].find(
-                    (h) => h >= newStartHour && !room.busyHours.includes(h)
-                  );
-                  return (
-                    <button
-                      key={room.id}
-                      type="button"
-                      className={`gcal-room-card ${selected ? 'selected' : ''}`}
-                      onClick={() => {
-                        setSelectedRoomId(room.id);
-                        if (isBusy && nextFree) {
-                          setNewStartHour(nextFree);
-                        }
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                        <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)' }}>
-                          {room.name}
-                        </span>
-                        <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>
-                          {room.floor} · {room.seats} chỗ
-                        </span>
-                      </div>
-                      <div style={{ fontSize: 12, color: isBusy ? 'var(--warning-fg)' : 'var(--success-fg)', fontWeight: 500 }}>
-                        {isBusy
-                          ? nextFree
-                            ? `Bận giờ này · Đổi sang ${formatHour(nextFree)}`
-                            : 'Kín lịch chiều nay'
-                          : `● Trống lúc ${formatHour(newStartHour)}`}
-                      </div>
-                      {/* 09:00 - 17:00 Mini Visual Free/Busy Bar */}
-                      <div className="gcal-room-bar" title="Tình trạng 09:00 – 17:00">
-                        {[9, 10, 11, 12, 13, 14, 15, 16, 17].map((h) => {
-                          const busy = room.busyHours.includes(h);
-                          const isChosen = h === Math.floor(newStartHour);
-                          return (
-                            <span
-                              key={h}
-                              style={{
-                                borderRadius: 3,
-                                background: isChosen
-                                  ? 'var(--primary-text)'
-                                  : busy
-                                    ? 'var(--border-strong)'
-                                    : 'rgba(24, 128, 56, 0.28)',
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+            <div style={{ paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
+              <SmartRoomFinder
+                startHour={newStartHour}
+                duration={newDuration}
+                selectedRoomId={selectedRoomId}
+                onSelectStartHour={setNewStartHour}
+                onSelectRoom={setSelectedRoomId}
+                minSeats={minSeats}
+                onMinSeatsChange={setMinSeats}
+                floorFilter={floorFilter}
+                onFloorFilterChange={setFloorFilter}
+                maxListHeight={300}
+              />
             </div>
           )}
         </form>

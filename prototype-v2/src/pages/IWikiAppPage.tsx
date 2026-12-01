@@ -268,7 +268,7 @@ const WIKI_ARTICLES: WikiArticle[] = [
   },
   {
     id: 'w-apps-launch',
-    title: 'Hướng dẫn Văn phòng PeakView (Tầng 9, 10, 19) & Quy định Lost & Found',
+    title: 'Hướng dẫn Văn phòng Peak View (Tầng 9, 10, 19, 20) & Quy định Lost & Found',
     author: 'Mai Phạm Thùy',
     authorRole: 'Admin & Office Ops (maipt@ikameglobal.com)',
     topic: 'Sản phẩm & Vận hành',
@@ -278,10 +278,10 @@ const WIKI_ARTICLES: WikiArticle[] = [
     updatedAt: '21/08/2026',
     cover: 'games-ops',
     summary:
-      'Bản đồ tiện ích PeakView (tầng 9 có Creative Space & sân khấu, tầng 10 có thư viện & iKame Games, tầng 19 mở rộng) cùng quy định văn phòng và quy trình báo thất lạc đồ.',
+      'Danh sách 8 phòng họp chuẩn tại tòa nhà Peak View (Tầng 9, 10, 19, 20), bản đồ tiện ích chung cùng quy định văn phòng và quy trình báo thất lạc đồ.',
     takeaways: [
-      'Tầng 9 PeakView: 2 phòng họp (gồm Creative Space), sân khấu tầng 9, khu pantry & tiện ích chung; tầng 10 có thư viện & khu iKame Games; tầng 19 công bố tháng 04/2026.',
-      'Không tự ý lấy/di chuyển tài sản người khác; dép công ty chỉ dùng trong văn phòng; không để giày dép cá nhân tại tủ dép công ty hoặc kệ khách.',
+      'Peak View Tầng 9 (thường dùng): Creative Space (15 chỗ), Autonomy Space (40 chỗ), Recognition booth - Yellow (4 chỗ) cùng sân khấu tầng 9 & pantry.',
+      'Tầng 10: Passion (10 chỗ), Think Big (30 chỗ), thư viện & khu iKame Games · Tầng 19: Innovation (12 chỗ) · Tầng 20: Grow Everyday (24 chỗ), Level Up (28 chỗ).',
       'Admin & Cleaning thu gom đồ để quên hàng ngày; báo thất lạc qua form Asana Lost & Found, phản hồi dự kiến 1–2 ngày làm việc.',
     ],
     body: [

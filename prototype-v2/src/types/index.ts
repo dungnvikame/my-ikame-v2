@@ -364,6 +364,36 @@ export interface McpServerStatus {
   latencyMs: number;
 }
 
+export interface AiThinkingStep {
+  id: string;
+  label: string;
+  source: string;
+  detail?: string;
+  status: 'done' | 'warning';
+}
+
+export interface AiClarificationPrompt {
+  question: string;
+  hint?: string;
+  options: { label: string; prompt: string; sub?: string }[];
+}
+
+export interface AiPreflightCheck {
+  tone: 'info' | 'warning' | 'success';
+  title: string;
+  detail: string;
+  actionLabel?: string;
+  actionPrompt?: string;
+  switchToFieldPatch?: Record<string, string>;
+}
+
+export interface AiMultiStepItem {
+  step: number;
+  title: string;
+  status: 'done' | 'waiting' | 'ready';
+  detail: string;
+}
+
 export interface AiActionProposal {
   id: string;
   server: string;
@@ -371,10 +401,16 @@ export interface AiActionProposal {
   title: string;
   description: string;
   fields: { key: string; label: string; value: string; type?: 'text' | 'date' | 'select'; options?: string[] }[];
-  status: 'pending' | 'approved' | 'cancelled';
+  status: 'pending' | 'approved' | 'cancelled' | 'withdrawn';
   receiptId?: string;
   executedAt?: string;
   durationSec?: number;
+  approverName?: string;
+  slaLabel?: string;
+  sourceRoute?: string;
+  sourceRouteLabel?: string;
+  createdRequestId?: string;
+  preflightChecks?: AiPreflightCheck[];
 }
 
 export interface AiMessage {
@@ -386,6 +422,11 @@ export interface AiMessage {
   todayItems?: TodayActionItem[];
   actionProposal?: AiActionProposal;
   warningNote?: string;
+  steps?: AiThinkingStep[];
+  durationLabel?: string;
+  clarification?: AiClarificationPrompt;
+  multiStepPlan?: AiMultiStepItem[];
+  feedback?: 'up' | 'down';
 }
 
 export interface KnowledgeDoc {

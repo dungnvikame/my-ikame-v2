@@ -1141,7 +1141,7 @@ export const INITIAL_REQUESTS: WorkRequest[] = [
     personId: 'u-an',
     personName: 'Nguyễn Hoàng An',
     type: 'Đặt phòng họp',
-    summary: 'Phòng Sao Hoả — Tầng 5',
+    summary: 'Creative Space (9th) — Tầng 9',
     dateRange: '26/11 · 14:00 – 15:00',
     reason: 'Review giao diện My iKame cùng team Frontend',
     status: 'Đã duyệt',

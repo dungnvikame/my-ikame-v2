@@ -1128,6 +1128,17 @@ button {
 @keyframes scaleIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
 @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ikameSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.spin {
+  animation: ikameSpin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
 
 /* ==========================================================================
    Home Page — Google Workspace Focus + iKame Flame Mascot & Check-in Delight
@@ -11193,6 +11204,348 @@ button {
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 2px;
   height: 5px;
+}
+
+/* ==========================================================================
+   SmartRoomFinder — Live Time-Slot Ribbon + Room×Hour Availability Matrix
+   ========================================================================== */
+.srf-root {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 100%;
+}
+
+.srf-ribbon-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.srf-ribbon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.srf-ribbon-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.srf-ribbon-summary {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.srf-slot-ribbon {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+
+@media (max-width: 640px) {
+  .srf-slot-ribbon {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.srf-slot-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+}
+
+.srf-slot-chip:hover:not(:disabled) {
+  border-color: var(--primary-border);
+  background: var(--primary-light);
+}
+
+.srf-slot-chip.active {
+  border-color: var(--primary-text);
+  background: rgba(242, 101, 34, 0.11);
+  box-shadow: 0 0 0 1px rgba(242, 101, 34, 0.22);
+}
+
+.srf-slot-chip.full {
+  opacity: 0.56;
+  background: var(--bg-subtle);
+}
+
+.srf-slot-chip:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.srf-slot-hour {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-strong);
+  line-height: 1.15;
+}
+
+.srf-slot-chip.active .srf-slot-hour {
+  color: var(--primary-text);
+}
+
+.srf-slot-count {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--success-fg);
+  line-height: 1.1;
+}
+
+.srf-slot-chip.full .srf-slot-count {
+  color: var(--text-tertiary);
+}
+
+.srf-slot-chip.active .srf-slot-count {
+  color: var(--primary-text);
+}
+
+.srf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.srf-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.srf-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+  margin-right: 2px;
+}
+
+.srf-select {
+  height: 28px !important;
+  padding: 0 8px !important;
+  font-size: 11.5px !important;
+  width: auto !important;
+  min-width: 82px;
+  border-radius: 8px !important;
+}
+
+.srf-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-primary);
+}
+
+.srf-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.srf-view-btn.active {
+  background: var(--bg-surface);
+  color: var(--primary-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.srf-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+  border-radius: 12px;
+  border: 1px dashed var(--border-primary);
+}
+
+/* Matrix view */
+.srf-matrix-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+}
+
+.srf-matrix-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.srf-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.srf-legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.srf-legend-swatch.free {
+  background: rgba(24, 128, 56, 0.24);
+  border: 1px solid rgba(24, 128, 56, 0.45);
+}
+
+.srf-legend-swatch.selected {
+  background: var(--primary-text);
+}
+
+.srf-legend-swatch.busy {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+}
+
+.srf-matrix-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+.srf-matrix-grid {
+  display: grid;
+  grid-template-columns: minmax(145px, 1.45fr) repeat(8, minmax(36px, 1fr));
+  gap: 4px;
+  align-items: center;
+  min-width: 455px;
+}
+
+.srf-matrix-head-room {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  padding: 2px 4px;
+}
+
+.srf-matrix-head-hour {
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-align: center;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.srf-matrix-head-hour:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--text-strong);
+}
+
+.srf-matrix-head-hour.active {
+  background: rgba(242, 101, 34, 0.12);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+.srf-matrix-room-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.srf-matrix-room-cell.active {
+  background: rgba(242, 101, 34, 0.08);
+}
+
+.srf-matrix-room-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.srf-matrix-room-meta {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+}
+
+.srf-matrix-cell {
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.srf-matrix-cell.free {
+  border: 1px solid rgba(24, 128, 56, 0.34);
+  background: rgba(24, 128, 56, 0.15);
+  cursor: pointer;
+}
+
+.srf-matrix-cell.free:hover:not(:disabled) {
+  border-color: var(--primary-text);
+  background: rgba(242, 101, 34, 0.22);
+  transform: scale(1.04);
+}
+
+.srf-matrix-cell.short {
+  border: 1px dashed rgba(24, 128, 56, 0.28);
+  background: rgba(24, 128, 56, 0.07);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.srf-matrix-cell.busy {
+  border: 1px solid var(--border-primary);
+  background: var(--bg-subtle);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.srf-matrix-cell.selected {
+  border: 1px solid var(--primary-text);
+  background: var(--primary-text);
+  color: #ffffff;
+  cursor: pointer;
 }
 
 @media (max-width: 1020px) {

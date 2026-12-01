@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   CalendarDays,
@@ -483,6 +483,20 @@ export const IGoalAppPage: React.FC = () => {
     setComposerNext('');
     setReportComposerOpen(true);
   };
+
+  // Auto-open manual weekly report / OKR progress modals when navigated from Home Quick Actions
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const action = searchParams.get('action');
+    if (!action) return;
+    if (action === 'weekly-report') {
+      openReportComposer('Báo cáo tuần');
+    } else if (action === 'update-progress') {
+      openUpdateProgress();
+    }
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const handlePublishReport = (e: React.FormEvent, asDraft = false) => {
     e.preventDefault();

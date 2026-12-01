@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowDown,
@@ -32,7 +33,13 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Avatar, Modal } from '../components/UI';
+import { SmartRoomFinder } from '../components/SmartRoomFinder';
 import { WorkRequest } from '../types';
+import {
+  IKAME_MEETING_ROOMS,
+  IkameMeetingRoom,
+  PeakViewFloor,
+} from '../lib/meetingRooms';
 
 type HubScope = 'mine' | 'approvals' | 'watching';
 type StatusFilter = 'all' | 'Chờ duyệt' | 'Đã duyệt' | 'Từ chối';
@@ -139,66 +146,8 @@ function loadQuickTypes(): WorkRequest['type'][] {
   }
 }
 
-// Authentic iKame Meeting Rooms Directory for Google Calendar Smart Finder
-interface MeetingRoom {
-  id: string;
-  name: string;
-  floor: 'Tầng 4' | 'Tầng 5' | 'Tầng 6';
-  capacity: number;
-  equipment: ('TV' | 'Bảng trắng' | 'Camera')[];
-  busyRanges: [number, number][]; // 24h decimal hours, e.g. [10, 11.5] = 10:00-11:30
-}
-
-const IKAME_MEETING_ROOMS: MeetingRoom[] = [
-  {
-    id: 'room-booth-b2',
-    name: 'Focus Booth B2',
-    floor: 'Tầng 5',
-    capacity: 2,
-    equipment: ['Camera'],
-    busyRanges: [[10.5, 11.5]],
-  },
-  {
-    id: 'room-mercury',
-    name: 'Phòng Sao Thuỷ',
-    floor: 'Tầng 4',
-    capacity: 6,
-    equipment: ['TV', 'Bảng trắng'],
-    busyRanges: [[9.5, 10.5], [16, 17]],
-  },
-  {
-    id: 'room-mars',
-    name: 'Phòng Sao Hoả',
-    floor: 'Tầng 5',
-    capacity: 8,
-    equipment: ['TV', 'Bảng trắng', 'Camera'],
-    busyRanges: [[9.5, 10.5], [14, 15]],
-  },
-  {
-    id: 'room-seagull',
-    name: 'Phòng Hải Âu',
-    floor: 'Tầng 6',
-    capacity: 12,
-    equipment: ['TV', 'Bảng trắng', 'Camera'],
-    busyRanges: [[11, 12], [15.5, 16.5]],
-  },
-  {
-    id: 'room-sun',
-    name: 'Phòng Mặt Trời',
-    floor: 'Tầng 5',
-    capacity: 16,
-    equipment: ['TV', 'Bảng trắng', 'Camera'],
-    busyRanges: [[14, 15.5]],
-  },
-  {
-    id: 'room-hall',
-    name: 'Hội trường Lớn',
-    floor: 'Tầng 5',
-    capacity: 40,
-    equipment: ['TV', 'Camera'],
-    busyRanges: [[9, 10.5]],
-  },
-];
+// Official iKame Peak View Meeting Rooms Directory imported from ../lib/meetingRooms
+type MeetingRoom = IkameMeetingRoom;
 
 const START_TIME_OPTIONS = [
   { label: '09:00', val: 9 },
@@ -351,9 +300,9 @@ export const MyRequestsPage: React.FC = () => {
   const [meetAddGoogleMeet, setMeetAddGoogleMeet] = useState(true);
   const [meetAttendeeIds, setMeetAttendeeIds] = useState<string[]>(['u-mai', 'u-huy']);
   const [roomMinCap, setRoomMinCap] = useState<number>(0);
-  const [roomFloorFilter, setRoomFloorFilter] = useState<'Tất cả' | 'Tầng 4' | 'Tầng 5' | 'Tầng 6'>('Tất cả');
+  const [roomFloorFilter, setRoomFloorFilter] = useState<'Tất cả' | PeakViewFloor>('Tất cả');
   const [roomEqFilter, setRoomEqFilter] = useState<('TV' | 'Bảng trắng' | 'Camera')[]>([]);
-  const [selectedRoomId, setSelectedRoomId] = useState<string>('room-mars');
+  const [selectedRoomId, setSelectedRoomId] = useState<string>('rm-creative-9');
 
   const meetEnd = Math.min(18, meetStart + meetDuration);
   const meetTimeLabel = `${formatHour(meetStart)} – ${formatHour(meetEnd)}`;
@@ -378,7 +327,7 @@ export const MyRequestsPage: React.FC = () => {
   }, [meetStart, meetEnd, meetDuration, effectiveMinCap, roomFloorFilter, roomEqFilter]);
 
   const selectedRoomObj =
-    IKAME_MEETING_ROOMS.find((r) => r.id === selectedRoomId) || filteredRooms[0]?.room || IKAME_MEETING_ROOMS[2];
+    IKAME_MEETING_ROOMS.find((r) => r.id === selectedRoomId) || filteredRooms[0]?.room || IKAME_MEETING_ROOMS[0];
   const isSelectedRoomFree = isRoomFree(selectedRoomObj, meetStart, meetEnd);
 
   const toggleMeetAttendee = (id: string) => {
@@ -458,6 +407,22 @@ export const MyRequestsPage: React.FC = () => {
     setRoomModalOpen(false);
     setComposerOpen(true);
   };
+
+  // Auto-open manual request form when navigated from Home Quick Actions (?action=it|room|finance)
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const action = searchParams.get('action');
+    if (!action) return;
+    if (action === 'it') openComposerWith('Thiết bị / IT');
+    else if (action === 'room') openComposerWith('Đặt phòng họp');
+    else if (action === 'finance') openComposerWith('Thanh toán / Tạm ứng');
+    else if (action === 'leave') openComposerWith('Nghỉ phép');
+    else if (action === 'wfh') openComposerWith('WFH');
+    else if (action === 'late') openComposerWith('Đi muộn / Về sớm');
+    else if (action === 'forgot') openComposerWith('Quên chấm công');
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const handleSaveRoomBooking = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1199,115 +1164,25 @@ export const MyRequestsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 5. Smart Room Finder Row (Visual 2-Column Grid, Zero Clutter!) */}
+          {/* 5. Smart Room Finder Row — Live Time-Slot Ribbon + Cards / Matrix Toggle */}
           <div className="gcal-row" style={{ alignItems: 'flex-start' }}>
             <MapPin size={17} className="gcal-row-icon" style={{ marginTop: 6 }} />
-            <div className="gcal-row-content" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {/* Ultra-compact 1-line filter bar */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                <select
-                  className="gcal-filter-select"
-                  value={roomFloorFilter}
-                  onChange={(e) => setRoomFloorFilter(e.target.value as typeof roomFloorFilter)}
-                  aria-label="Tầng"
-                >
-                  <option value="Tất cả">Mọi tầng</option>
-                  <option value="Tầng 4">Tầng 4</option>
-                  <option value="Tầng 5">Tầng 5</option>
-                  <option value="Tầng 6">Tầng 6</option>
-                </select>
-                <select
-                  className="gcal-filter-select"
-                  value={roomMinCap}
-                  onChange={(e) => setRoomMinCap(Number(e.target.value))}
-                  aria-label="Sức chứa"
-                >
-                  <option value={0}>{totalParticipants}+ chỗ</option>
-                  <option value={6}>6+ chỗ</option>
-                  <option value={10}>10+ chỗ</option>
-                  <option value={20}>20+ chỗ</option>
-                </select>
-                {(['TV', 'Bảng trắng', 'Camera'] as const).map((eq) => (
-                  <button
-                    key={eq}
-                    type="button"
-                    className={`gcal-eq-btn ${roomEqFilter.includes(eq) ? 'active' : ''}`}
-                    onClick={() => toggleRoomEq(eq)}
-                  >
-                    {eq === 'Bảng trắng' ? 'Bảng' : eq}
-                  </button>
-                ))}
-              </div>
-
-              {/* Crisp 2-Column Room Grid */}
-              {filteredRooms.length === 0 ? (
-                <div style={{ fontSize: 13, color: 'var(--text-tertiary)', padding: '14px 0' }}>
-                  Không có phòng khớp bộ lọc.
-                </div>
-              ) : (
-                <div className="gcal-room-grid">
-                  {filteredRooms.map(({ room, free, nextFree }) => {
-                    const isPicked = selectedRoomObj.id === room.id && free;
-                    const toPct = (h: number) => `${Math.max(0, Math.min(100, ((h - 9) / 9) * 100))}%`;
-                    return (
-                      <div
-                        key={room.id}
-                        className={`gcal-room-tile ${isPicked ? 'picked' : ''} ${!free ? 'busy' : ''}`}
-                        onClick={() => {
-                          if (free) setSelectedRoomId(room.id);
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
-                            <span className={`gcal-status-dot ${free ? 'free' : 'busy'}`} />
-                            <span style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              {room.name.replace('Phòng ', '')}
-                            </span>
-                          </div>
-                          {isPicked ? (
-                            <Check size={14} style={{ color: '#1a73e8', flexShrink: 0 }} />
-                          ) : !free && nextFree !== null ? (
-                            <button
-                              type="button"
-                              className="gcal-next-slot-btn"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setMeetStart(nextFree);
-                                setSelectedRoomId(room.id);
-                              }}
-                            >
-                              {formatHour(nextFree)}
-                            </button>
-                          ) : (
-                            <span className="tabular" style={{ fontSize: 11.5, color: 'var(--text-tertiary)', flexShrink: 0 }}>
-                              {room.capacity} chỗ
-                            </span>
-                          )}
-                        </div>
-
-                        <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>
-                          {room.floor} · {room.equipment.map((e) => (e === 'Bảng trắng' ? 'Bảng' : e)).join(' · ')}
-                        </div>
-
-                        {/* Minimal 4px 09h–18h Free/Busy Bar */}
-                        <div className="gcal-timeline-track">
-                          {room.busyRanges.map(([bs, be], idx) => (
-                            <span
-                              key={idx}
-                              className="gcal-tl-busy"
-                              style={{ left: toPct(bs), width: toPct(be - bs + 9) }}
-                            />
-                          ))}
-                          <span
-                            className="gcal-tl-selected"
-                            style={{ left: toPct(meetStart), width: toPct(meetEnd - meetStart + 9) }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+            <div className="gcal-row-content">
+              <SmartRoomFinder
+                startHour={meetStart}
+                duration={meetDuration}
+                selectedRoomId={selectedRoomId}
+                onSelectStartHour={setMeetStart}
+                onSelectRoom={setSelectedRoomId}
+                minSeats={effectiveMinCap}
+                onMinSeatsChange={setRoomMinCap}
+                floorFilter={roomFloorFilter}
+                onFloorFilterChange={setRoomFloorFilter}
+                showEquipmentFilters
+                equipmentFilter={roomEqFilter}
+                onToggleEquipment={toggleRoomEq}
+                maxListHeight={280}
+              />
             </div>
           </div>
         </form>

@@ -23,12 +23,20 @@ import {
   Sparkles,
   Star,
   Sun,
+  ThumbsDown,
+  ThumbsUp,
   X,
 } from 'lucide-react';
 import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
 import { AppIconGlyph, Avatar, Drawer, Modal, RichInlineText } from './UI';
-import { ActionProposalCard } from './ActionProposalCard';
+import {
+  ActionProposalCard,
+  AiClarificationChips,
+  AiMultiStepPlanCard,
+  AiStepsCollapsible,
+  AiThinkingBanner,
+} from './ActionProposalCard';
 import {
   CustomAppGlyph,
   OFFICIAL_WORKSPACE_APPS,
@@ -210,9 +218,13 @@ export const QuickAskDrawer: React.FC = () => {
     quickAskOpen,
     setQuickAskOpen,
     aiMessages,
+    aiThinking,
+    stopAiThinking,
     sendAiMessage,
     approveAiProposal,
     cancelAiProposal,
+    withdrawAiProposal,
+    rateAiMessage,
     resetAiChat,
     currentPerson,
     lens,
@@ -242,16 +254,16 @@ export const QuickAskDrawer: React.FC = () => {
     };
   }, [quickAskOpen, setQuickAskOpen]);
 
-  // Smooth scroll to bottom on new messages
+  // Smooth scroll to bottom on new messages or thinking updates
   useEffect(() => {
     if (quickAskOpen && scrollRef.current) {
       scrollRef.current.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
     }
-  }, [aiMessages.length, quickAskOpen]);
+  }, [aiMessages.length, aiThinking.active, quickAskOpen]);
 
   if (!quickAskOpen) return null;
 
-  const isFresh = aiMessages.length <= 1;
+  const isFresh = aiMessages.length <= 1 && !aiThinking.active;
   const lastAiMsg = [...aiMessages].reverse().find((m) => m.role === 'assistant');
   const followUps = lastAiMsg ? getFollowUps(lastAiMsg.text) : pageCtx.prompts;
 
@@ -374,109 +386,179 @@ export const QuickAskDrawer: React.FC = () => {
               </div>
             </div>
           ) : (
-            aiMessages.map((m, idx) => {
-              const isLast = idx === aiMessages.length - 1;
-              if (m.role === 'user') {
-                return (
-                  <div key={m.id} className="gai-msg-user">
-                    {m.text}
-                  </div>
-                );
-              }
-              return (
-                <div key={m.id} className="gai-msg-ai">
-                  <span className="gai-ai-avatar">
-                    <Sparkles size={15} />
-                  </span>
-                  <div className="gai-ai-content">
-                    <RichInlineText text={m.text} />
+              <>
+                {aiMessages.map((m, idx) => {
+                  const isLast = idx === aiMessages.length - 1;
+                  if (m.role === 'user') {
+                    return (
+                      <div key={m.id} className="gai-msg-user">
+                        {m.text}
+                      </div>
+                    );
+                  }
+                  const isHeavyDoc =
+                    m.text.toLowerCase().includes('bản nháp báo cáo tuần') ||
+                    m.actionProposal?.server === 'Google Calendar';
+                  return (
+                    <div key={m.id} className="gai-msg-ai">
+                      <span className="gai-ai-avatar">
+                        <Sparkles size={15} />
+                      </span>
+                      <div className="gai-ai-content">
+                        {m.steps && m.steps.length > 0 && (
+                          <AiStepsCollapsible steps={m.steps} durationLabel={m.durationLabel} />
+                        )}
 
-                    {m.todayItems && m.todayItems.length > 0 && (
-                      <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {m.todayItems.map((it) => (
-                          <div
-                            key={it.id}
-                            style={{
-                              padding: '10px 14px',
-                              borderRadius: 14,
-                              background: 'var(--bg-subtle)',
-                              border: '1px solid var(--border-primary)',
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              gap: 12,
-                            }}
-                          >
-                            <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)' }}>{it.title}</div>
-                              <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>
-                                {it.source} · {it.urgencyLabel}
-                              </div>
-                            </div>
-                            {it.actionRoute && (
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-sm"
-                                onClick={() => {
-                                  setQuickAskOpen(false);
-                                  navigate(it.actionRoute!);
+                        <RichInlineText text={m.text} />
+
+                        {m.multiStepPlan && m.multiStepPlan.length > 0 && (
+                          <AiMultiStepPlanCard plan={m.multiStepPlan} />
+                        )}
+
+                        {m.clarification && (
+                          <AiClarificationChips
+                            clarification={m.clarification}
+                            onSelect={(p) => sendAiMessage(p)}
+                          />
+                        )}
+
+                        {m.todayItems && m.todayItems.length > 0 && (
+                          <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {m.todayItems.map((it) => (
+                              <div
+                                key={it.id}
+                                style={{
+                                  padding: '10px 14px',
+                                  borderRadius: 14,
+                                  background: 'var(--bg-subtle)',
+                                  border: '1px solid var(--border-primary)',
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  gap: 12,
                                 }}
                               >
-                                {it.actionLabel}
-                              </button>
-                            )}
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)' }}>{it.title}</div>
+                                  <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>
+                                    {it.source} · {it.urgencyLabel}
+                                  </div>
+                                </div>
+                                {it.actionRoute && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    onClick={() => {
+                                      setQuickAskOpen(false);
+                                      navigate(it.actionRoute!);
+                                    }}
+                                  >
+                                    {it.actionLabel}
+                                  </button>
+                                )}
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                    )}
+                        )}
 
-                    {m.actionProposal && (
-                      <ActionProposalCard
-                        proposal={m.actionProposal}
-                        onApprove={(fields) => approveAiProposal(m.id, fields)}
-                        onCancel={() => cancelAiProposal(m.id)}
-                      />
-                    )}
+                        {m.actionProposal && (
+                          <ActionProposalCard
+                            proposal={m.actionProposal}
+                            onApprove={(fields) => approveAiProposal(m.id, fields)}
+                            onCancel={() => cancelAiProposal(m.id)}
+                            onWithdraw={() => withdrawAiProposal(m.id)}
+                            onTriggerPrompt={(p) => sendAiMessage(p)}
+                            onNavigateClose={() => setQuickAskOpen(false)}
+                          />
+                        )}
 
-                    <div className="gai-sources">
-                      {m.sources?.map((src) => (
-                        <span key={src} className="gai-source-link">
-                          {src}
-                        </span>
-                      ))}
-                      <button
-                        type="button"
-                        className="btn-icon"
-                        style={{ width: 28, height: 28 }}
-                        title="Sao chép câu trả lời"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(m.text.replace(/\*\*/g, ''));
-                          pushToast({ title: 'Đã sao chép nội dung', tone: 'info' });
-                        }}
-                      >
-                        <Copy size={13} />
-                      </button>
-                    </div>
+                        {isHeavyDoc && (
+                          <div style={{ marginTop: 10 }}>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => {
+                                setQuickAskOpen(false);
+                                navigate('/assistant');
+                              }}
+                            >
+                              <Maximize2 size={13} /> Mở không gian chỉnh sửa đầy đủ <ArrowRight size={13} />
+                            </button>
+                          </div>
+                        )}
 
-                    {isLast && (
-                      <div className="gai-followups">
-                        {followUps.map((f) => (
+                        <div className="gai-sources">
+                          {m.sources?.map((src) => (
+                            <span key={src} className="gai-source-link">
+                              {src}
+                            </span>
+                          ))}
                           <button
-                            key={f}
                             type="button"
-                            className="gai-followup-btn"
-                            onClick={() => sendAiMessage(f)}
+                            className="btn-icon"
+                            style={{ width: 28, height: 28 }}
+                            title="Sao chép câu trả lời"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(m.text.replace(/\*\*/g, ''));
+                              pushToast({ title: 'Đã sao chép nội dung', tone: 'info' });
+                            }}
                           >
-                            <Sparkles size={12} style={{ color: 'var(--brand-primary-fg)' }} />
-                            <span>{f}</span>
+                            <Copy size={13} />
                           </button>
-                        ))}
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            style={{
+                              width: 28,
+                              height: 28,
+                              color: m.feedback === 'up' ? 'var(--success-fg)' : undefined,
+                              background: m.feedback === 'up' ? 'var(--success-bg)' : undefined,
+                            }}
+                            title="Hữu ích"
+                            onClick={() => rateAiMessage(m.id, 'up')}
+                          >
+                            <ThumbsUp size={12.5} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            style={{
+                              width: 28,
+                              height: 28,
+                              color: m.feedback === 'down' ? 'var(--error-fg)' : undefined,
+                              background: m.feedback === 'down' ? 'var(--error-bg)' : undefined,
+                            }}
+                            title="Chưa chính xác"
+                            onClick={() => rateAiMessage(m.id, 'down')}
+                          >
+                            <ThumbsDown size={12.5} />
+                          </button>
+                        </div>
+
+                        {isLast && !aiThinking.active && !m.clarification && (
+                          <div className="gai-followups">
+                            {followUps.map((f) => (
+                              <button
+                                key={f}
+                                type="button"
+                                className="gai-followup-btn"
+                                onClick={() => sendAiMessage(f)}
+                              >
+                                <Sparkles size={12} style={{ color: 'var(--brand-primary-fg)' }} />
+                                <span>{f}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })
+                    </div>
+                  );
+                })}
+
+                {aiThinking.active && (
+                  <AiThinkingBanner steps={aiThinking.steps} onStop={stopAiThinking} />
+                )}
+              </>
           )}
         </div>
 

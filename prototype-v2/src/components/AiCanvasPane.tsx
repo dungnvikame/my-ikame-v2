@@ -21,6 +21,8 @@ import {
 import { useApp } from '../context/AppContext';
 import { AiMessage } from '../types';
 import { OfficialAppGlyph } from '../lib/workspaceApps';
+import { IKAME_MEETING_ROOMS, PeakViewFloor } from '../lib/meetingRooms';
+import { SmartRoomFinder } from './SmartRoomFinder';
 import { Avatar } from './UI';
 
 export type CanvasKind = 'request' | 'room' | 'document' | 'today' | 'policy';
@@ -124,12 +126,7 @@ export function detectCanvasFromMessage(msg: AiMessage): CanvasDescriptor | null
   return null;
 }
 
-const SMART_ROOMS = [
-  { id: 'rm-mars', name: 'Phòng Sao Hoả', floor: 'Tầng 5', seats: 8, gear: 'TV 4K · Bảng kính', busy: [9, 10, 14] },
-  { id: 'rm-booth', name: 'Focus Booth B2', floor: 'Tầng 5', seats: 2, gear: 'Cách âm · 1:1', busy: [10, 11] },
-  { id: 'rm-seagull', name: 'Phòng Hải Âu', floor: 'Tầng 6', seats: 12, gear: 'Camera họp · Mic', busy: [13, 14, 15] },
-  { id: 'rm-moon', name: 'Phòng Mặt Trăng', floor: 'Tầng 4', seats: 6, gear: 'TV 65" · Meet Box', busy: [11, 15] },
-];
+const SMART_ROOMS = IKAME_MEETING_ROOMS;
 
 interface AiCanvasPaneProps {
   descriptor: CanvasDescriptor;
@@ -174,8 +171,9 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
   const [roomDate, setRoomDate] = useState('Thứ 6, 27/11/2026');
   const [roomStart, setRoomStart] = useState(15);
   const [roomDur, setRoomDur] = useState(1);
-  const [roomMinSeats, setRoomMinSeats] = useState(2);
-  const [roomSelectedId, setRoomSelectedId] = useState('rm-mars');
+  const [roomMinSeats, setRoomMinSeats] = useState(4);
+  const [roomFloorFilter, setRoomFloorFilter] = useState<'Tất cả' | PeakViewFloor>('Tất cả');
+  const [roomSelectedId, setRoomSelectedId] = useState('rm-creative-9');
   const [roomMeet, setRoomMeet] = useState(true);
 
   useEffect(() => {
@@ -283,6 +281,7 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
             const isPending = proposal.status === 'pending';
             const isApproved = proposal.status === 'approved';
             const isCancelled = proposal.status === 'cancelled';
+            const isWithdrawn = proposal.status === 'withdrawn';
             const isLeave = proposal.title.toLowerCase().includes('nghỉ phép');
 
             return (
@@ -329,12 +328,18 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                         fontWeight: 600,
                         color: isApproved
                           ? 'var(--success-fg)'
-                          : isCancelled
+                          : isCancelled || isWithdrawn
                             ? 'var(--text-tertiary)'
                             : 'var(--primary-text)',
                       }}
                     >
-                      {isApproved ? '✓ Đã gửi thành công' : isCancelled ? 'Đã huỷ nháp' : '● Đang soạn nháp'}
+                      {isApproved
+                        ? '✓ Đã gửi thành công'
+                        : isWithdrawn
+                          ? 'Đã thu hồi'
+                          : isCancelled
+                            ? 'Đã huỷ nháp'
+                            : '● Đang soạn nháp'}
                     </span>
                   </div>
 
@@ -467,7 +472,6 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
           {descriptor.kind === 'room' && proposal && (() => {
             const isPending = proposal.status === 'pending';
             const isApproved = proposal.status === 'approved';
-            const candidateRooms = SMART_ROOMS.filter((r) => r.seats >= roomMinSeats);
             const chosenRoom = SMART_ROOMS.find((r) => r.id === roomSelectedId) || SMART_ROOMS[0];
 
             return (
@@ -491,129 +495,65 @@ export const AiCanvasPane: React.FC<AiCanvasPaneProps> = ({
                   placeholder="Nhập tiêu đề cuộc họp..."
                 />
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <select
-                    className="select"
-                    style={{ width: 'auto' }}
-                    disabled={!isPending}
-                    value={roomDate}
-                    onChange={(e) => setRoomDate(e.target.value)}
-                  >
-                    <option value="Thứ 6, 27/11/2026">Thứ 6, 27/11/2026 (Hôm nay)</option>
-                    <option value="Thứ 2, 30/11/2026">Thứ 2, 30/11/2026</option>
-                    <option value="Thứ 3, 01/12/2026">Thứ 3, 01/12/2026</option>
-                  </select>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <select
+                      className="select"
+                      style={{ width: 'auto' }}
+                      disabled={!isPending}
+                      value={roomDate}
+                      onChange={(e) => setRoomDate(e.target.value)}
+                    >
+                      <option value="Thứ 6, 27/11/2026">Thứ 6, 27/11/2026 (Hôm nay)</option>
+                      <option value="Thứ 2, 30/11/2026">Thứ 2, 30/11/2026</option>
+                      <option value="Thứ 3, 01/12/2026">Thứ 3, 01/12/2026</option>
+                    </select>
 
-                  <select
-                    className="select"
-                    style={{ width: 'auto' }}
-                    disabled={!isPending}
-                    value={roomStart}
-                    onChange={(e) => setRoomStart(Number(e.target.value))}
-                  >
-                    {[9, 10, 11, 13, 14, 15, 16, 17].map((h) => (
-                      <option key={h} value={h}>
-                        {String(h).padStart(2, '0')}:00
-                      </option>
-                    ))}
-                  </select>
-
-                  <div style={{ display: 'inline-flex', gap: 6 }}>
-                    {[
-                      { v: 0.5, l: '30p' },
-                      { v: 1, l: '60p' },
-                      { v: 1.5, l: '90p' },
-                    ].map((d) => (
-                      <button
-                        key={d.v}
-                        type="button"
-                        disabled={!isPending}
-                        className={`gfeed-format-chip ${roomDur === d.v ? 'active' : ''}`}
-                        style={{ height: 32, padding: '0 12px' }}
-                        onClick={() => setRoomDur(d.v)}
-                      >
-                        {d.l}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: 'var(--text-primary)' }}>
-                  <input
-                    type="checkbox"
-                    disabled={!isPending}
-                    checked={roomMeet}
-                    onChange={(e) => setRoomMeet(e.target.checked)}
-                  />
-                  <Video size={14} style={{ color: 'var(--primary-text)' }} /> Tự động gắn link Google Meet
-                </label>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                    <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <DoorOpen size={15} style={{ color: 'var(--brand-primary-fg)' }} /> Chọn phòng họp trống
-                    </span>
                     <div style={{ display: 'inline-flex', gap: 6 }}>
-                      {[2, 6, 10].map((cap) => (
+                      {[
+                        { v: 0.5, l: '30p' },
+                        { v: 1, l: '60p' },
+                        { v: 1.5, l: '90p' },
+                      ].map((d) => (
                         <button
-                          key={cap}
+                          key={d.v}
                           type="button"
-                          className={`gfeed-format-chip ${roomMinSeats === cap ? 'active' : ''}`}
-                          style={{ height: 26, fontSize: 11.5, padding: '0 10px' }}
-                          onClick={() => setRoomMinSeats(cap)}
+                          disabled={!isPending}
+                          className={`gfeed-format-chip ${roomDur === d.v ? 'active' : ''}`}
+                          style={{ height: 32, padding: '0 12px' }}
+                          onClick={() => setRoomDur(d.v)}
                         >
-                          {cap}+ chỗ
+                          {d.l}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  <div className="gcal-room-grid">
-                    {candidateRooms.map((r) => {
-                      const busyNow = r.busy.includes(roomStart);
-                      const nextFree = [9, 10, 11, 13, 14, 15, 16, 17].find((h) => h >= roomStart && !r.busy.includes(h));
-                      const active = roomSelectedId === r.id;
-                      return (
-                        <button
-                          key={r.id}
-                          type="button"
-                          disabled={!isPending}
-                          className={`gcal-room-card ${active ? 'selected' : ''}`}
-                          onClick={() => {
-                            setRoomSelectedId(r.id);
-                            if (busyNow && nextFree) setRoomStart(nextFree);
-                          }}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-                            <strong style={{ fontSize: 14, color: 'var(--text-strong)' }}>{r.name}</strong>
-                            <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{r.floor} · {r.seats} chỗ</span>
-                          </div>
-                          <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{r.gear}</span>
-                          <span style={{ fontSize: 12, fontWeight: 600, color: busyNow ? 'var(--warning-fg)' : 'var(--success-fg)' }}>
-                            {busyNow && nextFree
-                              ? `Bận ${String(roomStart).padStart(2, '0')}:00 · Bấm đổi sang ${String(nextFree).padStart(2, '0')}:00`
-                              : `● Trống lúc ${String(roomStart).padStart(2, '0')}:00`}
-                          </span>
-                          <div className="gcal-room-bar">
-                            {[9, 10, 11, 12, 13, 14, 15, 16, 17].map((h) => (
-                              <span
-                                key={h}
-                                style={{
-                                  borderRadius: 3,
-                                  background:
-                                    h === roomStart
-                                      ? 'var(--primary-text)'
-                                      : r.busy.includes(h)
-                                        ? 'var(--border-strong)'
-                                        : 'rgba(24, 128, 56, 0.28)',
-                                }}
-                              />
-                            ))}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--text-primary)', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      disabled={!isPending}
+                      checked={roomMeet}
+                      onChange={(e) => setRoomMeet(e.target.checked)}
+                    />
+                    <Video size={14} style={{ color: 'var(--primary-text)' }} /> Google Meet
+                  </label>
+                </div>
+
+                <div style={{ paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
+                  <SmartRoomFinder
+                    startHour={roomStart}
+                    duration={roomDur}
+                    selectedRoomId={roomSelectedId}
+                    onSelectStartHour={setRoomStart}
+                    onSelectRoom={setRoomSelectedId}
+                    minSeats={roomMinSeats}
+                    onMinSeatsChange={setRoomMinSeats}
+                    floorFilter={roomFloorFilter}
+                    onFloorFilterChange={setRoomFloorFilter}
+                    disabled={!isPending}
+                    maxListHeight={360}
+                  />
                 </div>
 
                 {isApproved && (
