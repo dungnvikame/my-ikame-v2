@@ -1,4 +1,4 @@
-// Captures for the v2 beats: role-based Home, AI request receipt + "Đề xuất của tôi", and the publish-your-app studio.
+// Captures the publish-your-app studio and the freshly published app in the Apps Hub grid.
 // Dev server must run on :5175. Usage: node capture-v2.mjs
 import { chromium } from 'playwright-core';
 const b = await chromium.launch({ channel: 'msedge' });
@@ -13,30 +13,7 @@ const go = async (r, w = 1000) => {
 const box = async (loc) => { const r = await loc.boundingBox(); return r && [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; };
 const meta = {};
 
-// 1) Role-based Home
-await go('/home?lens=ikamer_new', 1200); await shot('home-new');
-await go('/home?lens=manager', 1200); await shot('home-manager');
-
-// 2) AI leave request: confirm -> receipt, then the request listed in "Đề xuất của tôi"
-await go('/home');
-await p.keyboard.press('/'); await p.waitForTimeout(600);
-await p.keyboard.type('Xin nghỉ phép chiều thứ 6 và kiểm tra lịch họp'); await p.waitForTimeout(400);
-await p.keyboard.press('Enter'); await p.waitForTimeout(2200);
-const sc = p.locator('.gai-scroll');
-await sc.evaluate((e) => { e.style.scrollBehavior = 'auto'; e.scrollTop = e.scrollHeight; }); await p.waitForTimeout(300);
-meta.before = await sc.evaluate((e) => [e.scrollHeight, e.clientHeight, e.scrollTop]);
-await p.getByRole('button', { name: /Xác nhận gửi/ }).first().click(); await p.waitForTimeout(1800);
-await sc.evaluate((e, y) => { e.scrollTop = y; }, meta.before[2]); await p.waitForTimeout(300);
-meta.after = await sc.evaluate((e) => [e.scrollHeight, e.clientHeight, e.scrollTop]);
-meta.receipt = await box(p.getByText(/Đã gửi lúc/).first());
-await shot('ai-sent');
-await p.keyboard.press('Escape'); await p.waitForTimeout(500);
-meta.reqNav = await box(p.getByRole('link', { name: /Đề xuất của tôi/ }).first());
-await p.getByRole('link', { name: /Đề xuất của tôi/ }).first().click(); await p.waitForTimeout(1300);
-meta.reqUrl = p.url();
-await shot('requests-sent');
-
-// 3) Publish-your-app studio, opened from the closing banner of the Apps Hub
+// Publish-your-app studio, opened from the closing banner of the Apps Hub
 await go('/apps', 1500);
 await p.addStyleTag({ content: '[aria-label^="Mở Trợ lý AI"]{display:none!important} html{scroll-behavior:auto!important}' });
 const max = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);

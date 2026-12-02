@@ -1,1 +1,12 @@
-{"name":"my-ikame-showcase-video","private":true,"type":"module","scripts":{"render":"node render.mjs"},"devDependencies":{"playwright-core":"^1.50.0"}}
+{
+  "name": "my-ikame-showcase-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs",
+    "footage": "git show ad0d3d5:prototype-v2/public/showcase/my-ikame-showcase.mp4 > out/master-src.mp4 && ffmpeg -y -loglevel error -i out/master-src.mp4 -an -c:v libx264 -crf 14 -g 6 -pix_fmt yuv420p assets/footage/master.mp4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

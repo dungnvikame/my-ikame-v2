@@ -88,8 +88,7 @@
     background: linear-gradient(100deg, #F26522, #FF9A3C); box-shadow: 0 24px 70px -10px rgba(242,101,34,.75); }
   .trio { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-weight: 800; font-size: 62px;
     letter-spacing: -1.4px; color: #fff; white-space: nowrap; }
-  .trio span { display: inline-block; margin: 0 20px; }
-  .trio .g { background: linear-gradient(100deg, #FF8A3D, #FFC27A); -webkit-background-clip: text; color: transparent; }
+  .trio .g { font-weight: 800; background: linear-gradient(100deg, #FF8A3D, #FFC27A); -webkit-background-clip: text; color: transparent; }
 </style>
 </head>
 <body>
@@ -117,6 +116,7 @@
   <div id="pills"></div>
   <div id="caps"></div>
   <div class="sub" id="altsub">Một cú chạm trên thanh ứng dụng — hoặc phím tắt <kbd>Alt</kbd>+<kbd id="altn">1</kbd></div>
+  <video id="foot" class="abs" src="assets/footage/master.mp4" muted playsinline preload="auto" style="width:1920px;height:1080px"></video>
   <div id="outro" class="abs" style="width:1920px;height:1080px"></div>
 </div>
 
@@ -126,7 +126,7 @@
  * Everything on screen is a pure function of time: window.renderAt(seconds).
  * render.mjs steps through frames; opening this file directly plays it live.
  * ========================================================================== */
-const DURATION = 66.3;
+const DURATION = 88.15;
 const $ = (id) => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -137,13 +137,23 @@ const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c
 const win2 = (t, a, b, fi = 0.35, fo = 0.3) => Math.min(p(t, a, a + fi), 1 - p(t, b - fo, b)); // fade in/out window
 
 /* ---------- Scene clock ---------- */
-const T = { intro: 0, home: 4.4, role: 10.6, ai: 14.2, room: 26.4, sw: 31.8, apps: 37.4, flow: 48.0, dark: 51.9, noel: 56.2, outro: 60.8 };
-const REQ = T.ai + 10.3;      // AI modal -> "Đề xuất của tôi"
+const I0 = 3.6;   // own intro starts here, after the opening footage
+const T = { intro: I0, home: 8.0, role: 14.2, ai: 23.2, room: 35.4, sw: 40.8, apps: 46.4, kit: 57.0, flow: 65.55, dark: 73.75, noel: 78.05, outro: 82.65 };
 const PUB = T.apps + 7.05;    // publish studio opens
+
+/* ---------- Footage: segments of the earlier showcase video (assets/footage/master.mp4, see `npm run footage`) ----------
+ * a..b = slot on this timeline, m = source time at a. Each slot overlaps the next scene by 0.25s for the cross-fade. */
+const FOOT = [
+  { a: 0, b: I0 + 0.25, m: 0 },                    // "every morning, one more tab"
+  { a: T.role, b: T.ai + 0.25, m: 24.34 },         // one Home per role
+  { a: T.ai + 2.45, b: T.room + 0.25, m: 38.0 },   // AI agent: checks, drafts, sends, request listed in iCheck
+  { a: T.kit, b: T.flow + 0.25, m: 62.4 },         // Native integration standard (iKame App Kit)
+];
+const FOOT_FPS = 30;
 
 /* ---------- Window image layers ---------- */
 // Order = z-order (later on top).
-const SHOTS = ['home', 'checkin', 'home-new', 'home-manager', 'cmd-open', 'cmd-typed', 'ai-think1', 'ai-done1', 'calendar', 'room-cards', 'room-matrix',
+const SHOTS = ['home', 'checkin', 'cmd-open', 'cmd-typed', 'calendar', 'room-cards', 'room-matrix',
   'icheck', 'igoal', 'feed', 'iwiki', 'launcher', 'apps', 'theme-menu', 'dark-menu', 'noel-menu', 'noel-home'];
 const WIPES = ['dark-menu', 'noel-menu'];
 const layers = {};
@@ -155,20 +165,6 @@ for (const n of SHOTS) {
 const typed = ['txt', 'btn', 'drop'].map((k) => {
   const im = new Image(); im.src = 'assets/cmd-typed.png'; im.className = 'L'; $('layers').appendChild(im); return im;
 });
-// AI modal true-scroll: the chat scroll box is [391,162,818,558]; three captures taken 186px apart.
-const SB = { x: 391, y: 162, w: 818, h: 558, step: 186 };
-const scrollBox = document.createElement('div');
-scrollBox.className = 'strip';
-Object.assign(scrollBox.style, { left: SB.x + 'px', top: SB.y + 'px', width: SB.w + 'px', height: SB.h + 'px', overflow: 'hidden' });
-const scrollInner = document.createElement('div'); scrollInner.style.position = 'absolute'; scrollInner.style.left = 0; scrollInner.style.top = 0;
-[['ai-done1', 0, SB.h, 0], ['ai-done2', SB.h - SB.step, SB.step, SB.h], ['ai-done3', SB.h - SB.step, SB.step, SB.h + SB.step]].forEach(([n, srcY, h, dstY]) => {
-  const d = document.createElement('div'); d.className = 'strip';
-  Object.assign(d.style, { left: 0, top: dstY + 'px', width: SB.w + 'px', height: h + 'px',
-    backgroundImage: `url(assets/${n}.png)`, backgroundPosition: `${-SB.x}px ${-(SB.y + srcY)}px` });
-  scrollInner.appendChild(d);
-});
-scrollBox.appendChild(scrollInner); $('layers').appendChild(scrollBox);
-
 // Apps Hub true-scroll: content area below the topbar, right of the sidebar; one capture every 800px.
 const AB = { x: 256, y: 66, w: 1344, h: 834, ys: [0, 800, 1600, 2400, 3200, 3531] };
 const appsBox = document.createElement('div'); appsBox.className = 'strip';
@@ -181,22 +177,16 @@ AB.ys.forEach((y, i) => {
   appsInner.appendChild(d);
 });
 appsBox.appendChild(appsInner); $('layers').appendChild(appsBox);
-// States that must sit above the scroll boxes (receipt, requests list, publish studio, published app).
-const TOPS = ['ai-sent', 'requests-sent', 'apps-publish', 'apps-published'];
+// States that must sit above the Apps Hub scroll box (publish studio, published app).
+const TOPS = ['apps-publish', 'apps-published'];
 for (const n of TOPS) { const im = new Image(); im.src = `assets/${n}.png`; im.className = 'L'; $('layers').appendChild(im); layers[n] = im; }
 
 /* ---------- Captions ---------- */
 const CAPS = [
   { a: T.home + 0.5, b: T.home + 2.5, h: 'Mở ra là biết <o>hôm nay làm gì.</o>' },
   { a: T.home + 2.5, b: T.home + 4.3, h: 'Chấm công. <o>Một chạm.</o>' },
-  { a: T.home + 4.3, b: T.role + 0.3, h: 'Việc, lịch, tin mới — <o>tự gom về một nơi.</o>' },
-  { a: T.role + 0.3, b: T.ai, h: 'Mỗi người <o>một trang chủ riêng.</o>' },
-  { a: T.ai + 0.1, b: T.ai + 2.7, h: 'Nhấn <kbd>/</kbd> và <o>nói một câu.</o>' },
-  { a: T.ai + 2.7, b: T.ai + 5.0, h: 'AI kiểm tra quỹ phép, <o>soi cả lịch họp.</o>' },
-  { a: T.ai + 5.0, b: T.ai + 7.6, h: 'Đơn điền sẵn. <o>Lịch trùng báo ngay.</o>' },
-  { a: T.ai + 7.6, b: T.ai + 9.0, h: 'Bạn chỉ cần bấm <o>Xác nhận.</o>' },
-  { a: T.ai + 9.0, b: REQ, h: 'Đơn bay thẳng <o>sang iCheck.</o>' },
-  { a: REQ, b: T.room, h: 'Trạng thái duyệt — <o>theo dõi một nơi.</o>' },
+  { a: T.home + 4.3, b: T.role + 0.2, h: 'Việc, lịch, tin mới — <o>tự gom về một nơi.</o>' },
+  { a: T.ai + 0.1, b: T.ai + 2.65, h: 'Nhấn <kbd>/</kbd> và <o>nói một câu.</o>' },
   { a: T.room + 0.3, b: T.room + 2.6, h: 'Cần phòng họp? <o>Thấy ngay phòng trống.</o>' },
   { a: T.room + 2.6, b: T.sw, h: 'Chọn giờ, chọn phòng — <o>xong trong 3 giây.</o>' },
   { a: T.sw + 0.3, b: T.sw + 3.9, h: 'Đổi app nhanh như <o>đổi tab.</o>' },
@@ -205,8 +195,8 @@ const CAPS = [
   { a: T.apps + 2.5, b: T.apps + 4.7, h: 'Sản phẩm lõi và công cụ AI <o>do iKamer tự xây.</o>' },
   { a: T.apps + 4.7, b: PUB, h: 'Ai cũng có thể <o>đưa app của mình lên.</o>' },
   { a: PUB, b: T.apps + 9.0, h: 'Dán link, <o>bấm Đưa lên.</o>' },
-  { a: T.apps + 9.0, b: T.flow, h: 'Cả công ty <o>dùng được ngay.</o>' },
-  { a: T.flow + 0.3, b: T.dark, h: 'Văn hoá, gắn kết, đội ngũ — <o>chung một nhà.</o>' },
+  { a: T.apps + 9.0, b: T.kit + 0.2, h: 'Cả công ty <o>dùng được ngay.</o>' },
+  { a: T.flow + 0.3, b: T.dark, h: 'Cần tra cứu? <o>Mọi thứ đã có sẵn.</o>' },
   { a: T.dark + 2.1, b: T.noel + 0.4, h: 'Và đẹp cả khi <o>tắt đèn.</o>', light: true },
   { a: T.noel + 0.9, b: T.outro - 0.1, h: 'Vào mùa lễ hội? <o>Bật Noel.</o>', light: true },
 ];
@@ -224,10 +214,9 @@ for (const c of CAPS) {
 
 /* ---------- Context tags: a small pill above the caption naming where we are ---------- */
 const TAGS = [
-  [T.home + 0.5, T.role + 0.4, 'Trang chủ'],
-  [T.role + 0.45, T.role + 1.55, 'Người mới · Ngày 32/60'], [T.role + 1.55, T.role + 2.6, 'Quản lý'], [T.role + 2.6, T.ai, 'Nhân viên'],
-  [T.ai + 0.1, REQ, 'Trợ lý AI'], [REQ, T.room, 'Đề xuất của tôi'],
-  [T.room + 0.3, T.sw, 'Lịch · Phòng họp'], [T.sw + 0.3, T.apps, 'Thanh ứng dụng'], [T.apps + 0.2, T.flow, 'Kho ứng dụng'],
+  [T.home + 0.5, T.role + 0.2, 'Trang chủ'],
+  [T.ai + 0.1, T.ai + 2.65, 'Trợ lý AI'],
+  [T.room + 0.3, T.sw, 'Lịch · Phòng họp'], [T.sw + 0.3, T.apps, 'Thanh ứng dụng'], [T.apps + 0.2, T.kit + 0.2, 'Kho ứng dụng'],
   [T.dark + 2.1, T.outro - 0.1, 'Giao diện', true],
 ].map(([a, b, text, light]) => {
   const el = document.createElement('div'); el.className = 'tag' + (light ? ' light' : ''); el.innerHTML = '<span>' + text + '</span>';
@@ -243,32 +232,25 @@ const CHIPS = [
   $('intro').appendChild(el); return { el, x, y, i };
 });
 $('intro').insertAdjacentHTML('beforeend', `
-  <div class="big" id="i1" style="top:420px;font-size:112px">8 công cụ. 8 tab.</div>
-  <div class="big" id="i2" style="top:560px;font-size:64px;letter-spacing:-1.5px;color:#8A7466">Mỗi. Buổi. Sáng.</div>
+  <div class="big" id="i1" style="top:420px;font-size:112px">Quá nhiều công cụ</div>
+  <div class="big" id="i2" style="top:560px;font-size:64px;letter-spacing:-1.5px;color:#8A7466">Mỗi buổi sáng</div>
   <div id="burst"></div>
   <img id="mascot" src="assets/ikame-mascot.png" />
   <div class="big" id="i3" style="top:560px;font-size:150px">My <span style="color:var(--orange)">iKame</span></div>
   <div class="big" id="i4" style="top:760px;font-size:46px;letter-spacing:-.8px;font-weight:600;color:#5F5148">Một không gian duy nhất cho mọi hành trình tại iKame.</div>`);
 
-/* ---------- AI source chips ---------- */
-const SRCS = [
-  ['iCheck', 'Quỹ phép còn 2,5 ngày', 90, 300, 0.35], ['Google Calendar', 'Trùng 1 cuộc họp 14:00', 1490, 520, 0.8],
-].map(([n, s, x, y, d]) => {
-  const el = document.createElement('div'); el.className = 'src'; el.innerHTML = `${n}<b>✓</b><small>${s}</small>`;
-  Object.assign(el.style, { left: x + 'px', top: y + 'px' }); $('srcs').appendChild(el); return { el, d };
-});
-
 /* ---------- Coverflow ---------- */
 const FLOW = [
-  ['events', '<b>Sự kiện</b> · Đăng ký 1 chạm'], ['clubs', '<b>Câu lạc bộ</b> · Sống cùng đam mê'],
-  ['onboarding', '<b>Onboarding</b> · Hành trình 60 ngày'], ['manager', '<b>Quản lý</b> · Nhịp đội ngũ'],
+  ['info-about-1', '<b>Thông tin chung</b> · Về iKame, văn hoá, giá trị cốt lõi'], ['info-about-2', '<b>Thông tin chung</b> · Về iKame, văn hoá, giá trị cốt lõi'],
+  ['info-product-1', '<b>Chi tiết sản phẩm</b> · Mỗi sản phẩm lõi một trang riêng'], ['info-product-2', '<b>Chi tiết sản phẩm</b> · Mỗi sản phẩm lõi một trang riêng'],
+  ['info-guide-1', '<b>Hướng dẫn sử dụng</b> · Từng bước rõ ràng, tra là thấy'], ['info-guide-2', '<b>Hướng dẫn sử dụng</b> · Từng bước rõ ràng, tra là thấy'],
 ].map(([n, label]) => {
   const card = document.createElement('div'); card.className = 'card';
   card.innerHTML = `<img src="assets/${n}.png" /><div class="dim"></div>`; $('flow').appendChild(card);
   const pill = document.createElement('div'); pill.className = 'pill'; pill.innerHTML = `<span>${label}</span>`; $('pills').appendChild(pill);
   return { card, dim: card.querySelector('.dim'), pill };
 });
-const FLOW_STEP = 0.78;
+const FLOW_STEP = 1.15;
 
 /* ---------- Snow flakes (deterministic pseudo-random) ---------- */
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -284,7 +266,7 @@ const FLAKES = Array.from({ length: 90 }, (_, i) => {
 $('outro').innerHTML = `
   <img id="om" src="assets/ikame-mascot.png" style="position:absolute;left:822px;top:150px;width:276px;height:276px" />
   <div class="big" id="o1" style="top:440px;font-size:170px;color:#fff">My <span style="color:#FF8A3D">iKame</span></div>
-  <div class="trio"><span id="t1">Đẹp hơn.</span><span id="t2">Thông minh hơn.</span><span id="t3" class="g">Mượt hơn.</span></div>
+  <div class="trio" id="t1">Nền tảng cho <b class="g">hành trình trọn vẹn</b> của bạn tại iKame</div>
   <div id="cta">Trải nghiệm ngay →</div>`;
 
 /* ---------- Camera: s = scale, (cx,cy) = window point placed at stage focus, rx/ry tilt ---------- */
@@ -294,11 +276,7 @@ const CAM = [
   { t: T.home + 1.3, d: 1.3, ...FULL },
   { t: T.home + 3.0, d: 1.0, s: 1.45, cx: 1020, cy: 150, rx: 0, ry: 0 },          // hero + check-in
   { t: T.home + 5.2, d: 1.0, s: 1.12, cx: 800, cy: 330, rx: 2, ry: 0 },           // tasks + schedule
-  { t: T.role + 0.6, d: 0.6, s: 1.04, cx: 800, cy: 330, rx: 0, ry: 0 },           // role-based Home
   { t: T.ai + 0.9, d: 0.9, s: 1.3, cx: 800, cy: 240, rx: 0, ry: 0 },              // omni bar
-  { t: T.ai + 3.4, d: 0.8, s: 1.14, cx: 800, cy: 452, rx: 0, ry: 0 },             // AI modal
-  { t: T.ai + 9.0, d: 1.2, s: 1.24, cx: 830, cy: 500, rx: 0, ry: 0 },
-  { t: REQ + 0.9, d: 0.8, s: 1.1, cx: 880, cy: 400, rx: 0, ry: 0 },               // request listed
   { t: T.room + 0.9, d: 0.9, ...FULL, ry: 4 },
   { t: T.room + 2.2, d: 0.9, s: 1.2, cx: 900, cy: 400, rx: 0, ry: 0 },            // booking modal
   { t: T.room + 4.2, d: 1.0, s: 1.42, cx: 900, cy: 510, rx: 0, ry: 0 },           // hour matrix
@@ -329,9 +307,7 @@ const CUR = [
   { t: T.home + 3.2, d: 0.9, x: 1352, y: 150 },   // "Chấm công ngay"
   { t: T.home + 5.4, d: 1.1, x: 1050, y: 420 },
   { t: T.ai + 0.6, d: 0.6, x: 1010, y: 318 },
-  { t: T.ai + 2.6, d: 0.5, x: 1396, y: 222 },     // "Hỏi AI"
-  { t: T.ai + 7.6, d: 0, x: 900, y: 420 },
-  { t: T.ai + 8.5, d: 0.8, x: 1092, y: 566 },     // "Xác nhận gửi"
+  { t: T.ai + 2.25, d: 0.5, x: 1408, y: 216 },    // "Hỏi AI"
   { t: T.room + 1.6, d: 0, x: 760, y: 560 },
   { t: T.room + 2.9, d: 0.9, x: 1052, y: 428 },   // "Bảng giờ"
   { t: T.room + 4.4, d: 1.0, x: 968, y: 518 },    // picked cell
@@ -350,8 +326,8 @@ const CUR = [
   { t: T.noel + 0.75, d: 0.6, x: 1451, y: 130 },  // "Noel"
 ];
 const SW = [1.0, 1.7, 2.4, 3.1].map((d) => T.sw + d);   // topbar pill clicks
-const CLICKS = [T.home + 3.35, T.ai + 2.72, T.ai + 8.65, T.room + 3.05, ...SW, T.sw + 4.1, T.sw + 5.42, T.apps + 6.9, T.apps + 8.8, T.dark + 1.1, T.dark + 1.9, T.noel + 0.8];
-const CUR_ON = [[T.home + 2.2, T.home + 6.0], [T.ai + 0.2, T.ai + 3.0], [T.ai + 7.6, T.ai + 9.9], [T.room + 1.6, T.apps + 0.5], [T.apps + 6.2, T.apps + 9.5], [T.dark + 0.3, T.noel + 1.9]];
+const CLICKS = [T.home + 3.35, T.ai + 2.3, T.room + 3.05, ...SW, T.sw + 4.1, T.sw + 5.42, T.apps + 6.9, T.apps + 8.8, T.dark + 1.1, T.dark + 1.9, T.noel + 0.8];
+const CUR_ON = [[T.home + 2.2, T.home + 6.0], [T.ai + 0.2, T.ai + 3.0], [T.room + 1.6, T.apps + 0.5], [T.apps + 6.2, T.apps + 9.5], [T.dark + 0.3, T.noel + 1.9]];
 function curAt(t) {
   let cur = CUR[0];
   for (let i = 1; i < CUR.length; i++) {
@@ -363,7 +339,16 @@ function curAt(t) {
 }
 
 const setOp = (el, o) => { el.style.opacity = o; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
-const TYPE_A = T.ai + 1.0, TYPE_B = T.ai + 2.45, ENTER = T.ai + 2.75, DONE = T.ai + 3.9;
+const TYPE_A = T.ai + 1.0, TYPE_B = T.ai + 1.9, ENTER = T.ai + 2.35;
+const TYPE_X = 428, TYPE_W = 181, TYPE_N = 28;   // typed prompt: text start x, width, characters (from capture-home.mjs)
+
+/* Footage seeking is asynchronous: render.mjs awaits window.settle() before grabbing each frame. */
+let footPending = Promise.resolve();
+function seekFoot(time) {
+  const v = $('foot'); if (Math.abs(v.currentTime - time) < 0.002) return;
+  footPending = new Promise((res) => { v.addEventListener('seeked', res, { once: true }); v.currentTime = time; });
+}
+window.settle = () => footPending.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 /* ============================== RENDER ============================== */
 window.renderAt = function (t) {
@@ -381,28 +366,29 @@ window.renderAt = function (t) {
   const inIntro = t < T.home + 0.6;
   $('intro').style.display = inIntro ? 'block' : 'none';
   if (inIntro) {
-    const gather = eio(p(t, 2.0, 2.65));
+    const ti = t - I0;
+    const gather = eio(p(ti, 2.0, 2.65));
     for (const c of CHIPS) {
-      const a = back(p(t, 0.1 + c.i * 0.07, 0.6 + c.i * 0.07));
+      const a = back(p(ti, 0.1 + c.i * 0.07, 0.6 + c.i * 0.07));
       const fx = c.x + Math.sin(t * 1.3 + c.i * 1.7) * 16, fy = c.y + Math.cos(t * 1.1 + c.i * 2.3) * 14;
       const x = lerp(fx, 900, gather), y = lerp(fy, 380, gather);
       c.el.style.transform = `translate(${x}px, ${y}px) scale(${a * (1 - gather)}) rotate(${Math.sin(t + c.i) * 4}deg)`;
       setOp(c.el, a > 0 ? 1 - gather * gather : 0);
     }
-    const k1 = eo(p(t, 0.35, 0.8)), out1 = p(t, 1.95, 2.3);
+    const k1 = eo(p(ti, 0.35, 0.8)), out1 = p(ti, 1.95, 2.3);
     $('i1').style.transform = `translateY(${(1 - k1) * 40}px) scale(${lerp(1, 0.86, out1)})`; setOp($('i1'), k1 * (1 - out1));
-    const k2 = eo(p(t, 0.95, 1.35));
+    const k2 = eo(p(ti, 0.95, 1.35));
     $('i2').style.transform = `translateY(${(1 - k2) * 30}px)`; setOp($('i2'), k2 * (1 - out1));
-    const m = back(p(t, 2.5, 3.1)), leave = eio(p(t, T.home - 0.15, T.home + 0.5));
+    const m = back(p(ti, 2.5, 3.1)), leave = eio(p(t, T.home - 0.15, T.home + 0.5));
     $('mascot').style.top = '230px';
     $('mascot').style.transform = `translateY(${-leave * 160 + Math.sin(t * 2.2) * 6}px) scale(${m * (1 - leave * 0.3)}) rotate(${(1 - m) * -20}deg)`;
-    setOp($('mascot'), p(t, 2.5, 2.6) * (1 - leave));
-    const bu = p(t, 2.55, 3.3);
+    setOp($('mascot'), p(ti, 2.5, 2.6) * (1 - leave));
+    const bu = p(ti, 2.55, 3.3);
     $('burst').style.transform = `scale(${1 + eo(bu) * 90})`; $('burst').style.borderWidth = `${6 * (1 - bu) / (1 + eo(bu) * 30) + 0.05}px`;
     setOp($('burst'), bu > 0 && bu < 1 ? 1 - bu : 0);
-    const k3 = eo(p(t, 2.75, 3.3));
+    const k3 = eo(p(ti, 2.75, 3.3));
     $('i3').style.transform = `translateY(${(1 - k3) * 50 - leave * 120}px)`; setOp($('i3'), k3 * (1 - leave));
-    const k4 = eo(p(t, 3.15, 3.7));
+    const k4 = eo(p(ti, 3.15, 3.7));
     $('i4').style.transform = `translateY(${(1 - k4) * 30 - leave * 90}px)`; setOp($('i4'), k4 * (1 - leave));
   }
 
@@ -413,7 +399,7 @@ window.renderAt = function (t) {
     const c = camAt(t);
     let ty = 0, op = 1;
     if (t < T.home + 1.3) { const k = eo(p(t, T.home, T.home + 1.2)); ty = (1 - k) * 760; op = p(t, T.home, T.home + 0.4); }
-    if (t > T.flow - 0.2 && t < T.dark - 0.6) { const k = eio(p(t, T.flow - 0.2, T.flow + 0.45)); ty = k * 900; op = 1 - k; }
+    if (t > T.kit + 0.3 && t < T.dark - 0.6) op = 0;   // covered by footage, then by the card flow
     if (t >= T.dark - 0.5 && t < T.dark + 0.6) { const k = eo(p(t, T.dark - 0.45, T.dark + 0.4)); ty = (1 - k) * 900; op = k; }
     if (t > T.outro - 0.2) { const k = eio(p(t, T.outro - 0.2, T.outro + 0.45)); op = 1 - k; c.s *= 1 + k * 0.12; }
     $('tilt').style.transform = `translateY(${ty}px) rotateX(${c.rx}deg) rotateY(${c.ry}deg)`;
@@ -425,21 +411,12 @@ window.renderAt = function (t) {
 
     // Which screenshot states are visible
     const o = {}; SHOTS.forEach((n) => (o[n] = 0));
-    let typeK = 0, scrollOn = 0, scrollY = 0;
-    if (t < T.ai) {
-      o.home = 1; o.checkin = p(t, T.home + 3.4, T.home + 3.6);
-      // Same Home, three roles: newcomer -> manager -> back to the employee view
-      o['home-new'] = Math.min(p(t, T.role + 0.45, T.role + 0.7), 1 - p(t, T.role + 2.6, T.role + 2.85));
-      o['home-manager'] = Math.min(p(t, T.role + 1.55, T.role + 1.8), 1 - p(t, T.role + 2.6, T.role + 2.85));
-    }
+    let typeK = 0;
+    if (t < T.ai) { o.home = 1; o.checkin = p(t, T.home + 3.4, T.home + 3.6); }
     else if (t < T.room) {
       o.home = 1;
       o['cmd-open'] = p(t, T.ai + 0.65, T.ai + 0.85);
       typeK = p(t, TYPE_A, TYPE_B);
-      o['ai-think1'] = p(t, ENTER, ENTER + 0.22);
-      o['ai-done1'] = p(t, DONE, DONE + 0.2);
-      scrollOn = t >= DONE + 0.2 ? 1 : 0;
-      scrollY = eio(p(t, T.ai + 5.1, T.ai + 6.3)) * SB.step + eio(p(t, T.ai + 6.5, T.ai + 7.6)) * SB.step;
     } else if (t < T.sw) {
       o.calendar = 1;
       o['room-cards'] = p(t, T.room + 1.0, T.room + 1.25);
@@ -457,9 +434,7 @@ window.renderAt = function (t) {
       o['noel-home'] = p(t, T.noel + 1.9, T.noel + 2.25);
     }
     SHOTS.forEach((n) => { if (!WIPES.includes(n)) setOp(layers[n], o[n]); });
-    const inAi = t >= T.ai && t < T.room, inApps = t >= T.apps && t < T.dark - 0.5;
-    setOp(layers['ai-sent'], inAi ? p(t, T.ai + 8.8, T.ai + 9.0) : 0);
-    setOp(layers['requests-sent'], inAi ? p(t, REQ, REQ + 0.2) : 0);
+    const inApps = t >= T.apps && t < T.dark - 0.5;
     setOp(layers['apps-publish'], inApps ? p(t, PUB, PUB + 0.2) : 0);
     setOp(layers['apps-published'], inApps ? p(t, T.apps + 9.0, T.apps + 9.15) : 0);
 
@@ -470,11 +445,11 @@ window.renderAt = function (t) {
     appsInner.style.transform = `translateY(${-appsY}px)`;
 
     // Typing reveal (only while the command bar is open, before the modal covers it)
-    const typing = t >= TYPE_A && t < ENTER + 0.25;
-    const chars = Math.floor(typeK * 44) / 44;                       // step per character
+    const typing = t >= TYPE_A && t < T.room;
+    const chars = Math.floor(typeK * TYPE_N) / TYPE_N;                       // step per character
     // Whole input row comes from the "typed" state; a white cover hides the characters not typed yet.
     typed[0].style.clipPath = `inset(190px 260px ${900 - 238}px 380px)`;
-    const tx = 426 + chars * 296;
+    const tx = TYPE_X + chars * TYPE_W;
     Object.assign($('typecover').style, { left: tx + 'px', width: (770 - tx) + 'px' });
     setOp($('typecover'), typing && typeK > 0 && typeK < 1 ? 1 : 0);
     $('caret').style.left = tx + 'px';
@@ -482,9 +457,6 @@ window.renderAt = function (t) {
     typed[1].style.clipPath = `inset(190px 150px ${900 - 238}px 1340px)`;
     typed[2].style.clipPath = `inset(240px 150px 0 380px)`;
     typed.forEach((im) => setOp(im, typing && typeK > 0 ? 1 : 0));
-
-    setOp(scrollBox, scrollOn && t < T.room ? 1 : 0);
-    scrollInner.style.transform = `translateY(${-scrollY}px)`;
 
     // Dark-mode circular wipe from the theme toggle (window coords 1478,32)
     const wipe = eio(p(t, T.dark + 1.9, T.dark + 2.8));
@@ -497,10 +469,7 @@ window.renderAt = function (t) {
     // Highlight ring
     let ring = null;
     if (t >= T.home + 4.5 && t < T.role + 0.2) ring = [356, 336, 772, 350, win2(t, T.home + 4.5, T.role + 0.2)];
-    if (t >= T.ai + 9.1 && t < REQ - 0.05) ring = [474, 552, 696, 46, win2(t, T.ai + 9.1, REQ - 0.05, 0.3, 0.15)];
-    if (t >= REQ + 0.5 && t < T.room - 0.1) ring = [367, 347, 605, 81, win2(t, REQ + 0.5, T.room - 0.1, 0.3, 0.15)];
-    if (t >= T.apps + 9.35 && t < T.flow) ring = [738, 336, 362, 236, win2(t, T.apps + 9.35, T.flow + 0.3) * (0.75 + 0.25 * Math.sin(t * 8))];
-    if (t >= T.ai + 5.5 && t < T.ai + 7.4) ring = null;
+    if (t >= T.apps + 9.35 && t < T.kit + 0.3) ring = [738, 336, 362, 236, win2(t, T.apps + 9.35, T.kit + 0.6) * (0.75 + 0.25 * Math.sin(t * 8))];
     if (t >= T.room + 4.9 && t < T.sw - 0.2) ring = [926, 500, 84, 38, win2(t, T.room + 4.9, T.sw - 0.2) * (0.7 + 0.3 * Math.sin(t * 9))];
     if (ring) { Object.assign($('ring').style, { left: ring[0] + 'px', top: ring[1] + 'px', width: ring[2] + 'px', height: ring[3] + 'px' }); }
     setOp($('ring'), ring ? ring[4] : 0);
@@ -516,18 +485,11 @@ window.renderAt = function (t) {
     setOp($('ripple'), rip < 0 ? 0 : 1 - rip);
   }
 
-  /* ---------- AI source chips ---------- */
-  for (const s of SRCS) {
-    const a = T.ai + 3.0 + s.d, k = back(p(t, a, a + 0.45)), out = p(t, T.ai + 7.3, T.ai + 7.7);
-    s.el.style.transform = `translateY(${Math.sin(t * 1.6 + s.d * 5) * 7}px) scale(${k})`;
-    setOp(s.el, t >= a ? 1 - out : 0);
-  }
-
   /* ---------- Coverflow ---------- */
   const flowOn = t >= T.flow && t < T.dark + 0.2;
   $('flow').style.display = $('pills').style.display = flowOn ? 'block' : 'none';
   if (flowOn) {
-    const lt = t - T.flow - 0.35;
+    const lt = t - T.flow - 0.9;   // hold the first card while the footage fades out
     const idx = Math.floor(lt / FLOW_STEP), fr = (lt / FLOW_STEP) - idx;
     const pos = clamp(idx + eio(clamp((fr - 0.45) / 0.55)), -1, FLOW.length - 1 + 0.001) ;
     const enter = eo(p(t, T.flow, T.flow + 0.7)), exit = eio(p(t, T.dark - 0.45, T.dark + 0.1));
@@ -593,6 +555,14 @@ window.renderAt = function (t) {
     });
   }
 
+  /* ---------- Footage ---------- */
+  const seg = FOOT.find((f) => t >= f.a && t < f.b);
+  $('foot').style.display = seg ? 'block' : 'none';
+  if (seg) {
+    $('foot').style.opacity = Math.min(seg.a === 0 ? 1 : p(t, seg.a, seg.a + 0.25), 1 - p(t, seg.b - 0.25, seg.b));
+    seekFoot((Math.floor((seg.m + t - seg.a) * FOOT_FPS) + 0.5) / FOOT_FPS);   // centre of the source frame
+  }
+
   /* ---------- Outro ---------- */
   const outOn = t >= T.outro - 0.1;
   $('outro').style.display = outOn ? 'block' : 'none';
@@ -601,10 +571,8 @@ window.renderAt = function (t) {
     const m = back(p(lt, 0.35, 0.95));
     $('om').style.transform = `translateY(${Math.sin(t * 2.2) * 8}px) scale(${m}) rotate(${(1 - m) * -25}deg)`; setOp($('om'), p(lt, 0.35, 0.45));
     const k1 = eo(p(lt, 0.6, 1.2)); $('o1').style.transform = `translateY(${(1 - k1) * 60}px)`; setOp($('o1'), k1);
-    ['t1', 't2', 't3'].forEach((id, i) => {
-      const k = back(p(lt, 1.35 + i * 0.42, 1.8 + i * 0.42));
-      $(id).style.transform = `translateY(${(1 - k) * 30}px) scale(${lerp(0.8, 1, k)})`; setOp($(id), p(lt, 1.35 + i * 0.42, 1.55 + i * 0.42));
-    });
+    const kt = eo(p(lt, 1.4, 2.1));
+    $('t1').style.transform = `translateY(${(1 - kt) * 30}px)`; setOp($('t1'), kt);
     const kc = back(p(lt, 2.9, 3.45)), pulse = 1 + Math.sin(Math.max(0, lt - 3.5) * 5) * 0.025;
     $('cta').style.transform = `translateX(-50%) scale(${kc * pulse})`; setOp($('cta'), p(lt, 2.9, 3.05));
     setOp($('outro'), 1);
@@ -613,7 +581,8 @@ window.renderAt = function (t) {
 
 /* ---------- Ready signal + live preview ---------- */
 const imgs = [...document.images];
-window.ready = Promise.all([document.fonts.ready, ...imgs.map((im) => im.decode().catch(() => {}))]).then(() => document.fonts.load('800 64px "Plus Jakarta Sans"', 'ắ'));
+const footReady = new Promise((r) => { const v = $('foot'); if (v.readyState >= 2) r(); else { v.addEventListener('loadeddata', r, { once: true }); v.addEventListener('error', r, { once: true }); } });
+window.ready = Promise.all([document.fonts.ready, footReady, ...imgs.map((im) => im.decode().catch(() => {}))]).then(() => document.fonts.load('800 64px "Plus Jakarta Sans"', 'ắ'));
 window.DURATION = DURATION;
 if (!new URLSearchParams(location.search).has('render')) {
   const fit = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `scale(${k})`; };

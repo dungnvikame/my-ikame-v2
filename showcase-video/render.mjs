@@ -28,7 +28,7 @@ const duration = await page.evaluate(() => window.DURATION);
 
 if (stills) {
   for (const s of stills.split(',').map(Number)) {
-    await page.evaluate((t) => window.renderAt(t), s);
+    await page.evaluate(async (t) => { window.renderAt(t); await window.settle(); }, s);
     await page.screenshot({ path: path.join(outDir, `still-${String(s).replace('.', '_')}.jpg`), type: 'jpeg', quality: 80 });
   }
   await browser.close();
@@ -43,7 +43,7 @@ const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-fr
 const total = Math.round(duration * fps);
 const t0 = Date.now();
 for (let f = 0; f < total; f++) {
-  await page.evaluate((t) => window.renderAt(t), f / fps);
+  await page.evaluate(async (t) => { window.renderAt(t); await window.settle(); }, f / fps);
   const buf = await page.screenshot({ type: 'jpeg', quality: 97 });
   if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
   if (f % (fps * 5) === 0) console.log(`frame ${f}/${total}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
