@@ -33,6 +33,11 @@ import {
 import { ProductBrandId } from '../lib/productCatalog';
 import { CoreAppsDock } from '../components/CoreAppsDock';
 import { AboutIkameView } from '../components/AboutIkameView';
+import { GoalsTopicView } from '../components/GoalsTopicView';
+import { KnowledgeTopicView } from '../components/KnowledgeTopicView';
+import { LearningTopicView } from '../components/LearningTopicView';
+import { PoliciesTopicView } from '../components/PoliciesTopicView';
+import { SupportNextJourney } from '../components/SupportNextJourney';
 import {
   AI_SHOWCASE_CARDS,
   AiShowcaseCard,
@@ -498,7 +503,6 @@ export const SupportCenterPage: React.FC = () => {
   // UPGRADED EDITORIAL SUB-PAGES (/support/about, goals, knowledge, learning, policies)
   // =========================================================================
   if (currentTopic) {
-    const Icon = currentTopic.icon;
     return (
       <div className="sup-page">
         {/* Top Breadcrumb + Instant 5-Topic Switcher */}
@@ -522,216 +526,15 @@ export const SupportCenterPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Dedicated Magazine-Grade Brand & Culture Story for /support/about */}
-        {currentTopic.slug === 'about' ? (
-          <AboutIkameView />
-        ) : (
-        <>
+        {/* Bespoke Magazine-Grade Editorial Views for all 5 Support Center Topics */}
+        {currentTopic.slug === 'about' && <AboutIkameView />}
+        {currentTopic.slug === 'goals' && <GoalsTopicView />}
+        {currentTopic.slug === 'knowledge' && <KnowledgeTopicView />}
+        {currentTopic.slug === 'learning' && <LearningTopicView />}
+        {currentTopic.slug === 'policies' && <PoliciesTopicView />}
 
-        {/* 1. Editorial Split Hero */}
-        <section className="sup-hero">
-          <div className="sup-hero-copy">
-            <span className="sup-eyebrow" style={{ background: currentTopic.toneBg, color: currentTopic.toneFg }}>
-              <Icon size={14} />
-              <span>{currentTopic.eyebrow}</span>
-            </span>
-            <h1 className="sup-hero-title">{currentTopic.title}</h1>
-            <p className="sup-hero-desc">{currentTopic.tagline}</p>
-
-            <div className="sup-hero-actions">
-              <Link to={currentTopic.primaryAction.to} className="gp-btn-primary">
-                {currentTopic.primaryAction.label} <ArrowRight size={15} />
-              </Link>
-              <button
-                type="button"
-                className="gp-btn-outline"
-                onClick={() => {
-                  if (currentTopic.secondaryAction.to) {
-                    navigate(currentTopic.secondaryAction.to);
-                  } else if (currentTopic.secondaryAction.aiPrompt) {
-                    navigate(`/assistant?prompt=${encodeURIComponent(currentTopic.secondaryAction.aiPrompt)}`);
-                  }
-                }}
-              >
-                {currentTopic.secondaryAction.aiPrompt && (
-                  <Sparkles size={14} style={{ color: 'var(--ikame-orange)' }} />
-                )}
-                <span>{currentTopic.secondaryAction.label}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="sup-hero-media">
-            <div className="ov-browser-frame compact">
-              <div className="gp-browser-chrome" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <div className="gp-browser-url">{currentTopic.heroCaption}</div>
-              </div>
-              <button
-                type="button"
-                className="ov-shot-trigger"
-                aria-label={`Phóng to ảnh ${currentTopic.heroCaption}`}
-                onClick={() => setZoomedShot({ src: currentTopic.heroImage, title: currentTopic.heroCaption })}
-              >
-                <img
-                  src={currentTopic.heroImage}
-                  alt={currentTopic.heroCaption}
-                  className="ov-shot-img"
-                />
-                <span className="ov-zoom-pill">
-                  <Maximize2 size={12} /> Phóng to
-                </span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. 3 Clean Core Pillars */}
-        <section className="sup-section">
-          <div className="sup-section-head">
-            <h2 className="sup-section-title">{currentTopic.pillarsTitle}</h2>
-          </div>
-          <div className="sup-pillars-grid">
-            {currentTopic.pillars.map((pillar) => {
-              const PIcon = pillar.icon;
-              return (
-                <article key={pillar.title} className="sup-pillar-card">
-                  <span className="sup-pillar-icon" style={{ background: currentTopic.toneBg, color: currentTopic.toneFg }}>
-                    <PIcon size={19} />
-                  </span>
-                  <h3 className="sup-pillar-title">{pillar.title}</h3>
-                  <p className="sup-pillar-desc">{pillar.desc}</p>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 3. Structured Quick-Reference Map / Table */}
-        <section className="sup-section">
-          <div className="sup-section-head">
-            <h2 className="sup-section-title">{currentTopic.referenceTitle}</h2>
-            <p className="sup-section-sub">{currentTopic.referenceSub}</p>
-          </div>
-          <div className="sup-ref-card">
-            {currentTopic.referenceRows.map((row) => {
-              const content = (
-                <>
-                  <div className="sup-ref-label">{row.label}</div>
-                  <div className="sup-ref-main">
-                    <div className="sup-ref-value">{row.value}</div>
-                    <div className="sup-ref-note">{row.note}</div>
-                  </div>
-                  {row.to && <ArrowRight size={15} className="sup-ref-arrow" />}
-                </>
-              );
-              return row.to ? (
-                <Link key={row.label} to={row.to} className="sup-ref-row clickable">
-                  {content}
-                </Link>
-              ) : (
-                <div key={row.label} className="sup-ref-row">
-                  {content}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 4. Curated Deep-Links to iWiki Articles & Operational Guidelines */}
-        <section className="sup-section">
-          <div className="sup-section-head" style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-            <div>
-              <h2 className="sup-section-title">{currentTopic.guidesTitle}</h2>
-              <p className="sup-section-sub">{currentTopic.guidesSub}</p>
-            </div>
-            <Link to="/iwiki" className="gprod-link-open" style={{ fontSize: 13.5 }}>
-              Xem toàn bộ kho iWiki <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          <div className="sup-guides-grid">
-            {currentTopic.guides.map((guide) => (
-              <Link key={guide.title} to={guide.to} className="sup-guide-card">
-                <div className="sup-guide-meta">
-                  <span className="sup-guide-source">
-                    <BookOpen size={12} /> {guide.source}
-                  </span>
-                  {guide.tag && <span className="sup-guide-tag">{guide.tag}</span>}
-                </div>
-                <h3 className="sup-guide-title">{guide.title}</h3>
-                <p className="sup-guide-desc">{guide.desc}</p>
-                <div className="sup-guide-foot">
-                  <span>{guide.readTime}</span>
-                  <span className="gprod-link-open" style={{ fontSize: 12.5 }}>
-                    Mở hướng dẫn <ArrowRight size={13} />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* 5. Clean Topic-Specific AI Assistant Banner */}
-        <section className="sup-ai-banner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <img src={ikameMascot} alt="" style={{ width: 36, height: 36, objectFit: 'contain', flexShrink: 0 }} />
-            <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 700, color: 'var(--text-strong)' }}>
-                Cần hỏi chi tiết hơn về {currentTopic.navLabel.toLowerCase()}?
-              </div>
-              <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
-                Chọn nhanh một câu hỏi bên dưới để mở thẳng Trợ lý AI iKame kèm trích dẫn chuẩn từ iWiki.
-              </div>
-            </div>
-          </div>
-
-          <div className="sup-ai-chips">
-            {currentTopic.aiPrompts.map((p) => (
-              <button
-                key={p}
-                type="button"
-                className="sup-ai-chip"
-                onClick={() => navigate(`/assistant?prompt=${encodeURIComponent(p)}`)}
-              >
-                <Sparkles size={13} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
-                <span>{p}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* Full-Resolution Lightbox for Sub-Page Hero Shot */}
-        {zoomedShot && (
-          <div
-            className="ov-lightbox-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label={zoomedShot.title}
-            onClick={() => setZoomedShot(null)}
-          >
-            <div className="ov-lightbox-dialog" onClick={(e) => e.stopPropagation()}>
-              <div className="ov-lightbox-bar">
-                <span>{zoomedShot.title}</span>
-                <button
-                  type="button"
-                  className="btn-icon"
-                  aria-label="Đóng ảnh phóng to"
-                  onClick={() => setZoomedShot(null)}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-              <div className="ov-lightbox-body">
-                <img src={zoomedShot.src} alt={zoomedShot.title} className="ov-lightbox-img" />
-              </div>
-            </div>
-          </div>
-        )}
-        </>
-        )}
+        {/* Seamless Guided Next-Chapters Flow across all 5 Support Center pages */}
+        <SupportNextJourney currentSlug={currentTopic.slug} />
       </div>
     );
   }
@@ -773,17 +576,7 @@ export const SupportCenterPage: React.FC = () => {
           </button>
         </div>
 
-        {/* 3-Pillar "Hiểu My iKame trong 10 giây" Strip */}
-        <div className="ov-metrics-bar" aria-label="3 giá trị cốt lõi của My iKame">
-          {HERO_VALUE_PILLARS.map((pillar) => (
-            <div key={pillar.value} className="ov-metric-item">
-              <div className="ov-metric-value">{pillar.value}</div>
-              <div className="ov-metric-label">{pillar.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Full-Width Showcase Video Stage (source + re-render script: /showcase-video) */}
+        {/* Full-Width Showcase Video Stage — sized to fit 100% above the fold */}
         <div className="ov-hero-stage tint-warm">
           <div className="ov-browser-frame">
             <video
@@ -801,6 +594,16 @@ export const SupportCenterPage: React.FC = () => {
               aria-label="Video giới thiệu nhanh My iKame: Trang chủ, Trợ lý AI, đặt phòng họp, kho ứng dụng và giao diện Tối / Noel"
             />
           </div>
+        </div>
+
+        {/* 3-Pillar "Hiểu My iKame trong 10 giây" Strip (below video) */}
+        <div className="ov-metrics-bar" aria-label="3 giá trị cốt lõi của My iKame">
+          {HERO_VALUE_PILLARS.map((pillar) => (
+            <div key={pillar.value} className="ov-metric-item">
+              <div className="ov-metric-value">{pillar.value}</div>
+              <div className="ov-metric-label">{pillar.label}</div>
+            </div>
+          ))}
         </div>
       </header>
 

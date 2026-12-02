@@ -52,6 +52,34 @@ const CONNECTED_TOOLS: { brandId: 'icheck' | 'igoal' | 'iwiki' | 'icom' | 'itpla
 
 function getFollowUpChips(lastText: string, hasCanvas: boolean): string[] {
   const lower = lastText.toLowerCase();
+  if (lower.includes('ikamehow') || lower.includes('giá trị cốt lõi')) {
+    return [
+      'Hướng dẫn tôi thực hiện Tự đánh giá và Feedback 360',
+      'Chính sách tài trợ học phí và chương trình Learning Pioneer của iKame ra sao?',
+      'Hướng dẫn không gian văn phòng Peak View 4 tầng và 8 phòng họp',
+    ];
+  }
+  if (lower.includes('hội nhập 60 ngày') || lower.includes('orientation')) {
+    return [
+      '6 Giá trị cốt lõi của iKame được áp dụng trong đánh giá iKameHOW thế nào?',
+      'Hướng dẫn không gian văn phòng Peak View 4 tầng và 8 phòng họp',
+      'Công ty có cho phép sử dụng Tailscale hoặc AnyDesk không?',
+    ];
+  }
+  if (lower.includes('learning pioneer') || lower.includes('learn & share') || lower.includes('học phí')) {
+    return [
+      '6 Giá trị cốt lõi của iKame được áp dụng trong đánh giá iKameHOW thế nào?',
+      'Phúc lợi và bảo hiểm sức khoẻ iKame 2026 gồm những gì?',
+      'Hôm nay tôi cần làm gì?',
+    ];
+  }
+  if (lower.includes('peak view')) {
+    return [
+      'Đặt phòng họp chiều nay lúc 15:00',
+      'Thành viên mới gia nhập iKame sẽ trải qua những cột mốc gì trong 60 ngày đầu?',
+      'Hôm nay tôi cần làm gì?',
+    ];
+  }
   if (lower.includes('nghỉ phép')) {
     return ['Đổi sang nửa ngày sáng thứ 6', 'Viết nháp báo cáo tuần 48', 'Đặt phòng họp chiều nay'];
   }
