@@ -8,7 +8,6 @@ import {
   Clock,
   FileCheck2,
   Folder,
-  Link2,
   PenLine,
   Search,
   Sparkles,
@@ -19,6 +18,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Avatar, Modal } from '../components/UI';
+import { WikiArticleReader } from '../components/WikiArticleReader';
+import { getWikiCoverAsset } from '../lib/iwikiCovers';
 import { OfficialAppGlyph } from '../lib/workspaceApps';
 
 const SPACE_FOLDERS: Record<string, { name: string; desc: string }[]> = {
@@ -60,7 +61,6 @@ type WikiTopic =
   | 'Sản phẩm & Vận hành';
 
 type CoverVariant = 'ai-mcp' | 'eks-manager' | 'onboarding' | 'leave-policy' | 'okr-cfr' | 'product-ai' | 'finance-guide' | 'games-ops';
-type ReadingTheme = 'light' | 'paper' | 'sepia' | 'dawn' | 'dark';
 type AiMode = 'Nhanh' | 'Tư duy' | 'Pro';
 
 interface WikiArticle {
@@ -420,142 +420,16 @@ const SPACE_META: Record<string, { title: string; desc: string }> = {
   },
 };
 
-const READING_THEMES: { id: ReadingTheme; label: string; bg: string; fg: string; border: string }[] = [
-  { id: 'light', label: 'Sáng', bg: '#FFFFFF', fg: '#1F2937', border: '#E5E7EB' },
-  { id: 'paper', label: 'Paper', bg: '#F8F9FA', fg: '#202124', border: '#DADCE0' },
-  { id: 'sepia', label: 'Sepia', bg: '#F6EFE2', fg: '#433422', border: '#E2D4BC' },
-  { id: 'dawn', label: 'Dawn', bg: '#EEF4FF', fg: '#1E293B', border: '#CBDDFB' },
-  { id: 'dark', label: 'Tối', bg: '#161B26', fg: '#E5E7EB', border: '#2A3347' },
-];
-
-/** Bespoke Minimalist Google Workspace Blog Editorial Cover Art (Pure SVG/CSS — Zero Emojis!) */
-const EditorialCoverArt: React.FC<{ variant: CoverVariant; large?: boolean }> = ({ variant, large }) => {
-  if (variant === 'ai-mcp') {
-    return (
-      <div className={`iw-cover-art v-ai ${large ? 'large' : ''}`}>
-        <div className="iw-cover-grid-bg" />
-        <div className="iw-art-card-stack">
-          <div className="iw-art-pill-row">
-            <span className="iw-art-dot" style={{ background: '#4285F4' }} />
-            <span className="iw-art-dot" style={{ background: '#34A853' }} />
-            <span className="iw-art-dot" style={{ background: '#FBBC04' }} />
-            <span className="iw-art-dot" style={{ background: '#EA4335' }} />
-            <span className="iw-art-code">MCP Gateway · 7/7 Active</span>
-          </div>
-          <div className="iw-art-nodes">
-            <span className="iw-art-chip blue">iWiki AI</span>
-            <span className="iw-art-chip violet">HRIS</span>
-            <span className="iw-art-chip green">iCheck</span>
-            <span className="iw-art-chip amber">iGoal</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  if (variant === 'eks-manager') {
-    return (
-      <div className={`iw-cover-art v-blue ${large ? 'large' : ''}`}>
-        <div className="iw-art-card-stack">
-          <div className="iw-art-code" style={{ color: '#1967D2' }}>iGoal · Checkpoint 6 bước</div>
-          <div className="iw-art-bars">
-            <span style={{ width: '88%', background: '#4285F4' }} />
-            <span style={{ width: '74%', background: '#34A853' }} />
-            <span style={{ width: '62%', background: '#FBBC04' }} />
-          </div>
-          <div className="iw-art-pill-row">
-            <span className="iw-art-chip blue">3 hướng EKS</span>
-            <span className="iw-art-chip green">Feedback 360</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  if (variant === 'onboarding') {
-    return (
-      <div className={`iw-cover-art v-warm ${large ? 'large' : ''}`}>
-        <div className="iw-art-card-stack">
-          <div className="iw-art-code" style={{ color: '#C2410C' }}>Hành trình 60 ngày · New iKamer</div>
-          <div className="iw-art-steps">
-            <span className="done">D1</span>
-            <span className="done">D7</span>
-            <span className="active">D30</span>
-            <span>D60</span>
-          </div>
-          <div className="iw-art-pill-row">
-            <span className="iw-art-chip amber">Buddy 1:1</span>
-            <span className="iw-art-chip green">EKS Onboarding</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  if (variant === 'leave-policy') {
-    return (
-      <div className={`iw-cover-art v-green ${large ? 'large' : ''}`}>
-        <div className="iw-art-card-stack">
-          <div className="iw-art-code" style={{ color: '#188038' }}>iCheck · Chính sách 2026</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: large ? 30 : 24, fontWeight: 700, color: '#137333' }}>08:30</span>
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#334155' }}>Hybrid · 12–16 ngày phép</span>
-          </div>
-          <div className="iw-art-pill-row">
-            <span className="iw-art-chip green">Duyệt qua Slack</span>
-            <span className="iw-art-chip blue">Chấm công 1 chạm</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  if (variant === 'okr-cfr') {
-    return (
-      <div className={`iw-cover-art v-blue ${large ? 'large' : ''}`}>
-        <div className="iw-art-card-stack">
-          <div className="iw-art-code" style={{ color: '#1967D2' }}>OKRs × CFRs Thực chiến</div>
-          <div className="iw-art-pill-row">
-            <span className="iw-art-chip blue">Conversation</span>
-            <span className="iw-art-chip green">Feedback</span>
-            <span className="iw-art-chip amber">Recognition</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  if (variant === 'product-ai') {
-    return (
-      <div className={`iw-cover-art v-ai ${large ? 'large' : ''}`}>
-        <div className="iw-art-card-stack">
-          <div className="iw-art-code" style={{ color: '#6D28D9' }}>✦ iWiki AI · Trích nguồn chuẩn</div>
-          <div className="iw-art-pill-row">
-            <span className="iw-art-chip blue">Nhanh</span>
-            <span className="iw-art-chip violet">Tư duy</span>
-            <span className="iw-art-chip amber">Pro</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  if (variant === 'finance-guide') {
-    return (
-      <div className={`iw-cover-art v-green ${large ? 'large' : ''}`}>
-        <div className="iw-art-card-stack">
-          <div className="iw-art-code" style={{ color: '#047857' }}>iFinance v1.3 · Ngân sách</div>
-          <div className="iw-art-bars">
-            <span style={{ width: '92%', background: '#34A853' }} />
-            <span style={{ width: '68%', background: '#4285F4' }} />
-          </div>
-        </div>
-      </div>
-    );
-  }
+/** Bespoke AI-Generated Editorial Cover Illustration (Cohesive Cam iKame Editorial Style) */
+const EditorialCoverArt: React.FC<{ articleId: string; topic?: WikiTopic; large?: boolean }> = ({
+  articleId,
+  topic,
+  large,
+}) => {
+  const cover = getWikiCoverAsset(articleId, topic);
   return (
-    <div className={`iw-cover-art v-warm ${large ? 'large' : ''}`}>
-      <div className="iw-art-card-stack">
-        <div className="iw-art-code" style={{ color: '#0369A1' }}>iKame Apps & Games · QA Playbook</div>
-        <div className="iw-art-pill-row">
-          <span className="iw-art-chip blue">Pilot 4 tuần</span>
-          <span className="iw-art-chip green">60/120fps</span>
-        </div>
-      </div>
+    <div className={`iw-cover-art iw-cover-photo ${large ? 'large' : ''}`}>
+      <img src={cover.src} alt={cover.alt} className="iw-cover-img" loading="lazy" />
     </div>
   );
 };
@@ -564,13 +438,12 @@ export const IWikiAppPage: React.FC = () => {
   const { section, space } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { currentPerson, lens, openAiWithPrompt, pushToast } = useApp();
+  const { currentPerson, lens, theme, openAiWithPrompt, pushToast } = useApp();
 
   const [articles, setArticles] = useState<WikiArticle[]>(WIKI_ARTICLES);
   const [query, setQuery] = useState('');
   const [selectedTopic, setSelectedTopic] = useState<'Tất cả' | 'Đề xuất cho bạn' | WikiTopic>('Tất cả');
   const [readingDoc, setReadingDoc] = useState<WikiArticle | null>(null);
-  const [readingTheme, setReadingTheme] = useState<ReadingTheme>('light');
 
   // Support deep-links like /iwiki?article=w-leave-policy from Support Center sub-pages
   useEffect(() => {
@@ -738,7 +611,26 @@ export const IWikiAppPage: React.FC = () => {
     pushToast({ title: 'Đã xuất bản bài viết lên iWiki', tone: 'success' });
   };
 
-  const activeReaderTheme = READING_THEMES.find((t) => t.id === readingTheme) || READING_THEMES[0];
+  const articleReaderOverlay = (
+    <WikiArticleReader
+      article={readingDoc}
+      allArticles={articles}
+      appTheme={theme}
+      isSaved={readingDoc ? savedIds.includes(readingDoc.id) : false}
+      onClose={() => setReadingDoc(null)}
+      onSelectArticle={(doc) => {
+        const full = articles.find((a) => a.id === doc.id);
+        if (full) openArticle(full);
+      }}
+      onToggleSave={(doc) => toggleSave(doc.id, doc.title)}
+      onAskAi={(prompt) => openAiWithPrompt(prompt)}
+      onCopyLink={(doc) => {
+        navigator.clipboard?.writeText(`${window.location.origin}/iwiki?article=${doc.id}`).catch(() => {});
+        pushToast({ title: 'Đã sao chép đường dẫn bài viết', tone: 'info' });
+      }}
+      onNotify={(title, description) => pushToast({ title, description, tone: 'info' })}
+    />
+  );
 
   /* ========================================================================
      VIEW A: Dedicated iWiki AI Studio (/iwiki/ai)
@@ -866,6 +758,7 @@ export const IWikiAppPage: React.FC = () => {
             </div>
           </section>
         )}
+        {articleReaderOverlay}
       </div>
     );
   }
@@ -905,7 +798,7 @@ export const IWikiAppPage: React.FC = () => {
             <div className="iw-grid-3">
               {savedDocs.map((doc) => (
                 <article key={doc.id} className="iw-story-card" onClick={() => openArticle(doc)}>
-                  <EditorialCoverArt variant={doc.cover} />
+                  <EditorialCoverArt articleId={doc.id} topic={doc.topic} />
                   <div className="iw-story-body">
                     <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[doc.topic].fg }}>
                       {doc.topic}
@@ -936,8 +829,13 @@ export const IWikiAppPage: React.FC = () => {
               <h2 className="iw-section-title">Đọc gần đây</h2>
             </div>
             <div className="iw-latest-list">
-              {recentDocs.map((doc) => (
+              {recentDocs.map((doc) => {
+                const thumb = getWikiCoverAsset(doc.id, doc.topic);
+                return (
                 <div key={doc.id} className="iw-latest-row" onClick={() => openArticle(doc)}>
+                  <div className="iw-latest-thumb-wrap">
+                    <img src={thumb.src} alt={thumb.alt} className="iw-latest-thumb" loading="lazy" />
+                  </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                       <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[doc.topic].fg }}>
@@ -951,10 +849,12 @@ export const IWikiAppPage: React.FC = () => {
                     {doc.readMinutes} phút đọc
                   </span>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
+        {articleReaderOverlay}
       </div>
     );
   }
@@ -1071,6 +971,7 @@ export const IWikiAppPage: React.FC = () => {
             </div>
           </div>
         </div>
+        {articleReaderOverlay}
       </div>
     );
   }
@@ -1269,7 +1170,7 @@ export const IWikiAppPage: React.FC = () => {
           {/* 2. SIGNATURE GOOGLE WORKSPACE BLOG ASYMMETRIC HERO FEATURE STORY */}
           {heroArticle && (
             <article className="iw-hero-story" onClick={() => openArticle(heroArticle)}>
-              <EditorialCoverArt variant={heroArticle.cover} large />
+              <EditorialCoverArt articleId={heroArticle.id} topic={heroArticle.topic} large />
 
               <div className="iw-hero-story-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -1337,7 +1238,7 @@ export const IWikiAppPage: React.FC = () => {
                   const isSaved = savedIds.includes(doc.id);
                   return (
                     <article key={doc.id} className="iw-story-card" onClick={() => openArticle(doc)}>
-                      <EditorialCoverArt variant={doc.cover} />
+                      <EditorialCoverArt articleId={doc.id} topic={doc.topic} />
                       <div className="iw-story-body">
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                           <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[doc.topic].fg }}>
@@ -1381,8 +1282,12 @@ export const IWikiAppPage: React.FC = () => {
               <div className="iw-latest-list">
                 {latestRows.map((doc) => {
                   const isSaved = savedIds.includes(doc.id);
+                  const thumb = getWikiCoverAsset(doc.id, doc.topic);
                   return (
                     <article key={doc.id} className="iw-latest-row" onClick={() => openArticle(doc)}>
+                      <div className="iw-latest-thumb-wrap">
+                        <img src={thumb.src} alt={thumb.alt} className="iw-latest-thumb" loading="lazy" />
+                      </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
                           <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[doc.topic].fg }}>
@@ -1443,133 +1348,8 @@ export const IWikiAppPage: React.FC = () => {
         </div>
       </section>
 
-      {/* IMMERSIVE EDITORIAL READER MODAL WITH 5 IWIKI READING THEMES */}
-      <Modal
-        open={Boolean(readingDoc)}
-        onClose={() => setReadingDoc(null)}
-        title={readingDoc?.title || ''}
-        subtitle={
-          readingDoc
-            ? `${readingDoc.author} (${readingDoc.authorRole}) · ${readingDoc.readMinutes} phút đọc · Cập nhật ${readingDoc.updatedAt}`
-            : ''
-        }
-        maxWidth={720}
-        footer={
-          readingDoc ? (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 10, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  const title = readingDoc.title;
-                  setReadingDoc(null);
-                  openAiWithPrompt(`Tóm tắt những điểm quan trọng nhất từ bài viết "${title}"`);
-                }}
-              >
-                <Sparkles size={13} /> Hỏi iWiki AI về bài này
-              </button>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => pushToast({ title: 'Đã sao chép đường dẫn bài viết', tone: 'info' })}
-                >
-                  <Link2 size={13} /> Copy link
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={(e) => toggleSave(readingDoc.id, readingDoc.title, e)}
-                >
-                  <Bookmark size={13} fill={savedIds.includes(readingDoc.id) ? 'currentColor' : 'none'} />
-                  {savedIds.includes(readingDoc.id) ? 'Đã lưu' : 'Lưu bài'}
-                </button>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => setReadingDoc(null)}>
-                  Đóng
-                </button>
-              </div>
-            </div>
-          ) : undefined
-        }
-      >
-        {readingDoc && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {/* 5 Authentic iWiki Reading Surface Swatches (Sáng / Paper / Sepia / Dawn / Tối) */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-              <span className="iw-cat-tag" style={{ color: TOPIC_COLOR[readingDoc.topic].fg }}>
-                {readingDoc.topic} · {readingDoc.spaceLabel}
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 11.5, color: 'var(--text-tertiary)', marginRight: 2 }}>Nền đọc:</span>
-                {READING_THEMES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setReadingTheme(t.id)}
-                    title={`Chế độ đọc ${t.label}`}
-                    style={{
-                      height: 24,
-                      padding: '0 9px',
-                      borderRadius: 'var(--r-full)',
-                      background: t.bg,
-                      color: t.fg,
-                      border: `1.5px solid ${readingTheme === t.id ? '#1A73E8' : t.border}`,
-                      fontSize: 11,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Paper Reading Surface */}
-            <div
-              style={{
-                padding: '22px 24px',
-                borderRadius: 18,
-                background: activeReaderTheme.bg,
-                color: activeReaderTheme.fg,
-                border: `1px solid ${activeReaderTheme.border}`,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 14,
-                transition: 'background 200ms ease, color 200ms ease',
-              }}
-            >
-              <p style={{ margin: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.65 }}>
-                {readingDoc.summary}
-              </p>
-
-              {/* Key Takeaways Box */}
-              <div
-                style={{
-                  padding: '13px 16px',
-                  borderRadius: 12,
-                  background: readingTheme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(26, 115, 232, 0.06)',
-                  borderLeft: '3px solid #1A73E8',
-                }}
-              >
-                <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6, color: readingTheme === 'dark' ? '#93C5FD' : '#1967D2' }}>
-                  Tóm tắt ý chính (Đọc nhanh 15 giây)
-                </div>
-                <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 5, fontSize: 13.5, lineHeight: 1.55 }}>
-                  {readingDoc.takeaways.map((tk, idx) => (
-                    <li key={idx}>{tk}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {readingDoc.body.map((para, i) => (
-                <p key={i} style={{ margin: 0, fontSize: 14.5, lineHeight: 1.75, opacity: 0.92 }}>
-                  {para}
-                </p>
-              ))}
-            </div>
-          </div>
-        )}
-      </Modal>
+      {/* DISTRACTION-FREE EDITORIAL READER (PEEK ↔ FULL-SCREEN) */}
+      {articleReaderOverlay}
 
       {/* SHARE KNOWLEDGE MODAL */}
       <Modal
