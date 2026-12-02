@@ -170,7 +170,8 @@ const AI2 = T.ai + 2.45;      // assistant opens, thinking
 const AIDONE = T.ai + 3.4;    // drafted request appears
 const AICLICK = T.ai + 7.2;   // "Xác nhận gửi"
 const REQ = T.ai + 9.8;       // request listed in "Đề xuất của tôi"
-const KIT = T.kit + 1.0;      // "Chuẩn tích hợp Native" clicked
+const NAT = T.kit + 1.5;      // native carousel: iCheck -> iGoal
+const KIT = T.kit + 3.9;      // "Chuẩn tích hợp Native" clicked
 
 /* ---------- Window image layers ---------- */
 // Order = z-order (later on top).
@@ -199,7 +200,7 @@ AB.ys.forEach((y, i) => {
 });
 appsBox.appendChild(appsInner); $('layers').appendChild(appsBox);
 // States that must sit above the Apps Hub scroll box (publish studio, published app).
-const TOPS = ['assist-think', 'assist-done', 'assist-sent', 'requests-sent', 'apps-publish', 'apps-published', 'apps-kit'];
+const TOPS = ['assist-think', 'assist-done', 'assist-sent', 'requests-sent', 'apps-publish', 'apps-published', 'apps-native-1', 'apps-native-2', 'apps-kit'];
 for (const n of TOPS) { const im = new Image(); im.src = `assets/${n}.png`; im.className = 'L'; $('layers').appendChild(im); layers[n] = im; }
 
 /* ---------- Captions ---------- */
@@ -223,7 +224,8 @@ const CAPS = [
   { a: T.apps + 4.7, b: PUB, h: 'Ai cũng có thể <o>đưa app của mình lên.</o>' },
   { a: PUB, b: T.apps + 9.0, h: 'Dán link, <o>bấm Đưa lên.</o>' },
   { a: T.apps + 9.0, b: T.kit + 0.2, h: 'Cả công ty <o>dùng được ngay.</o>' },
-  { a: KIT + 0.3, b: T.flow, h: 'Bộ tiêu chuẩn đóng gói sẵn <o>của team Platform.</o>' },
+  { a: T.kit + 0.5, b: KIT + 0.25, h: 'Muốn Native <o>như iCheck, iGoal?</o>' },
+  { a: KIT + 0.3, b: T.flow, h: 'Tích hợp bộ App Kit <o>của team Platform.</o>' },
   { a: T.flow + 0.3, b: T.dark, h: 'Cần tra cứu? <o>Mọi thứ đã có sẵn.</o>' },
   { a: T.dark + 2.1, b: T.noel + 0.4, h: 'Và đẹp cả khi <o>tắt đèn.</o>', light: true },
   { a: T.noel + 0.9, b: T.outro - 0.1, h: 'Vào mùa lễ hội? <o>Bật Noel.</o>', light: true },
@@ -245,7 +247,7 @@ const TAGS = [
   [T.home + 0.5, T.role + 0.2, 'Trang chủ'],
   [T.role + 2.4, T.role + 4.5, 'Người mới'], [T.role + 4.6, T.role + 6.6, 'Nhân viên'], [T.role + 6.7, T.role + 8.75, 'Quản lý'],
   [T.ai + 0.1, T.ai + 2.65, 'Trợ lý AI'], [AIDONE + 0.1, REQ, 'AI Agent'], [REQ + 0.1, T.room, 'Liền mạch'],
-  [KIT + 0.3, T.flow, 'iKame App Kit'],
+  [T.kit + 0.5, KIT + 0.25, 'Trải nghiệm Native'], [KIT + 0.3, T.flow, 'Native App Kit'],
   [T.room + 0.3, T.sw, 'Lịch · Phòng họp'], [T.sw + 0.3, T.apps, 'Thanh ứng dụng'], [T.apps + 0.2, T.kit + 0.2, 'Kho ứng dụng'],
   [T.dark + 2.1, T.outro - 0.1, 'Giao diện', true],
 ].map(([a, b, text, light]) => {
@@ -341,7 +343,8 @@ const CAM = [
   { t: T.apps + 0.9, d: 0.9, s: 0.98, cx: 840, cy: 440, rx: 0, ry: 0 },           // Apps Hub
   { t: T.apps + 6.4, d: 0.9, s: 1.0, cx: 800, cy: 540, rx: 0, ry: 0 },            // closing banner + publish studio
   { t: T.apps + 9.8, d: 0.7, s: 1.2, cx: 920, cy: 440, rx: 0, ry: 0 },            // the new app in the grid
-  { t: T.kit + 0.8, d: 0.7, s: 0.98, cx: 840, cy: 440, rx: 0, ry: 0 },            // back to the Apps Hub hero
+  { t: T.kit + 0.9, d: 0.8, s: 1.16, cx: 880, cy: 290, rx: 0, ry: 0 },            // native products: iCheck, iGoal
+  { t: T.kit + 3.5, d: 0.6, s: 0.98, cx: 840, cy: 440, rx: 0, ry: 0 },            // back to the Apps Hub hero
   { t: KIT + 1.0, d: 0.7, s: 1.3, cx: 798, cy: 430, rx: 0, ry: 0 },               // App Kit standard
   { t: T.dark, d: 0, s: 0.86, cx: 800, cy: 450, rx: 0, ry: 0 },
   { t: T.dark + 1.3, d: 0.8, s: 1.3, cx: 1240, cy: 215, rx: 0, ry: 0 },           // theme menu
@@ -380,7 +383,8 @@ const CUR = [
   { t: T.apps + 6.2, d: 0, x: 1100, y: 520 },
   { t: T.apps + 6.85, d: 0.6, x: 820, y: 720 },   // "Đưa sản phẩm của bạn lên My iKame"
   { t: T.apps + 8.75, d: 0.7, x: 1125, y: 790 },  // "Đưa lên My iKame"
-  { t: T.kit + 0.2, d: 0, x: 1300, y: 560 },
+  { t: T.kit + 0.6, d: 0, x: 1250, y: 560 },
+  { t: NAT - 0.05, d: 0.6, x: 1442, y: 403 },     // carousel "next"
   { t: KIT - 0.05, d: 0.7, x: 1047, y: 356 },     // "Chuẩn tích hợp Native"
   { t: T.dark + 0.3, d: 0, x: 1100, y: 420 },
   { t: T.dark + 1.0, d: 0.7, x: 1479, y: 36 },    // theme button
@@ -388,8 +392,8 @@ const CUR = [
   { t: T.noel + 0.75, d: 0.6, x: 1451, y: 130 },  // "Noel"
 ];
 const SW = [1.0, 1.7, 2.4, 3.1].map((d) => T.sw + d);   // topbar pill clicks
-const CLICKS = [T.home + 3.35, T.ai + 2.3, AICLICK, KIT, T.room + 3.05, ...SW, T.sw + 4.1, T.sw + 5.42, T.apps + 6.9, T.apps + 8.8, T.dark + 1.1, T.dark + 1.9, T.noel + 0.8];
-const CUR_ON = [[T.home + 2.2, T.home + 6.0], [T.ai + 0.2, AI2 + 0.2], [AICLICK - 1.2, REQ], [T.room + 1.6, T.apps + 0.5], [T.apps + 6.2, T.apps + 9.5], [T.kit + 0.2, KIT + 0.8], [T.dark + 0.3, T.noel + 1.9]];
+const CLICKS = [T.home + 3.35, T.ai + 2.3, AICLICK, NAT, KIT, T.room + 3.05, ...SW, T.sw + 4.1, T.sw + 5.42, T.apps + 6.9, T.apps + 8.8, T.dark + 1.1, T.dark + 1.9, T.noel + 0.8];
+const CUR_ON = [[T.home + 2.2, T.home + 6.0], [T.ai + 0.2, AI2 + 0.2], [AICLICK - 1.2, REQ], [T.room + 1.6, T.apps + 0.5], [T.apps + 6.2, T.apps + 9.5], [T.kit + 0.6, KIT + 0.8], [T.dark + 0.3, T.noel + 1.9]];
 function curAt(t) {
   let cur = CUR[0];
   for (let i = 1; i < CUR.length; i++) {
@@ -499,11 +503,14 @@ window.renderAt = function (t) {
     setOp(layers['requests-sent'], inAi ? p(t, REQ, REQ + 0.25) : 0);
     setOp(layers['apps-publish'], inApps ? p(t, PUB, PUB + 0.2) * backUp : 0);
     setOp(layers['apps-published'], inApps ? p(t, T.apps + 9.0, T.apps + 9.15) * backUp : 0);
+    const natOff = 1 - p(t, T.kit + 2.9, T.kit + 3.3);   // cross-fade straight to the top of the hub (the strips still show iCheck)
+    setOp(layers['apps-native-1'], inApps ? p(t, T.kit + 0.78, T.kit + 0.88) * natOff : 0);
+    setOp(layers['apps-native-2'], inApps ? p(t, NAT + 0.12, NAT + 0.4) * natOff : 0);
     setOp(layers['apps-kit'], inApps ? p(t, KIT + 0.15, KIT + 0.3) : 0);
 
     // Apps Hub scroll: hero -> native products -> business suite -> iKamer-built tools -> "build yours"
     const a0 = T.apps;
-    const appsY = 560 * eio(p(t, a0 + 1.2, a0 + 2.1)) + 730 * eio(p(t, a0 + 2.6, a0 + 3.5)) + 1050 * eio(p(t, a0 + 3.9, a0 + 4.8)) + 1191 * eio(p(t, a0 + 5.2, a0 + 6.2)) - 3531 * eio(p(t, T.kit + 0.1, T.kit + 0.8));
+    const appsY = 560 * eio(p(t, a0 + 1.2, a0 + 2.1)) + 730 * eio(p(t, a0 + 2.6, a0 + 3.5)) + 1050 * eio(p(t, a0 + 3.9, a0 + 4.8)) + 1191 * eio(p(t, a0 + 5.2, a0 + 6.2)) - 2931 * eio(p(t, T.kit + 0.1, T.kit + 0.8)) - (t >= T.kit + 2.85 ? 600 : 0);
     setOp(appsBox, t >= a0 + 0.2 && t < T.dark - 0.5 ? 1 : 0);
     appsInner.style.transform = `translateY(${-appsY}px)`;
 
@@ -536,10 +543,10 @@ window.renderAt = function (t) {
     if (t >= T.room + 4.9 && t < T.sw - 0.2) ring = [926, 500, 84, 38, win2(t, T.room + 4.9, T.sw - 0.2) * (0.7 + 0.3 * Math.sin(t * 9))];
     if (t >= AICLICK + 0.5 && t < REQ - 0.05) ring = [606, 632, 746, 50, win2(t, AICLICK + 0.5, REQ - 0.05, 0.3, 0.15)];
     if (t >= REQ + 0.5 && t < T.room - 0.1) ring = [369, 347, 603, 81, win2(t, REQ + 0.5, T.room - 0.1, 0.3, 0.15)];
-    if (t >= KIT + 1.2 && t < T.flow - 0.15) {   // walk through the four parts of the standard
+    if (t >= KIT + 0.9 && t < T.flow - 0.1) {   // walk through the four parts of the standard
       const KC = [[515, 274, 279, 147], [806, 274, 279, 147], [515, 433, 279, 128], [806, 433, 279, 128]];
-      const i = Math.min(3, Math.floor((t - KIT - 1.2) / 1.45)), a = KIT + 1.2 + i * 1.45;
-      ring = [...KC[i], win2(t, a, i === 3 ? T.flow - 0.15 : a + 1.45, 0.2, 0.15)];
+      const i = Math.max(0, Math.min(3, Math.floor((t - KIT - 0.9) / 0.92))), a = KIT + 0.9 + i * 0.92;
+      ring = [...KC[i], win2(t, a, i === 3 ? T.flow - 0.1 : a + 0.92, 0.18, 0.12)];
     }
     if (ring) { Object.assign($('ring').style, { left: ring[0] + 'px', top: ring[1] + 'px', width: ring[2] + 'px', height: ring[3] + 'px' }); }
     setOp($('ring'), ring ? ring[4] : 0);

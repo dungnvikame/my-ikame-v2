@@ -35,7 +35,7 @@ Mỗi câu nên ngắn hơn "Dài tối đa". Nếu dài hơn một chút, câu 
 | 13-switch | 41,2 | 5,0 | Chuyển nhanh giữa các app | Đổi ứng dụng nhanh như đổi tab! Chín sản phẩm lõi, chỉ cách một cú chạm. |
 | 14-hub | 46,8 | 6,2 | Kho ứng dụng | Và không chỉ là cổng vào đâu nhé! Đây là cả một hệ sinh thái, do chính iKamer tự xây! |
 | 15-publish | 53,3 | 4,3 | Đăng app lên kho | Có công cụ hay? Đưa lên ngay, cả công ty cùng dùng! |
-| 16-kit | 58,2 | 7,2 | Bộ tiêu chuẩn Native (iKame App Kit) | Muốn tích hợp sâu hơn? Đã có iKame App Kit: bộ tiêu chuẩn đóng gói sẵn từ team Platform! |
+| 16-kit | 57,6 | 7,8 | Sản phẩm Native iCheck, iGoal → bộ Native App Kit | Muốn trải nghiệm Native như iCheck, iGoal ngay trên My iKame? Tích hợp bộ Native App Kit của team Platform! |
 | 17-info | 66,2 | 7,2 | Các trang thông tin chung | Cần tra cứu? Mọi thứ có sẵn: về iKame, từng sản phẩm, hướng dẫn từng bước! |
 | 18-dark | 75,5 | 2,4 | Giao diện tối | Đẹp cả khi tắt đèn. |
 | 19-noel | 78,9 | 3,5 | Giao diện Noel | Mùa lễ hội? Bật Noel lên nào! |
