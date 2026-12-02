@@ -43,6 +43,10 @@
   .cap .w { display: inline-block; white-space: pre; will-change: transform, opacity; }
   .cap .o { color: var(--orange); }
   .cap.light { color: #fff; }
+  .tag { position: absolute; left: 0; right: 0; top: 832px; text-align: center; }
+  .tag span { display: inline-block; padding: 7px 20px 9px; border-radius: 999px; background: var(--orange); color: #fff;
+    font-weight: 700; font-size: 25px; letter-spacing: -.2px; box-shadow: 0 10px 24px -10px rgba(242,101,34,.7); }
+  .tag.light span { background: rgba(255,138,61,.2); color: #FFB27D; box-shadow: 0 0 0 1.5px rgba(255,138,61,.5); }
   .sub { position: absolute; left: 0; right: 0; top: 974px; text-align: center; font-weight: 600;
     font-size: 30px; color: #6B5B50; letter-spacing: -.3px; }
   .sub.light { color: rgba(255,255,255,.72); }
@@ -122,7 +126,7 @@
  * Everything on screen is a pure function of time: window.renderAt(seconds).
  * render.mjs steps through frames; opening this file directly plays it live.
  * ========================================================================== */
-const DURATION = 57.3;
+const DURATION = 66.3;
 const $ = (id) => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -133,11 +137,13 @@ const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c
 const win2 = (t, a, b, fi = 0.35, fo = 0.3) => Math.min(p(t, a, a + fi), 1 - p(t, b - fo, b)); // fade in/out window
 
 /* ---------- Scene clock ---------- */
-const T = { intro: 0, home: 4.4, ai: 10.6, room: 20.4, sw: 25.8, apps: 31.4, flow: 39.0, dark: 42.9, noel: 47.2, outro: 51.8 };
+const T = { intro: 0, home: 4.4, role: 10.6, ai: 14.2, room: 26.4, sw: 31.8, apps: 37.4, flow: 48.0, dark: 51.9, noel: 56.2, outro: 60.8 };
+const REQ = T.ai + 10.3;      // AI modal -> "Đề xuất của tôi"
+const PUB = T.apps + 7.05;    // publish studio opens
 
 /* ---------- Window image layers ---------- */
 // Order = z-order (later on top).
-const SHOTS = ['home', 'checkin', 'cmd-open', 'cmd-typed', 'ai-think1', 'ai-done1', 'calendar', 'room-cards', 'room-matrix',
+const SHOTS = ['home', 'checkin', 'home-new', 'home-manager', 'cmd-open', 'cmd-typed', 'ai-think1', 'ai-done1', 'calendar', 'room-cards', 'room-matrix',
   'icheck', 'igoal', 'feed', 'iwiki', 'launcher', 'apps', 'theme-menu', 'dark-menu', 'noel-menu', 'noel-home'];
 const WIPES = ['dark-menu', 'noel-menu'];
 const layers = {};
@@ -175,23 +181,31 @@ AB.ys.forEach((y, i) => {
   appsInner.appendChild(d);
 });
 appsBox.appendChild(appsInner); $('layers').appendChild(appsBox);
+// States that must sit above the scroll boxes (receipt, requests list, publish studio, published app).
+const TOPS = ['ai-sent', 'requests-sent', 'apps-publish', 'apps-published'];
+for (const n of TOPS) { const im = new Image(); im.src = `assets/${n}.png`; im.className = 'L'; $('layers').appendChild(im); layers[n] = im; }
 
 /* ---------- Captions ---------- */
 const CAPS = [
   { a: T.home + 0.5, b: T.home + 2.5, h: 'Mở ra là biết <o>hôm nay làm gì.</o>' },
   { a: T.home + 2.5, b: T.home + 4.3, h: 'Chấm công. <o>Một chạm.</o>' },
-  { a: T.home + 4.3, b: T.ai, h: 'Việc, lịch, tin mới — <o>tự gom về một nơi.</o>' },
+  { a: T.home + 4.3, b: T.role + 0.3, h: 'Việc, lịch, tin mới — <o>tự gom về một nơi.</o>' },
+  { a: T.role + 0.3, b: T.ai, h: 'Mỗi người <o>một trang chủ riêng.</o>' },
   { a: T.ai + 0.1, b: T.ai + 2.7, h: 'Nhấn <kbd>/</kbd> và <o>nói một câu.</o>' },
   { a: T.ai + 2.7, b: T.ai + 5.0, h: 'AI kiểm tra quỹ phép, <o>soi cả lịch họp.</o>' },
   { a: T.ai + 5.0, b: T.ai + 7.6, h: 'Đơn điền sẵn. <o>Lịch trùng báo ngay.</o>' },
-  { a: T.ai + 7.6, b: T.room, h: 'Bạn chỉ cần bấm <o>Xác nhận.</o>' },
+  { a: T.ai + 7.6, b: T.ai + 9.0, h: 'Bạn chỉ cần bấm <o>Xác nhận.</o>' },
+  { a: T.ai + 9.0, b: REQ, h: 'Đơn bay thẳng <o>sang iCheck.</o>' },
+  { a: REQ, b: T.room, h: 'Trạng thái duyệt — <o>theo dõi một nơi.</o>' },
   { a: T.room + 0.3, b: T.room + 2.6, h: 'Cần phòng họp? <o>Thấy ngay phòng trống.</o>' },
   { a: T.room + 2.6, b: T.sw, h: 'Chọn giờ, chọn phòng — <o>xong trong 3 giây.</o>' },
   { a: T.sw + 0.3, b: T.sw + 3.9, h: 'Đổi app nhanh như <o>đổi tab.</o>' },
   { a: T.sw + 3.9, b: T.apps, h: '9 sản phẩm lõi, <o>cách một cú chạm.</o>' },
-  { a: T.apps + 0.2, b: T.apps + 2.7, h: 'Không chỉ là cổng vào. <o>Là cả một hệ sinh thái.</o>' },
-  { a: T.apps + 2.7, b: T.apps + 5.2, h: 'Sản phẩm lõi và công cụ AI <o>do iKamer tự xây.</o>' },
-  { a: T.apps + 5.2, b: T.flow, h: 'Ai cũng có thể <o>đưa app của mình lên.</o>' },
+  { a: T.apps + 0.2, b: T.apps + 2.5, h: 'Không chỉ là cổng vào. <o>Là cả một hệ sinh thái.</o>' },
+  { a: T.apps + 2.5, b: T.apps + 4.7, h: 'Sản phẩm lõi và công cụ AI <o>do iKamer tự xây.</o>' },
+  { a: T.apps + 4.7, b: PUB, h: 'Ai cũng có thể <o>đưa app của mình lên.</o>' },
+  { a: PUB, b: T.apps + 9.0, h: 'Dán link, <o>bấm Đưa lên.</o>' },
+  { a: T.apps + 9.0, b: T.flow, h: 'Cả công ty <o>dùng được ngay.</o>' },
   { a: T.flow + 0.3, b: T.dark, h: 'Văn hoá, gắn kết, đội ngũ — <o>chung một nhà.</o>' },
   { a: T.dark + 2.1, b: T.noel + 0.4, h: 'Và đẹp cả khi <o>tắt đèn.</o>', light: true },
   { a: T.noel + 0.9, b: T.outro - 0.1, h: 'Vào mùa lễ hội? <o>Bật Noel.</o>', light: true },
@@ -207,6 +221,18 @@ for (const c of CAPS) {
   });
   el.innerHTML = html; $('caps').appendChild(el); c.el = el; c.words = [...el.querySelectorAll('.a')];
 }
+
+/* ---------- Context tags: a small pill above the caption naming where we are ---------- */
+const TAGS = [
+  [T.home + 0.5, T.role + 0.4, 'Trang chủ'],
+  [T.role + 0.45, T.role + 1.55, 'Người mới · Ngày 32/60'], [T.role + 1.55, T.role + 2.6, 'Quản lý'], [T.role + 2.6, T.ai, 'Nhân viên'],
+  [T.ai + 0.1, REQ, 'Trợ lý AI'], [REQ, T.room, 'Đề xuất của tôi'],
+  [T.room + 0.3, T.sw, 'Lịch · Phòng họp'], [T.sw + 0.3, T.apps, 'Thanh ứng dụng'], [T.apps + 0.2, T.flow, 'Kho ứng dụng'],
+  [T.dark + 2.1, T.outro - 0.1, 'Giao diện', true],
+].map(([a, b, text, light]) => {
+  const el = document.createElement('div'); el.className = 'tag' + (light ? ' light' : ''); el.innerHTML = '<span>' + text + '</span>';
+  $('caps').appendChild(el); return { a, b, el };
+});
 
 /* ---------- Intro ---------- */
 const CHIPS = [
@@ -268,15 +294,19 @@ const CAM = [
   { t: T.home + 1.3, d: 1.3, ...FULL },
   { t: T.home + 3.0, d: 1.0, s: 1.45, cx: 1020, cy: 150, rx: 0, ry: 0 },          // hero + check-in
   { t: T.home + 5.2, d: 1.0, s: 1.12, cx: 800, cy: 330, rx: 2, ry: 0 },           // tasks + schedule
+  { t: T.role + 0.6, d: 0.6, s: 1.04, cx: 800, cy: 330, rx: 0, ry: 0 },           // role-based Home
   { t: T.ai + 0.9, d: 0.9, s: 1.3, cx: 800, cy: 240, rx: 0, ry: 0 },              // omni bar
   { t: T.ai + 3.4, d: 0.8, s: 1.14, cx: 800, cy: 452, rx: 0, ry: 0 },             // AI modal
   { t: T.ai + 9.0, d: 1.2, s: 1.24, cx: 830, cy: 500, rx: 0, ry: 0 },
+  { t: REQ + 0.9, d: 0.8, s: 1.1, cx: 880, cy: 400, rx: 0, ry: 0 },               // request listed
   { t: T.room + 0.9, d: 0.9, ...FULL, ry: 4 },
   { t: T.room + 2.2, d: 0.9, s: 1.2, cx: 900, cy: 400, rx: 0, ry: 0 },            // booking modal
   { t: T.room + 4.2, d: 1.0, s: 1.42, cx: 900, cy: 510, rx: 0, ry: 0 },           // hour matrix
   { t: T.sw + 0.9, d: 0.9, s: 0.9, cx: 800, cy: 432, rx: 0, ry: 0 },             // app switcher
   { t: T.sw + 4.7, d: 0.7, s: 1.25, cx: 1230, cy: 240, rx: 0, ry: 0 },            // launcher
   { t: T.apps + 0.9, d: 0.9, s: 0.98, cx: 840, cy: 440, rx: 0, ry: 0 },           // Apps Hub
+  { t: T.apps + 6.4, d: 0.9, s: 1.0, cx: 800, cy: 540, rx: 0, ry: 0 },            // closing banner + publish studio
+  { t: T.apps + 9.8, d: 0.7, s: 1.2, cx: 920, cy: 440, rx: 0, ry: 0 },            // the new app in the grid
   { t: T.dark, d: 0, s: 0.86, cx: 800, cy: 450, rx: 0, ry: 0 },
   { t: T.dark + 1.3, d: 0.8, s: 1.3, cx: 1240, cy: 215, rx: 0, ry: 0 },           // theme menu
   { t: T.dark + 3.4, d: 0.9, s: 0.92, cx: 800, cy: 440, rx: 0, ry: 0 },           // dark reveal
@@ -311,14 +341,17 @@ const CUR = [
   { t: T.sw + 3.05, d: 0.4, x: 942, y: 36 },      // iWiki
   { t: T.sw + 4.0, d: 0.7, x: 1521, y: 36 },      // launcher
   { t: T.sw + 5.3, d: 0.8, x: 1380, y: 393 },     // "Khám phá Kho ứng dụng"
+  { t: T.apps + 6.2, d: 0, x: 1100, y: 520 },
+  { t: T.apps + 6.85, d: 0.6, x: 820, y: 720 },   // "Đưa sản phẩm của bạn lên My iKame"
+  { t: T.apps + 8.75, d: 0.7, x: 1125, y: 790 },  // "Đưa lên My iKame"
   { t: T.dark + 0.3, d: 0, x: 1100, y: 420 },
   { t: T.dark + 1.0, d: 0.7, x: 1479, y: 36 },    // theme button
   { t: T.dark + 1.85, d: 0.6, x: 1376, y: 130 },  // "Tối"
   { t: T.noel + 0.75, d: 0.6, x: 1451, y: 130 },  // "Noel"
 ];
 const SW = [1.0, 1.7, 2.4, 3.1].map((d) => T.sw + d);   // topbar pill clicks
-const CLICKS = [T.home + 3.35, T.ai + 2.72, T.ai + 8.65, T.room + 3.05, ...SW, T.sw + 4.1, T.sw + 5.42, T.dark + 1.1, T.dark + 1.9, T.noel + 0.8];
-const CUR_ON = [[T.home + 2.2, T.home + 6.0], [T.ai + 0.2, T.ai + 3.0], [T.ai + 7.6, T.ai + 9.6], [T.room + 1.6, T.apps + 0.5], [T.dark + 0.3, T.noel + 1.9]];
+const CLICKS = [T.home + 3.35, T.ai + 2.72, T.ai + 8.65, T.room + 3.05, ...SW, T.sw + 4.1, T.sw + 5.42, T.apps + 6.9, T.apps + 8.8, T.dark + 1.1, T.dark + 1.9, T.noel + 0.8];
+const CUR_ON = [[T.home + 2.2, T.home + 6.0], [T.ai + 0.2, T.ai + 3.0], [T.ai + 7.6, T.ai + 9.9], [T.room + 1.6, T.apps + 0.5], [T.apps + 6.2, T.apps + 9.5], [T.dark + 0.3, T.noel + 1.9]];
 function curAt(t) {
   let cur = CUR[0];
   for (let i = 1; i < CUR.length; i++) {
@@ -393,7 +426,12 @@ window.renderAt = function (t) {
     // Which screenshot states are visible
     const o = {}; SHOTS.forEach((n) => (o[n] = 0));
     let typeK = 0, scrollOn = 0, scrollY = 0;
-    if (t < T.ai) { o.home = 1; o.checkin = p(t, T.home + 3.4, T.home + 3.6); }
+    if (t < T.ai) {
+      o.home = 1; o.checkin = p(t, T.home + 3.4, T.home + 3.6);
+      // Same Home, three roles: newcomer -> manager -> back to the employee view
+      o['home-new'] = Math.min(p(t, T.role + 0.45, T.role + 0.7), 1 - p(t, T.role + 2.6, T.role + 2.85));
+      o['home-manager'] = Math.min(p(t, T.role + 1.55, T.role + 1.8), 1 - p(t, T.role + 2.6, T.role + 2.85));
+    }
     else if (t < T.room) {
       o.home = 1;
       o['cmd-open'] = p(t, T.ai + 0.65, T.ai + 0.85);
@@ -419,10 +457,15 @@ window.renderAt = function (t) {
       o['noel-home'] = p(t, T.noel + 1.9, T.noel + 2.25);
     }
     SHOTS.forEach((n) => { if (!WIPES.includes(n)) setOp(layers[n], o[n]); });
+    const inAi = t >= T.ai && t < T.room, inApps = t >= T.apps && t < T.dark - 0.5;
+    setOp(layers['ai-sent'], inAi ? p(t, T.ai + 8.8, T.ai + 9.0) : 0);
+    setOp(layers['requests-sent'], inAi ? p(t, REQ, REQ + 0.2) : 0);
+    setOp(layers['apps-publish'], inApps ? p(t, PUB, PUB + 0.2) : 0);
+    setOp(layers['apps-published'], inApps ? p(t, T.apps + 9.0, T.apps + 9.15) : 0);
 
     // Apps Hub scroll: hero -> native products -> business suite -> iKamer-built tools -> "build yours"
     const a0 = T.apps;
-    const appsY = 560 * eio(p(t, a0 + 1.3, a0 + 2.3)) + 730 * eio(p(t, a0 + 2.9, a0 + 3.9)) + 1050 * eio(p(t, a0 + 4.4, a0 + 5.5)) + 1191 * eio(p(t, a0 + 6.0, a0 + 7.2));
+    const appsY = 560 * eio(p(t, a0 + 1.2, a0 + 2.1)) + 730 * eio(p(t, a0 + 2.6, a0 + 3.5)) + 1050 * eio(p(t, a0 + 3.9, a0 + 4.8)) + 1191 * eio(p(t, a0 + 5.2, a0 + 6.2));
     setOp(appsBox, t >= a0 + 0.2 && t < T.dark - 0.5 ? 1 : 0);
     appsInner.style.transform = `translateY(${-appsY}px)`;
 
@@ -453,7 +496,10 @@ window.renderAt = function (t) {
 
     // Highlight ring
     let ring = null;
-    if (t >= T.home + 4.5 && t < T.ai - 0.2) ring = [356, 336, 772, 350, win2(t, T.home + 4.5, T.ai - 0.2)];
+    if (t >= T.home + 4.5 && t < T.role + 0.2) ring = [356, 336, 772, 350, win2(t, T.home + 4.5, T.role + 0.2)];
+    if (t >= T.ai + 9.1 && t < REQ - 0.05) ring = [474, 552, 696, 46, win2(t, T.ai + 9.1, REQ - 0.05, 0.3, 0.15)];
+    if (t >= REQ + 0.5 && t < T.room - 0.1) ring = [367, 347, 605, 81, win2(t, REQ + 0.5, T.room - 0.1, 0.3, 0.15)];
+    if (t >= T.apps + 9.35 && t < T.flow) ring = [738, 336, 362, 236, win2(t, T.apps + 9.35, T.flow + 0.3) * (0.75 + 0.25 * Math.sin(t * 8))];
     if (t >= T.ai + 5.5 && t < T.ai + 7.4) ring = null;
     if (t >= T.room + 4.9 && t < T.sw - 0.2) ring = [926, 500, 84, 38, win2(t, T.room + 4.9, T.sw - 0.2) * (0.7 + 0.3 * Math.sin(t * 9))];
     if (ring) { Object.assign($('ring').style, { left: ring[0] + 'px', top: ring[1] + 'px', width: ring[2] + 'px', height: ring[3] + 'px' }); }
@@ -526,6 +572,13 @@ window.renderAt = function (t) {
   const fc = darkK > 0.5 ? '14,14,16' : '255,246,238';
   $('fade').style.background = `linear-gradient(to bottom, rgba(${fc},0), rgba(${fc},.96) 42%, rgba(${fc},1))`;
   setOp($('fade'), fadeOn ? Math.min(p(t, T.home + 0.3, T.home + 0.9), 1 - p(t, T.outro - 0.3, T.outro)) : 0);
+
+  /* ---------- Context tags ---------- */
+  for (const g of TAGS) {
+    const k = t >= g.a && t < g.b ? win2(t, g.a, g.b, 0.22, 0.16) : 0;
+    g.el.style.display = k > 0 ? 'block' : 'none';
+    if (k > 0) { g.el.style.opacity = k; g.el.style.transform = `translateY(${(1 - eo(p(t, g.a, g.a + 0.3))) * 14}px)`; }
+  }
 
   /* ---------- Captions ---------- */
   for (const c of CAPS) {
