@@ -1,4 +1,2 @@
 node_modules/
 out/
-# master's video, used as footage; recreate with `npm run footage`
-assets/footage/

@@ -1,12 +1,13 @@
-// Captures the extra app states used by the switcher / Apps Hub / theme scenes (dev server must run on :5175).
+// Captures the extra app states used by the switcher / Apps Hub / theme scenes (source: the deployed product, override with SHOWCASE_URL).
 import { chromium } from 'playwright-core';
 const b = await chromium.launch({ channel: 'msedge' });
 const ctx = await b.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 });
 const p = await ctx.newPage();
-const U = 'http://localhost:5175';
+await p.clock.setFixedTime(new Date('2026-11-27T08:12:00'));
+const U = process.env.SHOWCASE_URL || 'https://my-ikame-v2.vercel.app';
 const shot = (n, o = {}) => p.screenshot({ path: `assets/${n}.png`, ...o });
 const go = async (r, w = 1000) => {
-  await p.goto(U + r, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(w);
+  await p.goto(U + r, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(w);
   if (await p.locator('vite-error-overlay').count()) throw new Error('Vite error overlay on ' + r);
 };
 const box = async (loc) => { const r = await loc.boundingBox(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; };

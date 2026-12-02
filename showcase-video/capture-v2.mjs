@@ -1,13 +1,14 @@
 // Captures the publish-your-app studio and the freshly published app in the Apps Hub grid.
-// Dev server must run on :5175. Usage: node capture-v2.mjs
+// source: the deployed product, override with SHOWCASE_URL. Usage: node capture-v2.mjs
 import { chromium } from 'playwright-core';
 const b = await chromium.launch({ channel: 'msedge' });
 const ctx = await b.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 });
 const p = await ctx.newPage();
-const U = 'http://localhost:5175';
+await p.clock.setFixedTime(new Date('2026-11-27T08:12:00'));
+const U = process.env.SHOWCASE_URL || 'https://my-ikame-v2.vercel.app';
 const shot = (n) => p.screenshot({ path: `assets/${n}.png` });
 const go = async (r, w = 1000) => {
-  await p.goto(U + r, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(w);
+  await p.goto(U + r, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(w);
   if (await p.locator('vite-error-overlay').count()) throw new Error('Vite error overlay on ' + r);
 };
 const box = async (loc) => { const r = await loc.boundingBox(); return r && [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; };
@@ -25,7 +26,6 @@ meta.publishCta = await box(cta);
 await cta.click(); await p.waitForTimeout(700);
 const form = p.locator('#custom-app-form');
 meta.fields = await form.locator('input, textarea').evaluateAll((els) => els.map((e) => [e.tagName, e.type, e.placeholder, e.value]));
-await shot('apps-publish-empty');
 const texts = form.locator('input[type=text], input:not([type]), input[type=url]');
 await texts.nth(0).fill('iLunch · Đặt cơm trưa');
 await texts.nth(1).fill('https://ilunch.ikame.vn');

@@ -1,9 +1,10 @@
 // Captures the "Thông tin chung" screens for the sideways card flow: About iKame, a product detail page, the usage guide.
-// Dev server must run on :5175. Usage: node capture-info.mjs
+// source: the deployed product, override with SHOWCASE_URL. Usage: node capture-info.mjs
 import { chromium } from 'playwright-core';
 const b = await chromium.launch({ channel: 'msedge' });
 const p = await (await b.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 })).newPage();
-const U = 'http://localhost:5175';
+await p.clock.setFixedTime(new Date('2026-11-27T08:12:00'));
+const U = process.env.SHOWCASE_URL || 'https://my-ikame-v2.vercel.app';
 const go = async (r) => {
   await p.goto(U + r, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(2200);  // not networkidle: /support streams a video
   if (await p.locator('vite-error-overlay').count()) throw new Error('Vite error overlay on ' + r);

@@ -2,7 +2,8 @@
 import { chromium } from 'playwright-core';
 const b = await chromium.launch({ channel: 'msedge' });
 const p = await (await b.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 })).newPage();
-await p.goto('http://localhost:5175/apps', { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(1500);
+await p.clock.setFixedTime(new Date('2026-11-27T08:12:00'));
+await p.goto((process.env.SHOWCASE_URL || 'https://my-ikame-v2.vercel.app') + '/apps', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(1500);
 if (await p.locator('vite-error-overlay').count()) throw new Error('Vite error overlay');
 await p.addStyleTag({ content: '[aria-label^="Mở Trợ lý AI"]{display:none!important} html{scroll-behavior:auto!important}' });
 const max = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
