@@ -1,0 +1,22 @@
+[
+  {"id": "01-tabs", "at": 0.3, "end": 3.7, "text": "Mỗi sáng… lại mở từng công cụ một?"},
+  {"id": "02-brand", "at": 4.1, "end": 8.2, "text": "Đủ rồi! Tất cả về một nơi: My iKame!", "say": "Đủ rồi! Tất cả về một nơi: Mai Ai-kêm!"},
+  {"id": "03-home", "at": 8.6, "end": 14.3, "text": "Mở ra là biết ngay hôm nay làm gì! Chấm công? Một chạm!"},
+  {"id": "04-role", "at": 14.6, "end": 16.5, "text": "Mỗi người, một trải nghiệm riêng!"},
+  {"id": "05-new", "at": 16.7, "end": 18.8, "text": "Người mới? Có lộ trình sáu mươi ngày!"},
+  {"id": "06-staff", "at": 18.9, "end": 21.0, "text": "Nhân viên? Cả ngày gói trong một trang!"},
+  {"id": "07-manager", "at": 21.1, "end": 23.3, "text": "Quản lý? Thấy ngay điều đội ngũ cần!"},
+  {"id": "08-ask", "at": 23.6, "end": 26.3, "text": "Ngại điền form? Cứ nói với AI!", "say": "Ngại điền phom? Cứ nói với ây ai!"},
+  {"id": "09-check", "at": 26.7, "end": 30.4, "text": "AI tự kiểm tra quỹ phép, soi lịch họp, soạn sẵn đơn luôn!", "say": "Ây ai tự kiểm tra quỹ phép, soi lịch họp, soạn sẵn đơn luôn!"},
+  {"id": "10-approve", "at": 30.8, "end": 32.8, "text": "Bạn chỉ cần… duyệt!"},
+  {"id": "11-sent", "at": 33.1, "end": 35.4, "text": "Xong! Đơn đã nằm trong iCheck.", "say": "Xong! Đơn đã nằm trong Ai-chếch."},
+  {"id": "12-room", "at": 35.9, "end": 40.6, "text": "Cần phòng họp? Thấy ngay phòng trống, đặt xong trong ba giây!"},
+  {"id": "13-switch", "at": 41.2, "end": 46.2, "text": "Đổi ứng dụng nhanh như đổi tab! Chín sản phẩm lõi, chỉ cách một cú chạm.", "say": "Đổi ứng dụng nhanh như đổi tép! Chín sản phẩm lõi, chỉ cách một cú chạm."},
+  {"id": "14-hub", "at": 46.8, "end": 53.0, "text": "Và không chỉ là cổng vào đâu nhé! Đây là cả một hệ sinh thái, do chính iKamer tự xây!", "say": "Và không chỉ là cổng vào đâu nhé! Đây là cả một hệ sinh thái, do chính Ai-kêm-mơ tự xây!"},
+  {"id": "15-publish", "at": 53.3, "end": 57.6, "text": "Có công cụ hay? Đưa lên ngay, cả công ty cùng dùng!"},
+  {"id": "16-kit", "at": 58.2, "end": 65.4, "text": "Muốn tích hợp sâu hơn? Đã có iKame App Kit: bộ tiêu chuẩn đóng gói sẵn từ team Platform!", "say": "Muốn tích hợp sâu hơn? Đã có Ai-kêm Áp Kít: bộ tiêu chuẩn đóng gói sẵn từ tim Plát-phom!"},
+  {"id": "17-info", "at": 66.2, "end": 73.4, "text": "Cần tra cứu? Mọi thứ có sẵn: về iKame, từng sản phẩm, hướng dẫn từng bước!", "say": "Cần tra cứu? Mọi thứ có sẵn: về Ai-kêm, từng sản phẩm, hướng dẫn từng bước!"},
+  {"id": "18-dark", "at": 75.5, "end": 77.9, "text": "Đẹp cả khi tắt đèn."},
+  {"id": "19-noel", "at": 78.9, "end": 82.4, "text": "Mùa lễ hội? Bật Noel lên nào!", "say": "Mùa lễ hội? Bật Nô-en lên nào!"},
+  {"id": "20-outro", "at": 83.6, "end": 87.9, "text": "My iKame! Nền tảng cho hành trình trọn vẹn của bạn tại iKame!", "say": "Mai Ai-kêm! Nền tảng cho hành trình trọn vẹn của bạn tại Ai-kêm!"}
+]
