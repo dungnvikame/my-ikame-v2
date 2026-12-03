@@ -57,6 +57,7 @@ import {
 import ikameLogo from '../assets/ikame-logo.png';
 import ikameMascot from '../assets/ikame-mascot.png';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 import {
   CustomAppGlyph,
   OFFICIAL_WORKSPACE_APPS,
@@ -110,6 +111,7 @@ export function detectSubApp(pathname: string): SubAppId {
 }
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user: authUser, signOut } = useAuth();
   const {
     theme,
     setTheme,
@@ -1209,6 +1211,25 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 className="popover-menu"
                 style={{ top: 'auto', bottom: 'calc(100% + 6px)', left: 0, right: 0, padding: 8 }}
               >
+                {authUser && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 7,
+                      padding: '6px 10px 8px',
+                      marginBottom: 4,
+                      borderBottom: '1px solid var(--border-subtle)',
+                      fontSize: 11.5,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <ShieldCheck size={13} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {authUser.email}
+                    </span>
+                  </div>
+                )}
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-tertiary)', padding: '4px 10px 6px', textTransform: 'uppercase' }}>
                   Đổi vai trò (Demo)
                 </div>
@@ -1257,10 +1278,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     style={{ flex: 1 }}
                     onClick={() => {
                       setLensMenuOpen(false);
-                      setSsoLocked(true);
+                      void signOut();
                     }}
                   >
-                    <LogOut size={13} /> SSO
+                    <LogOut size={13} /> Đăng xuất
                   </button>
                 </div>
               </div>
