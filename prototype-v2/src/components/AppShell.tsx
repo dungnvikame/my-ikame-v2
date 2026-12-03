@@ -455,10 +455,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {
         items: [
           {
+            to: '/support',
             label: 'Hỗ trợ & Cẩm nang',
             icon: LifeBuoy,
             children: [
-              { to: '/support', label: 'Tổng quan', icon: LifeBuoy, end: true },
+              { to: '/support/overview', label: 'Tổng quan', icon: LifeBuoy },
               { to: '/support/about', label: 'Về iKame', icon: Building2 },
               { to: '/support/goals', label: 'Mục tiêu', icon: Target },
               ...(phaseFlags.hasIWiki
@@ -1258,36 +1259,44 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 {sec.items.map((item) => {
                   const Icon = item.icon;
                   if (item.children && item.children.length > 0) {
-                    const isChildActive = location.pathname.startsWith('/support');
+                    const isHubActive = location.pathname === '/support';
+                    const isAnySupportActive = location.pathname.startsWith('/support');
                     return (
                       <div key={item.label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <button
-                          type="button"
-                          className={`g-nav-item ${isChildActive && !supportMenuOpen ? 'active' : ''}`}
-                          onClick={() => {
-                            if (sidebarCollapsed) {
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                          <button
+                            type="button"
+                            className={`g-nav-item ${isHubActive || (isAnySupportActive && !supportMenuOpen) ? 'active' : ''}`}
+                            style={{ flex: 1, minWidth: 0 }}
+                            onClick={() => {
                               navigate('/support');
-                            } else {
-                              setSupportMenuOpen((v) => !v);
-                            }
-                          }}
-                          aria-expanded={supportMenuOpen}
-                          title={sidebarCollapsed ? item.label : undefined}
-                        >
-                          <Icon size={18} style={{ flexShrink: 0 }} />
-                          {!sidebarCollapsed && (
-                            <>
+                              if (!sidebarCollapsed) {
+                                setSupportMenuOpen(true);
+                              }
+                            }}
+                            title={sidebarCollapsed ? item.label : undefined}
+                          >
+                            <Icon size={18} style={{ flexShrink: 0 }} />
+                            {!sidebarCollapsed && (
                               <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                 {item.label}
                               </span>
-                              {supportMenuOpen ? (
-                                <ChevronDown size={15} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
-                              ) : (
-                                <ChevronRight size={15} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
-                              )}
-                            </>
+                            )}
+                          </button>
+
+                          {!sidebarCollapsed && (
+                            <button
+                              type="button"
+                              className="btn-icon"
+                              style={{ width: 28, height: 28, flexShrink: 0, color: 'var(--text-tertiary)' }}
+                              aria-label={supportMenuOpen ? 'Thu gọn danh mục Hỗ trợ' : 'Mở rộng danh mục Hỗ trợ'}
+                              aria-expanded={supportMenuOpen}
+                              onClick={() => setSupportMenuOpen((v) => !v)}
+                            >
+                              {supportMenuOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                            </button>
                           )}
-                        </button>
+                        </div>
 
                         {!sidebarCollapsed && supportMenuOpen && (
                           <div

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
@@ -16,110 +16,71 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import ikameMascot from '../assets/ikame-mascot.png';
 import { FEED_MEDIA } from '../lib/feedMedia';
+import { useApp } from '../context/AppContext';
+import { SupportTopicShell, type TopicSectionDef } from './SupportTopicShell';
 
 const LEARNING_STATS = [
-  { value: '30–100%', label: 'Tài trợ học phí', sub: 'Khoá học ngoài theo IDP' },
-  { value: '5.000.000đ', label: 'Quà Learning Pioneer', sub: 'Mốc 200đ · 120đ = 500k' },
-  { value: '30%', label: 'Thực hành trực tiếp', sub: 'Learn & Share Làm chủ AI' },
-  { value: '4 phần', label: 'Orientation & Unlocked', sub: 'Hội nhập chuẩn cho Newbie' },
+  { value: 'IDP', label: 'Lộ trình học cá nhân', sub: 'Gắn nhóm Grow Yourself trên iGoal' },
+  { value: '30–100%', label: 'Tài trợ học phí', sub: 'Khóa chuyên môn bên ngoài' },
+  { value: '5.000.000đ', label: 'Thưởng Learning Pioneer', sub: 'Mốc 200đ · Mốc 120đ = 500k' },
+  { value: '4 phần', label: 'Orientation người mới', sub: 'Hội nhập bài bản 60 ngày đầu' },
 ];
 
-const LEARNING_PROGRAMS = [
+const IDP_PATH_STEPS = [
   {
-    id: 'learn-share',
-    label: 'Learn & Share AI',
-    tag: '09 & 11/12/2026 · Offline',
-    title: 'Learn & Share 2026 – Làm chủ AI: Từ tư duy đến thực chiến',
-    desc: 'Hai buổi sáng thực chiến (09:30–12:00 tại Peak View) cùng chuyên gia AI team Tech — mang laptop thực hành ngay trên bài toán công việc hằng ngày.',
-    bullets: [
-      'Nội dung: AI Mindset, Claude Project, xây dựng Skill & kết nối Connector',
-      '30% thời lượng thực hành live áp dụng được ngay chiều cùng ngày',
-      'Tham gia & chia sẻ case study được cộng điểm Learning Pioneer 2026',
-    ],
-    image: FEED_MEDIA.aiWorkshop,
-    caption: 'Learn & Share 2026 · Không khí thực hành AI sôi nổi cùng chuyên gia team Tech tại Peak View',
-    ctaLabel: 'Xem lịch & Đăng ký sự kiện',
-    to: '/icom/events/ev-yearend-2026',
+    num: '01',
+    title: '60 ngày đầu: Hoàn thành Orientation 4 phần + Quiz',
+    desc: 'Mọi nhân sự mới đều được học 4 chuyên đề chuẩn: Tổng quan Công ty · Chế độ Đãi ngộ · Quy trình & Công cụ · Văn hóa iKame, cùng buổi kết nối iKame Unlocked.',
   },
   {
-    id: 'pioneer',
-    label: 'Learning Pioneer',
-    tag: 'Tích điểm cả năm',
-    title: 'Learning Pioneer 2026 — Vinh danh người lan toả tri thức',
-    desc: 'Mọi hoạt động training, sharing, làm Mentor/Buddy hay đúc kết bài viết chuẩn lên iWiki đều được ghi nhận minh bạch trên Learning Board.',
-    bullets: [
-      'Đạt 120 điểm: Nhận phần quà tri ân trị giá 500.000đ',
-      'Đạt 200 điểm: Nhận phần quà vinh danh trị giá 5.000.000đ',
-      'Được tôn vinh trang trọng trước toàn công ty tại sân khấu Mentor’s Day',
-    ],
-    image: FEED_MEDIA.learningPioneer,
-    caption: 'Các gương mặt Learning Pioneer tiêu biểu được vinh danh trên sân khấu tầng 9 Peak View',
-    ctaLabel: 'Xem thể lệ Learning Pioneer',
-    to: '/iwiki?article=w-idp-career',
+    num: '02',
+    title: 'Lập kế hoạch phát triển cá nhân (IDP) theo kỳ 6 tháng',
+    desc: 'Trong bản My EKS (nhóm Grow Yourself trên iGoal), bạn cùng Quản lý xác định 1–2 kỹ năng hoặc vai trò muốn nâng tầm trong 6 tháng tới.',
   },
   {
-    id: 'tuition',
-    label: 'Tài trợ học phí',
-    tag: 'Hỗ trợ 30% – 100%',
-    title: 'Chính sách tài trợ 30%–100% học phí khoá học bên ngoài',
-    desc: 'iKame đồng hành đầu tư chuyên môn dài hạn cho CBNV chính thức khi khoá học phù hợp kế hoạch phát triển cá nhân (IDP) hoặc nhu cầu năng lực của đơn vị.',
-    bullets: [
-      'Đối tượng: CBNV đã hoàn thành thử việc tại iKame',
-      'Quy trình xét duyệt 3 cấp: Quản lý trực tiếp → GĐ Khối/Đơn vị → CHRO',
-      'Đầu mối tư vấn & nộp hồ sơ: Trang Đinh (trangdth@ikameglobal.com)',
-    ],
-    image: FEED_MEDIA.peakviewCollab,
-    caption: 'Đội ngũ iKamers trao đổi định hướng phát triển chuyên môn & IDP cùng đồng đội',
-    ctaLabel: 'Xem chi tiết Chính sách Đào tạo',
-    to: '/iwiki?article=w-mobility',
-  },
-  {
-    id: 'mentors',
-    label: 'Mentor’s Day',
-    tag: 'Văn hoá dẫn đường',
-    title: 'Mentor’s Day, Orientation 4 phần & iKame Unlocked',
-    desc: 'Từ ngày đầu gia nhập luôn có Buddy & Mentor đồng hành qua khoá Orientation 4 phần, buổi kết nối iKame Unlocked và lễ tri ân Mentor’s Day hằng năm.',
-    bullets: [
-      'Orientation 4 phần + Quiz: Công ty · Đãi ngộ · Quy trình · Văn hoá',
-      'Mentor’s Day 20/11 tại sân khấu tầng 9 Peak View tri ân Mentor & Trainer',
-      'Nuôi dưỡng vòng tròn Grow Yourself – Grow Your Team – Grow iKame',
-    ],
-    image: FEED_MEDIA.mentorsStage,
-    caption: 'Khoảnh khắc tri ân những người dẫn đường tận tâm tại sân khấu tầng 9 Peak View',
-    ctaLabel: 'Xem lại album Mentor’s Day 2026',
-    to: '/icom/events/ev-autumn-run',
+    num: '03',
+    title: 'Học đa kênh: Nội bộ · Thực chiến · Khóa ngoài',
+    desc: 'Kết hợp tham gia Learn & Share nội bộ, thực hành dự án cùng Mentor và đăng ký khóa học chuyên sâu bên ngoài với mức tài trợ 30%–100% học phí.',
   },
 ];
 
 const TUITION_STEPS = [
-  { num: '01', title: 'Đề xuất theo IDP', desc: 'Chọn khoá học gắn mục tiêu Grow Yourself & gửi Quản lý trực tiếp.' },
-  { num: '02', title: 'GĐ Khối / Đơn vị', desc: 'Đánh giá mức độ phù hợp nhu cầu năng lực đơn vị & mức hỗ trợ 30%–100%.' },
-  { num: '03', title: 'CHRO phê duyệt', desc: 'Hoàn tất duyệt tài trợ cùng L&D và áp dụng chia sẻ lại cho đội ngũ.' },
+  { num: '01', title: 'Chọn khóa học gắn với IDP & Đề xuất', desc: 'Chọn khóa học phù hợp mục tiêu Grow Yourself của bạn hoặc yêu cầu công việc, gửi đề xuất tới Quản lý trực tiếp.' },
+  { num: '02', title: 'Giám đốc Khối / Đơn vị xem xét', desc: 'Đánh giá mức độ thiết thực với năng lực đội ngũ và đề xuất mức tài trợ cụ thể từ 30% đến 100% học phí.' },
+  { num: '03', title: 'CHRO phê duyệt & Áp dụng chia sẻ', desc: 'L&D hoàn tất thủ tục tài trợ. Sau khóa học, bạn áp dụng vào công việc và chia sẻ lại bài học cho đội ngũ (được cộng điểm Learning Pioneer).' },
+];
+
+const PIONEER_ACTIVITIES = [
+  { title: 'Làm diễn giả / Trainer nội bộ', desc: 'Đứng lớp đào tạo chuyên môn hoặc chia sẻ case study tại các buổi Learn & Share, Talkshow.' },
+  { title: 'Làm Mentor / Buddy cho đồng nghiệp', desc: 'Dẫn dắt nhân sự mới trong 60 ngày thử việc hoặc kèm cặp kỹ năng chuyên sâu cho thành viên trong team.' },
+  { title: 'Đúc kết bài viết chuẩn lên iWiki', desc: 'Viết tài liệu hướng dẫn, playbook sản phẩm hoặc bài học sau dự án (post-mortem) để cả công ty cùng học hỏi.' },
 ];
 
 const COMMUNITY_LINKS = [
   {
     icon: Code2,
-    title: 'AI & Vibe Coding Guild',
-    sub: 'Cộng đồng Builders chia sẻ prompt thực chiến & xây mini-app đưa lên My iKame.',
-    cta: 'Tham gia CLB AI',
+    title: 'CLB AI & Vibe Coding Guild',
+    sub: 'Cộng đồng thực hành prompt, chia sẻ kinh nghiệm làm việc cùng AI và xây mini-app nội bộ.',
+    cta: 'Xem CLB AI',
     to: '/icom/clubs/club-ai',
-  },
-  {
-    icon: BookOpen,
-    title: 'Cẩm nang Learning Pioneer',
-    sub: 'Cách tính điểm training, sharing, mentoring & viết bài iWiki chuẩn.',
-    cta: 'Đọc trên iWiki',
-    to: '/iwiki?article=w-idp-career',
+    requiresComOps: true,
   },
   {
     icon: Calendar,
-    title: 'Lịch Sự kiện & Workshop',
-    sub: 'Đăng ký 1 chạm các buổi Learn & Share, Talkshow và thêm thẳng vào Google Calendar.',
+    title: 'Lịch Learn & Share & Workshop',
+    sub: 'Xem lịch đào tạo sắp tới, đăng ký 1 chạm và tự động thêm vào Google Calendar.',
     cta: 'Mở Hub Sự kiện',
     to: '/icom/events',
+    requiresComOps: false,
+  },
+  {
+    icon: BookOpen,
+    title: 'Cẩm nang L&D trên iWiki',
+    sub: 'Thể lệ chi tiết bảng tính điểm Learning Pioneer và văn bản Chính sách Đào tạo.',
+    cta: 'Đọc trên iWiki',
+    to: '/iwiki?article=w-idp-career',
+    requiresComOps: false,
   },
 ];
 
@@ -129,21 +90,22 @@ const LEARNING_AI_PROMPTS = [
     prompt: 'Sắp tới công ty có chương trình đào tạo AI nào không?',
   },
   {
-    label: 'Điều kiện tài trợ 30%–100% học phí khoá ngoài',
+    label: 'Điều kiện tài trợ 30%–100% học phí khóa ngoài',
     prompt: 'Chính sách tài trợ học phí khóa bên ngoài của iKame thế nào?',
   },
   {
-    label: 'Mốc điểm thưởng Learning Pioneer 2026',
+    label: 'Mốc điểm thưởng Learning Pioneer 2026 là bao nhiêu?',
     prompt: 'Mốc điểm thưởng Learning Pioneer 2026 là bao nhiêu?',
   },
 ];
 
-export const LearningTopicView: React.FC = () => {
-  const navigate = useNavigate();
-  const [activeProgIdx, setActiveProgIdx] = useState(0);
-  const [zoomedPhoto, setZoomedPhoto] = useState<{ src: string; caption: string } | null>(null);
+interface LearningTopicViewProps {
+  sectionId?: string;
+}
 
-  const activeProg = LEARNING_PROGRAMS[activeProgIdx];
+export const LearningTopicView: React.FC<LearningTopicViewProps> = ({ sectionId }) => {
+  const { phaseFlags } = useApp();
+  const [zoomedPhoto, setZoomedPhoto] = useState<{ src: string; caption: string } | null>(null);
 
   useEffect(() => {
     if (!zoomedPhoto) return;
@@ -154,249 +116,370 @@ export const LearningTopicView: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [zoomedPhoto]);
 
-  return (
-    <div className="abx-wrap">
-      {/* 1. Editorial Hero + Monumental Open Scale Strip */}
-      <section className="abx-hero">
-        <div className="abx-hero-top">
-          <span className="abx-eyebrow">
-            <GraduationCap size={15} style={{ color: 'var(--ikame-orange)' }} />
-            <span>Grow Everyday · Học tập &amp; Phát triển tại iKame</span>
-          </span>
+  const sections: TopicSectionDef[] = [
+    {
+      id: 'overview-idp',
+      group: '1. Lộ trình học tập & Chương trình nội bộ',
+      groupDesc: 'Hiểu cách bạn lập kế hoạch phát triển bản thân, tham gia hội nhập người mới và học từ đồng đội.',
+      eyebrow: 'Lộ trình phát triển cá nhân',
+      title: 'Học tập tại iKame & Kế hoạch phát triển (IDP)',
+      desc: 'Cách gắn mục tiêu học tập (IDP) vào nhóm Grow Yourself trên iGoal và lộ trình Orientation 4 phần cho người mới.',
+      icon: GraduationCap,
+      meta: 'Nên đọc đầu tiên',
+      renderDetail: () => (
+        <div className="sup-detail-stack">
+          <article className="sup-info-panel warm">
+            <span className="abx-chip accent" style={{ alignSelf: 'flex-start' }}>Triết lý Grow Everyday</span>
+            <h3 className="sup-panel-title">IDP là gì và liên kết thế nào với công việc hằng ngày?</h3>
+            <p className="sup-panel-desc">
+              <strong>IDP</strong> (<em>Individual Development Plan</em> — Kế hoạch phát triển cá nhân) là cam kết phát triển năng lực giữa bạn và Quản lý trong mỗi kỳ 6 tháng. Tại iKame, IDP không nằm trên giấy riêng mà được đưa thẳng vào mục <strong>Grow Yourself</strong> trong bản My EKS trên iGoal để bạn luôn có thời gian và nguồn lực đầu tư cho sự trưởng thành của chính mình.
+            </p>
+          </article>
 
-          <h1 className="abx-hero-title">
-            Học mỗi ngày để nâng tầm.
-            <br />
-            <span className="abx-accent">Chia sẻ để nhân rộng giá trị.</span>
-          </h1>
+          <div className="sup-timeline-list">
+            {IDP_PATH_STEPS.map((st) => (
+              <article key={st.num} className="sup-timeline-item">
+                <div className="sup-timeline-badge tabular">{st.num}</div>
+                <div className="sup-timeline-body">
+                  <h3 className="sup-timeline-title">{st.title}</h3>
+                  <p className="sup-timeline-desc">{st.desc}</p>
+                </div>
+              </article>
+            ))}
+          </div>
 
-          <p className="abx-hero-lead">
-            Từ chuỗi thực chiến <strong>Learn &amp; Share Làm chủ AI</strong>, ghi nhận <strong>Learning Pioneer</strong> đến tài trợ <strong>30%–100% học phí</strong> — mọi bước trưởng thành của bạn đều có iKame đồng hành.
-          </p>
-
-          <div className="abx-center-actions" style={{ marginTop: 4 }}>
-            <Link to="/icom/events" className="gp-btn-primary">
-              Xem lịch Learn &amp; Share &amp; Sự kiện <ArrowRight size={15} />
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link to="/igoal/my-eks" className="gp-btn-primary">
+              Cập nhật Grow Yourself trên iGoal <ArrowRight size={14} />
             </Link>
-            <button
-              type="button"
-              className="gp-btn-outline"
-              onClick={() => navigate(`/assistant?prompt=${encodeURIComponent('Chính sách tài trợ học phí và chương trình Learning Pioneer của iKame ra sao?')}`)}
-            >
-              <Sparkles size={14} style={{ color: 'var(--ikame-orange)' }} /> Hỏi AI về tài trợ học phí
-            </button>
+            {phaseFlags.hasOnboarding && (
+              <Link to="/onboarding" className="gp-btn-outline">
+                Xem Hành trình 60 ngày Newbie
+              </Link>
+            )}
           </div>
         </div>
-
-        <figure
-          className="abx-hero-stage"
-          onClick={() =>
-            setZoomedPhoto({
-              src: FEED_MEDIA.aiWorkshop,
-              caption: 'Learn & Share 2026 – Làm chủ AI: Từ tư duy đến thực chiến tại Peak View',
-            })
-          }
-        >
-          <img
-            src={FEED_MEDIA.aiWorkshop}
-            alt="iKamers mặc đồng phục iKame tham gia chuỗi Learn & Share Làm chủ AI tại Peak View"
-            decoding="async"
-          />
-          <span className="abx-photo-pill">
-            <Sparkles size={12} /> Learn &amp; Share 2026 · Làm chủ AI (09 &amp; 11/12)
-          </span>
-          <span className="abx-zoom-badge" aria-hidden="true">
-            <Maximize2 size={14} />
-          </span>
-        </figure>
-
-        <div className="abx-stats-strip" aria-label="Dấu ấn học tập tại iKame">
-          {LEARNING_STATS.map((st) => (
-            <div key={st.label} className="abx-stat-item">
-              <div className="abx-stat-num tabular">{st.value}</div>
-              <div className="abx-stat-label">{st.label}</div>
-              <div className="abx-stat-sub">{st.sub}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 2. Interactive 4 Programs Explorer */}
-      <section className="abx-section">
-        <div className="abx-head center">
-          <span className="abx-kicker">4 Trụ cột Học tập Thực chiến 2026</span>
-          <h2 className="abx-heading">Học từ chuyên gia nội bộ, đồng đội và thế giới bên ngoài</h2>
-          <p className="abx-sub">
-            Không dừng ở lớp học lý thuyết — mọi chương trình tại iKame đều gắn liền thực hành công việc, dự án thực tế và văn hoá sẻ chia tri thức.
-          </p>
-        </div>
-
-        <div className="abx-decade-rail" role="tablist" aria-label="4 chương trình học tập tại iKame">
-          {LEARNING_PROGRAMS.map((prog, idx) => (
-            <button
-              key={prog.id}
-              type="button"
-              role="tab"
-              aria-selected={activeProgIdx === idx}
-              className={`abx-decade-tab ${activeProgIdx === idx ? 'active' : ''}`}
-              onClick={() => setActiveProgIdx(idx)}
-            >
-              <span className="abx-decade-year">{prog.label}</span>
-              <span className="abx-decade-short">{prog.tag}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="abx-decade-stage" role="tabpanel">
-          <div className="abx-decade-copy">
-            <span className="abx-floor-tag">
-              <Award size={13} /> {activeProg.tag}
-            </span>
-            <h3 className="abx-decade-title">{activeProg.title}</h3>
-            <p className="abx-decade-desc">{activeProg.desc}</p>
-            <ul className="abx-check-list">
-              {activeProg.bullets.map((b) => (
-                <li key={b}>
+      ),
+    },
+    {
+      id: 'learn-share',
+      group: '1. Lộ trình học tập & Chương trình nội bộ',
+      eyebrow: 'Đào tạo thực chiến từ chuyên gia nội bộ',
+      title: 'Chuỗi Learn & Share & Cộng đồng thực hành',
+      desc: 'Tham gia chuỗi Learn & Share Làm chủ AI (30% thực hành trực tiếp trên laptop) và kết nối qua CLB, Workshop.',
+      icon: Sparkles,
+      meta: '30% thực hành live',
+      renderDetail: () => (
+        <div className="sup-detail-stack">
+          <div className="abx-decade-stage">
+            <div className="abx-decade-copy">
+              <span className="abx-floor-tag">
+                <Award size={13} /> 09 &amp; 11/12/2026 · Offline tại Peak View
+              </span>
+              <h3 className="abx-decade-title">Learn &amp; Share 2026 – Làm chủ AI: Từ tư duy đến thực chiến</h3>
+              <p className="abx-decade-desc">
+                Hai buổi sáng thực chiến (09:30–12:00) do các chuyên gia AI team Tech trực tiếp dẫn dắt — bạn mang laptop thực hành ngay trên chính bài toán công việc hằng ngày của mình.
+              </p>
+              <ul className="abx-check-list">
+                <li>
                   <CheckCircle2 size={14} style={{ color: 'var(--ikame-orange)', flexShrink: 0, marginTop: 2 }} />
-                  <span>{b}</span>
+                  <span>Nội dung trọng tâm: Tư duy AI (AI Mindset), Claude Project, xây dựng Skill &amp; kết nối công cụ.</span>
                 </li>
-              ))}
-            </ul>
-            <div style={{ marginTop: 6 }}>
-              <Link to={activeProg.to} className="gp-btn-primary">
-                {activeProg.ctaLabel} <ArrowRight size={14} />
+                <li>
+                  <CheckCircle2 size={14} style={{ color: 'var(--ikame-orange)', flexShrink: 0, marginTop: 2 }} />
+                  <span>30% thời lượng là thực hành trực tiếp — áp dụng được ngay vào buổi chiều cùng ngày.</span>
+                </li>
+                <li>
+                  <CheckCircle2 size={14} style={{ color: 'var(--ikame-orange)', flexShrink: 0, marginTop: 2 }} />
+                  <span>Chia sẻ lại case study áp dụng thành công sẽ được cộng điểm Learning Pioneer 2026.</span>
+                </li>
+              </ul>
+              <div style={{ marginTop: 6 }}>
+                <Link to="/icom/events/ev-yearend-2026" className="gp-btn-primary">
+                  Xem lịch &amp; Đăng ký tham gia <ArrowRight size={14} />
+                </Link>
+              </div>
+            </div>
+
+            <figure
+              className="abx-decade-photo"
+              onClick={() =>
+                setZoomedPhoto({
+                  src: FEED_MEDIA.aiWorkshop,
+                  caption: 'Learn & Share 2026 · Không khí thực hành AI sôi nổi cùng chuyên gia team Tech tại Peak View',
+                })
+              }
+            >
+              <img src={FEED_MEDIA.aiWorkshop} alt="Learn & Share 2026 Làm chủ AI tại Peak View" loading="lazy" decoding="async" />
+              <span className="abx-zoom-badge" aria-hidden="true">
+                <Maximize2 size={14} />
+              </span>
+            </figure>
+          </div>
+
+          <div className="abx-micro-pillars">
+            {COMMUNITY_LINKS.map((item) => {
+              const Icon = item.icon;
+              const targetTo = item.requiresComOps && !phaseFlags.hasComOps ? '/icom/events' : item.to;
+              return (
+                <div key={item.title} className="abx-micro-card">
+                  <span className="abx-micro-ic">
+                    <Icon size={17} />
+                  </span>
+                  <div className="abx-micro-body">
+                    <div className="abx-micro-title">{item.title}</div>
+                    <div className="abx-micro-sub">{item.sub}</div>
+                    <Link to={targetTo} className="abx-micro-link">
+                      {item.cta} <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'mentoring',
+      group: '1. Lộ trình học tập & Chương trình nội bộ',
+      eyebrow: 'Văn hóa dẫn đường',
+      title: 'Buddy, Mentor & Ngày hội Mentor’s Day',
+      desc: 'Cách người mới luôn có Buddy/Mentor đồng hành trong 60 ngày đầu và truyền thống tri ân người dẫn đường 20/11.',
+      icon: Heart,
+      meta: 'Đồng hành 1:1',
+      renderDetail: () => (
+        <div className="sup-detail-stack">
+          <div className="abx-decade-stage">
+            <div className="abx-decade-copy">
+              <span className="abx-floor-tag">
+                <Users size={13} /> Văn hóa dẫn đường tại iKame
+              </span>
+              <h3 className="abx-decade-title">Không ai phải tự mò mẫm một mình khi mới vào iKame</h3>
+              <p className="abx-decade-desc">
+                Ngay từ ngày đầu nhận việc, bạn được ghép đôi với một <strong>Buddy / Mentor</strong> trong team để giải đáp từ chuyện nhỏ nhất (ăn trưa, đặt phòng, công cụ) đến chuyên môn và định hướng 60 ngày thử việc.
+              </p>
+              <ul className="abx-check-list">
+                <li>
+                  <CheckCircle2 size={14} style={{ color: 'var(--ikame-orange)', flexShrink: 0, marginTop: 2 }} />
+                  <span><strong>Orientation 4 phần + iKame Unlocked:</strong> Giúp người mới hiểu trọn vẹn công ty, văn hóa và kết nối đồng đội đa phòng ban.</span>
+                </li>
+                <li>
+                  <CheckCircle2 size={14} style={{ color: 'var(--ikame-orange)', flexShrink: 0, marginTop: 2 }} />
+                  <span><strong>Mentor’s Day (20/11):</strong> Ngày hội tri ân trang trọng trên sân khấu tầng 9 Peak View dành cho các Mentor, Buddy và Trainer nội bộ.</span>
+                </li>
+                <li>
+                  <CheckCircle2 size={14} style={{ color: 'var(--ikame-orange)', flexShrink: 0, marginTop: 2 }} />
+                  <span>Khi đã vững vàng, bạn hoàn toàn có thể đăng ký trở thành Buddy/Mentor để tiếp nối vòng tròn chia sẻ.</span>
+                </li>
+              </ul>
+              <div style={{ marginTop: 6 }}>
+                <Link to="/icom/events/ev-autumn-run" className="gp-btn-primary">
+                  Xem lại album Mentor’s Day 2026 <ArrowRight size={14} />
+                </Link>
+              </div>
+            </div>
+
+            <figure
+              className="abx-decade-photo"
+              onClick={() =>
+                setZoomedPhoto({
+                  src: FEED_MEDIA.mentorsStage,
+                  caption: 'Khoảnh khắc tri ân những người dẫn đường tận tâm tại sân khấu tầng 9 Peak View',
+                })
+              }
+            >
+              <img src={FEED_MEDIA.mentorsStage} alt="Lễ tri ân Mentor's Day tại sân khấu tầng 9 Peak View" loading="lazy" decoding="async" />
+              <span className="abx-zoom-badge" aria-hidden="true">
+                <Maximize2 size={14} />
+              </span>
+            </figure>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'tuition',
+      group: '2. Quyền lợi học phí & Chương trình Vinh danh',
+      groupDesc: 'Chính sách công ty đồng hành chi phí học khóa ngoài và cơ chế thưởng khi bạn lan tỏa tri thức.',
+      eyebrow: 'Quyền lợi đầu tư chuyên môn',
+      title: 'Chính sách tài trợ 30%–100% học phí khóa ngoài',
+      desc: 'Điều kiện áp dụng cho CBNV chính thức, quy trình xét duyệt 3 cấp minh bạch và đầu mối tư vấn L&D.',
+      icon: Compass,
+      meta: 'Hỗ trợ 30%–100%',
+      renderDetail: () => (
+        <div className="sup-detail-stack">
+          <article className="sup-info-panel warm">
+            <span className="abx-chip accent" style={{ alignSelf: 'flex-start' }}>Đối tượng áp dụng</span>
+            <h3 className="sup-panel-title">Ai được đăng ký tài trợ học phí khóa bên ngoài?</h3>
+            <p className="sup-panel-desc">
+              Áp dụng cho toàn thể <strong>CBNV chính thức</strong> (đã hoàn thành thời gian thử việc) có nhu cầu tham gia khóa học chuyên môn, chứng chỉ hoặc chương trình nâng cao kỹ năng bên ngoài phù hợp với <strong>IDP (Grow Yourself)</strong> hoặc nhu cầu phát triển năng lực của đơn vị.
+            </p>
+          </article>
+
+          <div className="sup-subhead">
+            <h3>Quy trình xét duyệt minh bạch 3 cấp</h3>
+            <p>Chỉ cần chuẩn bị thông tin khóa học, mục tiêu áp dụng và gửi theo đúng 3 bước:</p>
+          </div>
+
+          <div className="sup-timeline-list">
+            {TUITION_STEPS.map((st) => (
+              <article key={st.num} className="sup-timeline-item">
+                <div className="sup-timeline-badge tabular">{st.num}</div>
+                <div className="sup-timeline-body">
+                  <h3 className="sup-timeline-title">{st.title}</h3>
+                  <p className="sup-timeline-desc">{st.desc}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link to="/iwiki?article=w-mobility" className="gp-btn-primary">
+              Đọc văn bản Chính sách Đào tạo <ArrowRight size={14} />
+            </Link>
+            <Link to="/igoal/my-eks" className="gp-btn-outline">
+              Cập nhật IDP trên My EKS
+            </Link>
+          </div>
+
+          <div className="abx-contact-note">
+            Đầu mối tư vấn &amp; tiếp nhận hồ sơ tài trợ học phí (L&amp;D): <strong>Trang Đinh</strong> (trangdth@ikameglobal.com)
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'pioneer',
+      group: '2. Quyền lợi học phí & Chương trình Vinh danh',
+      eyebrow: 'Ghi nhận người lan tỏa tri thức',
+      title: 'Learning Pioneer 2026 là gì? Cách tích điểm',
+      desc: 'Giải thích cách tính điểm khi làm Mentor, Trainer hay viết bài iWiki và 2 mốc quà thưởng 500.000đ – 5.000.000đ.',
+      icon: TrendingUp,
+      meta: 'Mốc 120đ · 200đ',
+      renderDetail: () => (
+        <div className="sup-detail-stack">
+          <article className="abx-cta-card warm">
+            <span className="abx-cta-kicker">
+              <TrendingUp size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
+              Learning Pioneer 2026 · Ghi nhận công khai trên Learning Board
+            </span>
+            <h3 className="abx-cta-title">Lan tỏa tri thức · Tích điểm nhận thưởng cả năm</h3>
+            <div className="abx-milestone-pills">
+              <div className="abx-milestone-box">
+                <div className="abx-milestone-pts tabular">120 điểm</div>
+                <div className="abx-milestone-reward">Quà tri ân 500.000đ</div>
+              </div>
+              <div className="abx-milestone-box highlight">
+                <div className="abx-milestone-pts tabular">200 điểm</div>
+                <div className="abx-milestone-reward">Quà vinh danh 5.000.000đ</div>
+              </div>
+            </div>
+            <p className="abx-cta-desc">
+              Mọi đóng góp cho văn hóa học tập đều được cộng dồn xuyên suốt năm trên Learning Board và vinh danh trang trọng trước toàn công ty tại sân khấu Mentor’s Day.
+            </p>
+            <div className="abx-cta-actions">
+              <Link to="/iwiki?article=w-idp-career" className="gp-btn-primary">
+                Xem bảng quy đổi điểm chi tiết <ArrowRight size={15} />
               </Link>
             </div>
+          </article>
+
+          <div className="sup-subhead">
+            <h3>3 cách phổ biến nhất để tích điểm Learning Pioneer</h3>
+          </div>
+
+          <div className="abx-micro-pillars">
+            {PIONEER_ACTIVITIES.map((act) => (
+              <article key={act.title} className="abx-topic-card">
+                <h3 className="abx-topic-card-title" style={{ fontSize: 15.5 }}>{act.title}</h3>
+                <p className="abx-topic-card-desc">{act.desc}</p>
+              </article>
+            ))}
           </div>
 
           <figure
-            className="abx-decade-photo"
-            onClick={() => setZoomedPhoto({ src: activeProg.image, caption: activeProg.caption })}
+            className="abx-hero-stage"
+            style={{ margin: 0 }}
+            onClick={() =>
+              setZoomedPhoto({
+                src: FEED_MEDIA.learningPioneer,
+                caption: 'Các gương mặt Learning Pioneer tiêu biểu được vinh danh trên sân khấu tầng 9 Peak View',
+              })
+            }
           >
-            <img src={activeProg.image} alt={activeProg.caption} loading="lazy" decoding="async" />
+            <img
+              src={FEED_MEDIA.learningPioneer}
+              alt="Các gương mặt Learning Pioneer tiêu biểu được vinh danh tại Peak View"
+              decoding="async"
+            />
+            <span className="abx-photo-pill">
+              <Award size={12} /> Learning Pioneer 2026 · Vinh danh tại sân khấu tầng 9 Peak View
+            </span>
             <span className="abx-zoom-badge" aria-hidden="true">
               <Maximize2 size={14} />
             </span>
           </figure>
         </div>
-      </section>
+      ),
+    },
+  ];
 
-      {/* 3. Learning Pioneer Milestones & 3-Step Tuition Approval */}
-      <section className="abx-section">
-        <div className="abx-head center">
-          <span className="abx-kicker">Ghi nhận xứng đáng · Quy trình rõ ràng</span>
-          <h2 className="abx-heading">Lộ trình Learning Pioneer &amp; Xin tài trợ học phí</h2>
-        </div>
-
-        <div className="abx-dual-cta">
-          <article className="abx-cta-card warm">
-            <span className="abx-cta-kicker">
-              <TrendingUp size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
-              Learning Pioneer 2026
-            </span>
-            <h3 className="abx-cta-title">Lan toả tri thức · Tích điểm nhận quà giá trị</h3>
-            <div className="abx-milestone-pills">
-              <div className="abx-milestone-box">
-                <div className="abx-milestone-pts tabular">120 điểm</div>
-                <div className="abx-milestone-reward">Quà 500.000đ</div>
-              </div>
-              <div className="abx-milestone-box highlight">
-                <div className="abx-milestone-pts tabular">200 điểm</div>
-                <div className="abx-milestone-reward">Quà 5.000.000đ</div>
-              </div>
-            </div>
-            <p className="abx-cta-desc">
-              Ghi nhận công khai trên Learning Board qua các hoạt động: <strong>Training · Sharing · Mentoring · Đúc kết bài viết trên iWiki</strong>.
-            </p>
-            <div className="abx-cta-actions">
-              <Link to="/iwiki?article=w-idp-career" className="gp-btn-primary">
-                Xem cách tích điểm <ArrowRight size={15} />
-              </Link>
-            </div>
-          </article>
-
-          <article className="abx-cta-card neutral">
-            <span className="abx-cta-kicker">
-              <Compass size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
-              Tài trợ 30% – 100% học phí khoá ngoài
-            </span>
-            <h3 className="abx-cta-title">Quy trình xét duyệt minh bạch 3 bước</h3>
-            <div className="abx-step-mini-list">
-              {TUITION_STEPS.map((st) => (
-                <div key={st.num} className="abx-step-mini-row">
-                  <span className="abx-step-mini-num tabular">{st.num}</span>
-                  <div>
-                    <div className="abx-step-mini-title">{st.title}</div>
-                    <div className="abx-step-mini-desc">{st.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="abx-cta-actions">
-              <Link to="/iwiki?article=w-mobility" className="gp-btn-outline">
-                Đọc Chính sách Đào tạo <ArrowRight size={14} />
-              </Link>
-            </div>
-          </article>
-        </div>
-
-        <div className="abx-contact-note">
-          Đầu mối Learning &amp; Development: <strong>Trang Đinh</strong> (trangdth@ikameglobal.com)
-        </div>
-      </section>
-
-      {/* 4. Community & Resources Strip */}
-      <section className="abx-section">
-        <div className="abx-head center">
-          <span className="abx-kicker">Đồng hành cùng cộng đồng</span>
-          <h2 className="abx-heading">Bắt đầu hành trình Grow Everyday ngay hôm nay</h2>
-        </div>
-
-        <div className="abx-micro-pillars">
-          {COMMUNITY_LINKS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.title} className="abx-micro-card">
-                <span className="abx-micro-ic">
-                  <Icon size={17} />
-                </span>
-                <div className="abx-micro-body">
-                  <div className="abx-micro-title">{item.title}</div>
-                  <div className="abx-micro-sub">{item.sub}</div>
-                  <Link to={item.to} className="abx-micro-link">
-                    {item.cta} <ArrowRight size={13} />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 5. Compact Ask AI Strip */}
-      <section className="abx-ai-strip">
-        <div className="abx-ai-strip-top">
-          <img src={ikameMascot} alt="" style={{ width: 34, height: 34, objectFit: 'contain', flexShrink: 0 }} />
-          <div>
-            <div className="abx-ai-strip-title">Bạn muốn tìm khoá đào tạo, lịch Learn &amp; Share hay hỏi về tài trợ học phí?</div>
-            <div className="abx-ai-strip-sub">Chọn nhanh một câu hỏi để Trợ lý AI giải đáp kèm nguồn gốc từ L&amp;D trên iWiki.</div>
-          </div>
-        </div>
-
-        <div className="abx-closing-chips">
-          {LEARNING_AI_PROMPTS.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              className="abx-ai-chip"
-              onClick={() => navigate(`/assistant?prompt=${encodeURIComponent(item.prompt)}`)}
-            >
-              <Sparkles size={13} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+  return (
+    <>
+      <SupportTopicShell
+        topicSlug="learning"
+        topicLabel="Học tập & phát triển"
+        sectionId={sectionId}
+        eyebrowIcon={<GraduationCap size={15} style={{ color: 'var(--ikame-orange)' }} />}
+        eyebrowText="Văn hóa Học tập & Phát triển (Grow Everyday)"
+        title="Học tập & Phát triển sự nghiệp tại iKame"
+        subtitle="Tại iKame, sự phát triển của bạn được đồng hành từ ngày đầu tiên: nhân sự mới học Orientation 4 phần cùng Buddy/Mentor, lập kế hoạch phát triển (IDP) ngay trên iGoal, học thực chiến qua Learn & Share, được tài trợ 30%–100% học phí khóa ngoài và nhận thưởng khi chia sẻ tri thức."
+        primaryCta={{ label: 'Xem lịch Learn & Share', to: '/icom/events' }}
+        secondaryCta={{
+          label: 'Hỏi AI về tài trợ học phí',
+          aiPrompt: 'Chính sách tài trợ học phí và chương trình Learning Pioneer của iKame ra sao?',
+        }}
+        stats={LEARNING_STATS}
+        overviewFlow={{
+          kicker: 'Bức tranh tổng thể trong 1 phút',
+          heading: 'Lộ trình học tập & phát triển của một iKamer diễn ra thế nào?',
+          summary:
+            'Mọi iKamer đều được khuyến khích chủ động đặt mục tiêu học tập, tận dụng tối đa chương trình nội bộ lẫn ngân sách khóa ngoài và chia sẻ lại giá trị cho cộng đồng.',
+          steps: [
+            {
+              num: '01',
+              title: 'Hội nhập & Đặt IDP',
+              desc: 'Học Orientation 4 phần khi mới vào và xác định kỹ năng cần nâng tầm (IDP) trong nhóm Grow Yourself.',
+              toSectionId: 'overview-idp',
+            },
+            {
+              num: '02',
+              title: 'Học nội bộ & Mentor',
+              desc: 'Tham gia chuỗi Learn & Share Làm chủ AI (30% thực hành) và học thực chiến 1:1 từ Buddy/Mentor.',
+              toSectionId: 'learn-share',
+            },
+            {
+              num: '03',
+              title: 'Xin tài trợ khóa ngoài',
+              desc: 'CBNV chính thức được hỗ trợ 30%–100% học phí khóa chuyên môn ngoài theo quy trình duyệt 3 cấp.',
+              toSectionId: 'tuition',
+            },
+            {
+              num: '04',
+              title: 'Chia sẻ & Learning Pioneer',
+              desc: 'Làm Mentor, đứng lớp hay viết bài iWiki để tích điểm nhận quà 500.000đ (120đ) và 5.000.000đ (200đ).',
+              toSectionId: 'pioneer',
+            },
+          ],
+        }}
+        sections={sections}
+        aiStrip={{
+          title: 'Bạn muốn tìm khóa đào tạo, lịch Learn & Share hay hỏi về tài trợ học phí?',
+          sub: 'Chọn nhanh một câu hỏi để Trợ lý AI giải đáp kèm nguồn văn bản từ L&D.',
+          prompts: LEARNING_AI_PROMPTS,
+        }}
+      />
 
       {zoomedPhoto && (
         <div
@@ -419,6 +502,6 @@ export const LearningTopicView: React.FC = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

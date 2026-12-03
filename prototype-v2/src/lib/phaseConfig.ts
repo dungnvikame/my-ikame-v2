@@ -169,14 +169,14 @@ export function getRouteMinPhase(pathname: string): ProductPhase {
 
   // Phase 3: AI Assistant, iWiki AI, COM Dashboard & Clubs
   if (path.startsWith('/assistant')) return 3;
-  if (path.startsWith('/iwiki/ai')) return 3;
+  if (path.startsWith('/iwiki/ai') || path === '/support/knowledge/iwiki-ai') return 3;
   if (path.startsWith('/icom/clubs')) return 3;
   if (path.startsWith('/icom/admin') || path.startsWith('/admin')) return 3;
 
   // Phase 2: iWiki & Onboarding 60 days
   if (path.startsWith('/iwiki') || path.startsWith('/knowledge')) return 2;
   if (path.startsWith('/onboarding')) return 2;
-  if (path === '/support/knowledge' || path === '/support/learning') return 2;
+  if (path.startsWith('/support/knowledge') || path.startsWith('/support/learning')) return 2;
 
   return 1;
 }
@@ -186,13 +186,13 @@ export function getFeatureLabelForRoute(pathname: string): string {
   if (path.startsWith('/manager/team/')) return 'Hồ sơ 360° thành viên';
   if (path.startsWith('/manager')) return 'Không gian Quản lý · Nhịp team & Tín hiệu sớm';
   if (path.startsWith('/assistant')) return 'Trợ lý AI iKame qua MCP';
-  if (path.startsWith('/iwiki/ai')) return 'iWiki AI (Nhanh · Tư duy · Pro)';
+  if (path.startsWith('/iwiki/ai') || path === '/support/knowledge/iwiki-ai') return 'iWiki AI (Nhanh · Tư duy · Pro)';
   if (path.startsWith('/icom/clubs')) return 'Không gian Câu lạc bộ iCom';
   if (path.startsWith('/icom/admin') || path.startsWith('/admin')) return 'Tổng quan COM & Đo lường WAER';
   if (path.startsWith('/my-tasks')) return 'Việc cần làm đa hệ thống';
   if (path.startsWith('/iwiki') || path.startsWith('/knowledge')) return 'iWiki · Tri thức nội bộ';
   if (path.startsWith('/onboarding')) return 'Hành trình Onboarding 60 ngày';
-  if (path === '/support/knowledge') return 'Hướng dẫn Tri thức & iWiki';
-  if (path === '/support/learning') return 'Học tập & phát triển';
+  if (path.startsWith('/support/knowledge')) return 'Hướng dẫn Tri thức & iWiki';
+  if (path.startsWith('/support/learning')) return 'Học tập & phát triển';
   return 'Tính năng mở rộng';
 }

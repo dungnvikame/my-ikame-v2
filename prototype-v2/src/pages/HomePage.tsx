@@ -30,6 +30,7 @@ import { QUICK_ACTIONS_CATALOG } from '../lib/quickActions';
 import { rankFeedPostsForUser } from '../lib/ranking';
 import { QuickActionsBar } from '../components/QuickActionsBar';
 import { FullPageCheckInCelebration } from '../components/FestiveEffects';
+import { DiscoveryArtKind, HomeDiscoveryArtwork } from '../components/HomeDiscoveryArtwork';
 import { Avatar, Modal } from '../components/UI';
 
 interface CelebrationItem {
@@ -193,6 +194,76 @@ export const HomePage: React.FC = () => {
   const [activeWishId, setActiveWishId] = useState<string>(TODAY_CELEBRATIONS[0].id);
   const [wishMessage, setWishMessage] = useState('');
   const [wishedIds, setWishedIds] = useState<Record<string, boolean>>({});
+
+  // Collapsible "Khám phá My iKame" public-launch guide section
+  const [discoveryCollapsed, setDiscoveryCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('my-ikame-home-discovery-collapsed-v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleDiscovery = () => {
+    setDiscoveryCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('my-ikame-home-discovery-collapsed-v1', String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const discoveryCards = useMemo<
+    { id: string; art: DiscoveryArtKind; eyebrow: string; title: string; desc: string; to: string }[]
+  >(() => {
+    return [
+      {
+        id: 'disc-guide',
+        art: 'guide',
+        eyebrow: 'TRUNG TÂM HƯỚNG DẪN',
+        title: 'Luật chơi & Cách làm tại iKame',
+        desc: 'Một chỗ duy nhất giải thích làm thế nào và vì sao: EKS, phép năm, phúc lợi và từng công cụ cốt lõi.',
+        to: '/support',
+      },
+      phaseFlags.hasIWiki
+        ? {
+            id: 'disc-iwiki',
+            art: 'iwiki',
+            eyebrow: 'TRI THỨC NỘI BỘ',
+            title: 'Cẩm nang trên iWiki',
+            desc: 'Tài liệu, quy trình và sổ tay chuẩn hoá theo 5 không gian tri thức cho công việc hằng ngày.',
+            to: '/iwiki',
+          }
+        : {
+            id: 'disc-policies',
+            art: 'policies',
+            eyebrow: 'CHÍNH SÁCH & PHÚC LỢI',
+            title: 'Phúc lợi & Ngày phép',
+            desc: 'Tra cứu giờ làm việc, quỹ phép năm, bảo hiểm iKame Care 2027 và lịch nghỉ công ty.',
+            to: '/support/policies',
+          },
+      phaseFlags.hasAiAssistant
+        ? {
+            id: 'disc-ai',
+            art: 'assistant',
+            eyebrow: 'TRỢ LÝ AI QUA MCP',
+            title: 'Trợ lý AI iKame',
+            desc: 'Hỏi đáp chính sách trích nguồn, soạn sẵn đơn từ có xác nhận và tổng hợp việc cần làm trong 15 giây.',
+            to: '/assistant',
+          }
+        : {
+            id: 'disc-requests',
+            art: 'requests',
+            eyebrow: 'ĐỀ XUẤT & PHÒNG HỌP',
+            title: 'Đề xuất & Đặt phòng',
+            desc: 'Gửi đơn tập trung theo đúng quy tắc tự động và tìm đặt nhanh 8 phòng họp tòa nhà Peak View.',
+            to: '/my-requests',
+          },
+    ];
+  }, [phaseFlags.hasIWiki, phaseFlags.hasAiAssistant]);
 
   // Global "/" shortcut -> focus Hero Omni-Bar
   useEffect(() => {
@@ -1106,6 +1177,54 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
         </article>
+      </section>
+
+      {/* LAYER 5: Public Launch Guided Discovery Grid ("Khám phá My iKame") */}
+      <section className="ghub-discover-section" aria-label="Khám phá sản phẩm và công cụ iKame">
+        <div className="ghub-discover-header">
+          <div>
+            <h2 className="ghub-discover-heading">Khám phá My iKame</h2>
+            <p className="ghub-discover-sub">
+              Điểm điều hướng nhanh giúp bạn làm quen các công cụ và hướng dẫn cốt lõi
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Link to="/support" className="btn btn-ghost btn-sm" style={{ fontSize: 12.5 }}>
+              Trung tâm Hướng dẫn <ArrowRight size={13} />
+            </Link>
+            <button
+              type="button"
+              className="btn btn-dim btn-sm"
+              style={{ fontSize: 12 }}
+              onClick={toggleDiscovery}
+            >
+              {discoveryCollapsed ? 'Hiện hướng dẫn' : 'Thu gọn'}
+            </button>
+          </div>
+        </div>
+
+        {!discoveryCollapsed && (
+          <div className="ghub-discover-grid">
+            {discoveryCards.map((card) => (
+              <Link key={card.id} to={card.to} className="ghub-discover-card">
+                <div className="ghub-discover-media">
+                  <HomeDiscoveryArtwork kind={card.art} />
+                </div>
+                <div className="ghub-discover-body">
+                  <div className="ghub-discover-eyebrow">{card.eyebrow}</div>
+                  <h3 className="ghub-discover-title">{card.title}</h3>
+                  <p className="ghub-discover-desc">{card.desc}</p>
+                  <div className="ghub-discover-foot">
+                    <span className="ghub-discover-arrow" aria-hidden="true">
+                      <ArrowRight size={17} />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Clean Wish Pop-up Form Modal */}

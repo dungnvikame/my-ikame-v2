@@ -75,6 +75,7 @@ const AuthenticatedApp: React.FC = () => {
             {/* My iKame — App Tổng: Trung tâm hỗ trợ */}
             <Route path="/support" element={<SupportCenterPage />} />
             <Route path="/support/:topic" element={<SupportCenterPage />} />
+            <Route path="/support/:topic/:sectionId" element={<SupportCenterPage />} />
 
             {/* Sub-App: iCheck */}
             <Route path="/icheck" element={<ICheckAppPage />} />

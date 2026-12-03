@@ -38,6 +38,7 @@ import { KnowledgeTopicView } from '../components/KnowledgeTopicView';
 import { LearningTopicView } from '../components/LearningTopicView';
 import { PoliciesTopicView } from '../components/PoliciesTopicView';
 import { SupportNextJourney } from '../components/SupportNextJourney';
+import { SupportGuideHub } from '../components/SupportGuideHub';
 import {
   AI_SHOWCASE_CARDS,
   AiShowcaseCard,
@@ -464,7 +465,7 @@ const OverviewAnchorBar: React.FC = React.memo(() => {
 });
 
 export const SupportCenterPage: React.FC = () => {
-  const { topic } = useParams();
+  const { topic, sectionId } = useParams();
   const { openAiWithPrompt, switchLens, noelMode, phaseFlags } = useApp();
   const navigate = useNavigate();
 
@@ -489,6 +490,13 @@ export const SupportCenterPage: React.FC = () => {
 
   const currentTopic = topic ? SUPPORT_TOPICS_DATA.find((t) => t.slug === topic) : null;
 
+  // =========================================================================
+  // HUB PAGE (/support) — Clean Google Help & Guide Hub routing to all 6 sub-pages
+  // =========================================================================
+  if (!topic) {
+    return <SupportGuideHub />;
+  }
+
   const allFaqsExpanded = expandedFaqs.length === WORKSPACE_FAQS.length;
   const toggleFaq = (idx: number) => {
     setExpandedFaqs((prev) =>
@@ -508,12 +516,19 @@ export const SupportCenterPage: React.FC = () => {
         {/* Top Breadcrumb + Instant 5-Topic Switcher */}
         <div className="sup-top-bar">
           <nav className="sup-breadcrumb" aria-label="Đường dẫn">
-            <Link to="/support">Tổng quan My iKame</Link>
+            <Link to="/support">Hỗ trợ &amp; Cẩm nang</Link>
             <span>/</span>
-            <strong>{currentTopic.navLabel}</strong>
+            {sectionId ? (
+              <Link to={`/support/${currentTopic.slug}`}>{currentTopic.navLabel}</Link>
+            ) : (
+              <strong>{currentTopic.navLabel}</strong>
+            )}
           </nav>
 
           <div className="sup-topic-pills" role="navigation" aria-label="Chuyển nhanh chủ đề hỗ trợ">
+            <Link to="/support/overview" className="sup-topic-pill">
+              Tổng quan
+            </Link>
             {SUPPORT_TOPICS_DATA.filter(
               (item) => phaseFlags.hasIWiki || (item.slug !== 'knowledge' && item.slug !== 'learning')
             ).map((item) => (
@@ -530,13 +545,13 @@ export const SupportCenterPage: React.FC = () => {
 
         {/* Bespoke Magazine-Grade Editorial Views for all 5 Support Center Topics */}
         {currentTopic.slug === 'about' && <AboutIkameView />}
-        {currentTopic.slug === 'goals' && <GoalsTopicView />}
-        {currentTopic.slug === 'knowledge' && <KnowledgeTopicView />}
-        {currentTopic.slug === 'learning' && <LearningTopicView />}
-        {currentTopic.slug === 'policies' && <PoliciesTopicView />}
+        {currentTopic.slug === 'goals' && <GoalsTopicView sectionId={sectionId} />}
+        {currentTopic.slug === 'knowledge' && <KnowledgeTopicView sectionId={sectionId} />}
+        {currentTopic.slug === 'learning' && <LearningTopicView sectionId={sectionId} />}
+        {currentTopic.slug === 'policies' && <PoliciesTopicView sectionId={sectionId} />}
 
         {/* Seamless Guided Next-Chapters Flow across all 5 Support Center pages */}
-        <SupportNextJourney currentSlug={currentTopic.slug} />
+        {!sectionId && <SupportNextJourney currentSlug={currentTopic.slug} />}
       </div>
     );
   }
@@ -547,6 +562,27 @@ export const SupportCenterPage: React.FC = () => {
 
   return (
     <div className="ov-page">
+      <div className="sup-top-bar" style={{ marginBottom: 4 }}>
+        <nav className="sup-breadcrumb" aria-label="Đường dẫn">
+          <Link to="/support">Hỗ trợ &amp; Cẩm nang</Link>
+          <span>/</span>
+          <strong>Tổng quan</strong>
+        </nav>
+
+        <div className="sup-topic-pills" role="navigation" aria-label="Chuyển nhanh chủ đề hỗ trợ">
+          <Link to="/support/overview" className="sup-topic-pill active">
+            Tổng quan
+          </Link>
+          {SUPPORT_TOPICS_DATA.filter(
+            (item) => phaseFlags.hasIWiki || (item.slug !== 'knowledge' && item.slug !== 'learning')
+          ).map((item) => (
+            <Link key={item.slug} to={`/support/${item.slug}`} className="sup-topic-pill">
+              {item.navLabel}
+            </Link>
+          ))}
+        </div>
+      </div>
+
       {/* 1. Centered Editorial Mission Hero + 3-Pillar Essence + Full-Width Retina Showcase */}
       <header className="ov-hero">
         <span className="ov-hero-eyebrow">
