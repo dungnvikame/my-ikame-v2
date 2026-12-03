@@ -465,7 +465,7 @@ const OverviewAnchorBar: React.FC = React.memo(() => {
 
 export const SupportCenterPage: React.FC = () => {
   const { topic } = useParams();
-  const { openAiWithPrompt, switchLens, noelMode } = useApp();
+  const { openAiWithPrompt, switchLens, noelMode, phaseFlags } = useApp();
   const navigate = useNavigate();
 
   const [activeDayIdx, setActiveDayIdx] = useState<number>(0);
@@ -514,7 +514,9 @@ export const SupportCenterPage: React.FC = () => {
           </nav>
 
           <div className="sup-topic-pills" role="navigation" aria-label="Chuyển nhanh chủ đề hỗ trợ">
-            {SUPPORT_TOPICS_DATA.map((item) => (
+            {SUPPORT_TOPICS_DATA.filter(
+              (item) => phaseFlags.hasIWiki || (item.slug !== 'knowledge' && item.slug !== 'learning')
+            ).map((item) => (
               <Link
                 key={item.slug}
                 to={`/support/${item.slug}`}
@@ -714,7 +716,8 @@ export const SupportCenterPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. My iKame AI Assistant Solutions Showcase (Cam iKame Flame Cards + Trust Strip + Interactive Live Demo) */}
+      {/* 3. My iKame AI Assistant Solutions Showcase (Phase 3+ AI Assistant) */}
+      {phaseFlags.hasAiAssistant && (
       <section id="ov-ai" className="ov-section gp-anchor-target">
         <div className="ov-gai-head" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -803,6 +806,7 @@ export const SupportCenterPage: React.FC = () => {
           </button>
         </div>
       </section>
+      )}
 
       {/* 4. Employee Lifecycle Moments That Matter (5 Interactive Stages) */}
       <section id="ov-journey" className="ov-section ov-lazy-section gp-anchor-target">

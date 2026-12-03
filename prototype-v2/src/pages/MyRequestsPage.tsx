@@ -209,11 +209,20 @@ export const MyRequestsPage: React.FC = () => {
     currentPerson,
     people,
     requests,
+    phaseFlags,
     createRequest,
     cancelRequest,
     resolveRequest,
     pushToast,
   } = useApp();
+
+  const availableTemplates = useMemo(
+    () =>
+      phaseFlags.hasMultiSystemRequests
+        ? REQUEST_TEMPLATES
+        : REQUEST_TEMPLATES.filter((t) => t.system === 'iCheck' || t.system === 'Calendar'),
+    [phaseFlags.hasMultiSystemRequests]
+  );
 
   // Customizable Quick Actions Strip state
   const [quickTypes, setQuickTypes] = useState<WorkRequest['type'][]>(() => loadQuickTypes());
@@ -338,20 +347,33 @@ export const MyRequestsPage: React.FC = () => {
     setRoomEqFilter((prev) => (prev.includes(eq) ? prev.filter((x) => x !== eq) : [...prev, eq]));
   };
 
-  // Scoped datasets
+  // Scoped datasets (Phase 1-2: basic iCheck + Calendar; Phase 3+: multi-system ITPlatform + iFinance)
+  const phaseRequests = useMemo(() => {
+    if (phaseFlags.hasMultiSystemRequests) return requests;
+    return requests.filter((r) => {
+      const bucket = getSystemBucket(r.sourceTool);
+      return bucket === 'iCheck' || bucket === 'Calendar';
+    });
+  }, [requests, phaseFlags.hasMultiSystemRequests]);
+
   const myRequests = useMemo(
-    () => requests.filter((r) => r.personId === currentPerson.id),
-    [requests, currentPerson.id]
+    () => phaseRequests.filter((r) => r.personId === currentPerson.id),
+    [phaseRequests, currentPerson.id]
   );
 
   const approvalsQueue = useMemo(
-    () => requests.filter((r) => r.personId !== currentPerson.id && r.status === 'Chờ duyệt'),
-    [requests, currentPerson.id]
+    () => phaseRequests.filter((r) => r.personId !== currentPerson.id && r.status === 'Chờ duyệt'),
+    [phaseRequests, currentPerson.id]
   );
 
   const watchingList = useMemo(
-    () => requests.filter((r) => r.personId !== currentPerson.id && r.status !== 'Chờ duyệt'),
-    [requests, currentPerson.id]
+    () => phaseRequests.filter((r) => r.personId !== currentPerson.id && r.status !== 'Chờ duyệt'),
+    [phaseRequests, currentPerson.id]
+  );
+
+  const visibleQuickTypes = useMemo(
+    () => quickTypes.filter((t) => availableTemplates.some((tpl) => tpl.type === t)),
+    [quickTypes, availableTemplates]
   );
 
   const baseList = scope === 'mine' ? myRequests : scope === 'approvals' ? approvalsQueue : watchingList;
@@ -647,7 +669,9 @@ export const MyRequestsPage: React.FC = () => {
         <div>
           <h1 className="ux-title">Đề xuất</h1>
           <p className="ux-sub">
-            Tạo đơn chuẩn quy tắc iCheck · ITPlatform · iFinance · Google Calendar và theo dõi tiến độ tập trung
+            {phaseFlags.hasMultiSystemRequests
+              ? 'Tạo đơn chuẩn quy tắc iCheck · ITPlatform · iFinance · Google Calendar và theo dõi tiến độ tập trung'
+              : 'Tạo đề xuất cơ bản iCheck (Nghỉ phép, WFH, Đi muộn/Về sớm, Quên chấm công) & Đặt phòng họp Google Calendar'}
           </p>
         </div>
 
@@ -665,7 +689,7 @@ export const MyRequestsPage: React.FC = () => {
       <div className="req-quick-wrap" ref={quickPopRef}>
         <div className="req-quick-strip" role="group" aria-label="Tạo nhanh đề xuất">
           <span className="req-quick-label">Tạo nhanh:</span>
-          {quickTypes.map((type) => {
+          {visibleQuickTypes.map((type) => {
             const tpl = getTemplateForType(type);
             const Icon = tpl.icon;
             return (
@@ -717,7 +741,7 @@ export const MyRequestsPage: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {REQUEST_TEMPLATES.map((tpl) => {
+              {availableTemplates.map((tpl) => {
                 const Icon = tpl.icon;
                 const enabled = quickTypes.includes(tpl.type);
                 const idx = quickTypes.indexOf(tpl.type);
@@ -827,8 +851,8 @@ export const MyRequestsPage: React.FC = () => {
             >
               <option value="all">Tất cả hệ thống</option>
               <option value="iCheck">iCheck</option>
-              <option value="ITPlatform">ITPlatform</option>
-              <option value="iFinance">iFinance</option>
+              {phaseFlags.hasMultiSystemRequests && <option value="ITPlatform">ITPlatform</option>}
+              {phaseFlags.hasMultiSystemRequests && <option value="iFinance">iFinance</option>}
               <option value="Calendar">Calendar</option>
             </select>
 
@@ -1212,35 +1236,37 @@ export const MyRequestsPage: React.FC = () => {
         }
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Compact Inline AI Smart-Fill Bar */}
-          <div className="req-ai-fill-bar">
-            <Sparkles size={15} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
-            <input
-              className="req-ai-fill-input"
-              value={aiQuickInput}
-              onChange={(e) => setAiQuickInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleAiAutoFill();
-                }
-              }}
-              placeholder='Điền nhanh bằng AI: VD "Xin nghỉ phép sáng thứ 6 đi khám bệnh" hoặc "Thanh toán teambuilding"...'
-            />
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              style={{ height: 30, flexShrink: 0 }}
-              onClick={() => handleAiAutoFill()}
-              disabled={!aiQuickInput.trim()}
-            >
-              Điền tự động
-            </button>
-          </div>
+          {/* Compact Inline AI Smart-Fill Bar (Phase 3+ AI Assistant) */}
+          {phaseFlags.hasAiAssistant && (
+            <div className="req-ai-fill-bar">
+              <Sparkles size={15} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+              <input
+                className="req-ai-fill-input"
+                value={aiQuickInput}
+                onChange={(e) => setAiQuickInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAiAutoFill();
+                  }
+                }}
+                placeholder='Điền nhanh bằng AI: VD "Xin nghỉ phép sáng thứ 6 đi khám bệnh" hoặc "Thanh toán teambuilding"...'
+              />
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                style={{ height: 30, flexShrink: 0 }}
+                onClick={() => handleAiAutoFill()}
+                disabled={!aiQuickInput.trim()}
+              >
+                Điền tự động
+              </button>
+            </div>
+          )}
 
           {/* Request Type Switcher */}
           <div className="m3-chips">
-            {REQUEST_TEMPLATES.map((tpl) => {
+            {availableTemplates.map((tpl) => {
               const Icon = tpl.icon;
               return (
                 <button

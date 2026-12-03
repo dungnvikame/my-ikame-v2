@@ -47,6 +47,7 @@ export const CommandSearchModal: React.FC = () => {
     people,
     currentPerson,
     lens,
+    phaseFlags,
     setTheme,
     isCheckedInToday,
     performCheckIn,
@@ -101,19 +102,38 @@ export const CommandSearchModal: React.FC = () => {
       {
         id: 'cmd-apphub',
         group: 'Lệnh nhanh',
-        title: 'Mở App Hub · Bảng xếp hạng ứng dụng AI',
-        subtitle: 'Khám phá hệ sinh thái, tạo custom app & đánh sao ghim Trang chủ',
+        title: phaseFlags.hasOpenPlatform
+          ? 'Mở App Hub · Bảng xếp hạng ứng dụng AI'
+          : 'Mở Danh mục Ứng dụng iKame',
+        subtitle: phaseFlags.hasOpenPlatform
+          ? 'Khám phá hệ sinh thái, tạo custom app & đánh sao ghim Trang chủ'
+          : 'Mở nhanh các ứng dụng chính thức qua một tài khoản SSO',
         icon: <Trophy size={15} style={{ color: 'var(--ikame-orange)' }} />,
         run: () => navigate('/apps'),
       },
-      {
-        id: 'cmd-iwiki-ai',
-        group: 'Lệnh nhanh',
-        title: 'Hỏi iWiki AI (Nhanh · Tư duy · Pro)',
-        subtitle: 'Tra cứu tri thức nội bộ có trích nguồn chuẩn',
-        icon: <BookOpen size={15} style={{ color: 'var(--brand-primary-fg)' }} />,
-        run: () => navigate('/iwiki/ai'),
-      },
+      ...(phaseFlags.hasIWikiAi
+        ? [
+            {
+              id: 'cmd-iwiki-ai',
+              group: 'Lệnh nhanh' as const,
+              title: 'Hỏi iWiki AI (Nhanh · Tư duy · Pro)',
+              subtitle: 'Tra cứu tri thức nội bộ có trích nguồn chuẩn',
+              icon: <BookOpen size={15} style={{ color: 'var(--brand-primary-fg)' }} />,
+              run: () => navigate('/iwiki/ai'),
+            },
+          ]
+        : phaseFlags.hasIWiki
+          ? [
+              {
+                id: 'cmd-iwiki',
+                group: 'Lệnh nhanh' as const,
+                title: 'Mở iWiki · Tri thức nội bộ',
+                subtitle: 'Tra cứu tài liệu theo 5 Không gian tri thức chuẩn hoá',
+                icon: <BookOpen size={15} style={{ color: 'var(--brand-primary-fg)' }} />,
+                run: () => navigate('/iwiki'),
+              },
+            ]
+          : []),
       {
         id: 'cmd-leave',
         group: 'Lệnh nhanh',
@@ -138,14 +158,18 @@ export const CommandSearchModal: React.FC = () => {
         icon: <Award size={15} style={{ color: 'var(--violet-fg)' }} />,
         run: () => navigate('/feed?compose=kudos'),
       },
-      {
-        id: 'cmd-today',
-        group: 'Lệnh nhanh',
-        title: 'Hỏi AI: Hôm nay tôi cần làm gì?',
-        subtitle: 'Tổng hợp việc ưu tiên từ 6 hệ thống',
-        icon: <Sparkles size={15} style={{ color: 'var(--brand-primary-fg)' }} />,
-        run: () => openAiWithPrompt('Hôm nay tôi cần làm gì?'),
-      },
+      ...(phaseFlags.hasAiAssistant
+        ? [
+            {
+              id: 'cmd-today',
+              group: 'Lệnh nhanh' as const,
+              title: 'Hỏi AI: Hôm nay tôi cần làm gì?',
+              subtitle: 'Tổng hợp việc ưu tiên từ 6 hệ thống',
+              icon: <Sparkles size={15} style={{ color: 'var(--brand-primary-fg)' }} />,
+              run: () => openAiWithPrompt('Hôm nay tôi cần làm gì?'),
+            },
+          ]
+        : []),
       {
         id: 'cmd-theme-light',
         group: 'Lệnh nhanh',
@@ -172,7 +196,7 @@ export const CommandSearchModal: React.FC = () => {
       },
     ];
     return cmds;
-  }, [isCheckedInToday, navigate, performCheckIn, openAiWithPrompt, setTheme]);
+  }, [isCheckedInToday, navigate, performCheckIn, openAiWithPrompt, setTheme, phaseFlags]);
 
   const results = useMemo<CommandItem[]>(() => {
     const q = query.trim().normalize('NFC').toLowerCase();
@@ -188,6 +212,7 @@ export const CommandSearchModal: React.FC = () => {
     // 2. Authorized Official Workspace Apps (with real iKame Brand Orange Logos!)
     OFFICIAL_WORKSPACE_APPS.filter(
       (a) =>
+        (a.brandId !== 'iwiki' || phaseFlags.hasIWiki) &&
         a.allowedRoles.some((r) => currentPerson.roleKeys.includes(r)) &&
         (a.name + ' ' + a.tagline + ' ' + a.shortDesc).toLowerCase().includes(q)
     )
@@ -214,37 +239,39 @@ export const CommandSearchModal: React.FC = () => {
         });
       });
 
-    // 2B. Accessible Custom & AI Maker Apps
-    customApps
-      .filter(
-        (c) =>
-          (c.visibility === 'public' ||
-            c.createdBy === currentPerson.id ||
-            (c.visibility === 'shared' && c.sharedWithIds.includes(currentPerson.id))) &&
-          (c.name + ' ' + c.shortDesc + ' ' + c.category).toLowerCase().includes(q)
-      )
-      .slice(0, 3)
-      .forEach((c) => {
-        list.push({
-          id: c.id,
-          group: 'Ứng dụng',
-          title: c.name,
-          subtitle: `${c.category} · ${c.createdByName}`,
-          icon: <CustomAppGlyph app={c} size={18} />,
-          run: () =>
-            c.url.startsWith('/')
-              ? navigate(c.url)
-              : launchApp(
-                  toLaunchableInternalApp({
-                    id: c.id,
-                    name: c.name,
-                    shortDesc: c.shortDesc,
-                    url: c.url,
-                    category: c.category,
-                  })
-                ),
+    // 2B. Accessible Custom & AI Maker Apps (Phase 4 Open Platform)
+    if (phaseFlags.hasOpenPlatform) {
+      customApps
+        .filter(
+          (c) =>
+            (c.visibility === 'public' ||
+              c.createdBy === currentPerson.id ||
+              (c.visibility === 'shared' && c.sharedWithIds.includes(currentPerson.id))) &&
+            (c.name + ' ' + c.shortDesc + ' ' + c.category).toLowerCase().includes(q)
+        )
+        .slice(0, 3)
+        .forEach((c) => {
+          list.push({
+            id: c.id,
+            group: 'Ứng dụng',
+            title: c.name,
+            subtitle: `${c.category} · ${c.createdByName}`,
+            icon: <CustomAppGlyph app={c} size={18} />,
+            run: () =>
+              c.url.startsWith('/')
+                ? navigate(c.url)
+                : launchApp(
+                    toLaunchableInternalApp({
+                      id: c.id,
+                      name: c.name,
+                      shortDesc: c.shortDesc,
+                      url: c.url,
+                      category: c.category,
+                    })
+                  ),
+          });
         });
-      });
+    }
 
     // 3. Audience-filtered Posts
     posts
@@ -276,19 +303,21 @@ export const CommandSearchModal: React.FC = () => {
         });
       });
 
-    // 5. Knowledge Docs
-    KNOWLEDGE_DOCS.filter((d) => (d.title + ' ' + d.summary).toLowerCase().includes(q))
-      .slice(0, 2)
-      .forEach((d) => {
-        list.push({
-          id: d.id,
-          group: 'Tri thức',
-          title: d.title,
-          subtitle: `iWiki · ${d.category}`,
-          icon: <BookOpen size={15} />,
-          run: () => navigate(`/search?q=${encodeURIComponent(d.title)}&tab=knowledge`),
+    // 5. Knowledge Docs (Phase 2+ iWiki)
+    if (phaseFlags.hasIWiki) {
+      KNOWLEDGE_DOCS.filter((d) => (d.title + ' ' + d.summary).toLowerCase().includes(q))
+        .slice(0, 2)
+        .forEach((d) => {
+          list.push({
+            id: d.id,
+            group: 'Tri thức',
+            title: d.title,
+            subtitle: `iWiki · ${d.category}`,
+            icon: <BookOpen size={15} />,
+            run: () => navigate(`/search?q=${encodeURIComponent(d.title)}&tab=knowledge`),
+          });
         });
-      });
+    }
 
     // 6. Objectives
     objectives
@@ -310,7 +339,7 @@ export const CommandSearchModal: React.FC = () => {
       .filter((p) => (p.name + ' ' + p.title + ' ' + p.team).toLowerCase().includes(q))
       .slice(0, 3)
       .forEach((p) => {
-        const isDirectReport = lens === 'manager' && p.managerId === 'u-mai';
+        const isDirectReport = phaseFlags.hasManagerSuite && lens === 'manager' && p.managerId === 'u-mai';
         list.push({
           id: p.id,
           group: 'Con người',
@@ -329,7 +358,7 @@ export const CommandSearchModal: React.FC = () => {
       });
 
     return list;
-  }, [query, quickCommands, currentPerson, customApps, posts, events, objectives, people, lens, launchApp, navigate]);
+  }, [query, quickCommands, currentPerson, customApps, posts, events, objectives, people, lens, launchApp, navigate, phaseFlags]);
 
   if (!searchOpen) return null;
 
@@ -429,13 +458,15 @@ export const CommandSearchModal: React.FC = () => {
                 >
                   Tìm toàn trang
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => closeAndRun(() => openAiWithPrompt(query), query)}
-                >
-                  <Sparkles size={13} /> Hỏi Trợ lý AI
-                </button>
+                {phaseFlags.hasAiAssistant && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => closeAndRun(() => openAiWithPrompt(query), query)}
+                  >
+                    <Sparkles size={13} /> Hỏi Trợ lý AI
+                  </button>
+                )}
               </div>
             </div>
           ) : (

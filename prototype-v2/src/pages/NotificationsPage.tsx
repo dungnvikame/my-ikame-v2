@@ -24,6 +24,7 @@ export const NotificationsPage: React.FC = () => {
     setQuietHours,
     todayItems,
     lens,
+    phaseFlags,
   } = useApp();
   const [searchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as NotifTab) || 'inbox';
@@ -34,8 +35,8 @@ export const NotificationsPage: React.FC = () => {
   const displayed = unreadOnly ? notifications.filter((n) => !n.read) : notifications;
 
   const visiblePrefs = notifPrefs.filter((p) => {
-    if (p.onlyForNewJoiner && lens !== 'ikamer_new') return false;
-    if (p.onlyForManager && lens !== 'manager') return false;
+    if (p.onlyForNewJoiner && (lens !== 'ikamer_new' || !phaseFlags.hasOnboarding)) return false;
+    if (p.onlyForManager && (lens !== 'manager' || !phaseFlags.hasManagerSuite)) return false;
     return true;
   });
 
@@ -136,7 +137,9 @@ export const NotificationsPage: React.FC = () => {
             <div>
               <h2 className="card-title">Bản tin sáng · Thứ 6, 27/11/2026 (08:00)</h2>
               <p className="card-subtitle">
-                Gộp chính xác cùng danh sách "Việc hôm nay" ở Trang chủ & Trợ lý AI — không trùng lặp
+                {phaseFlags.hasAiAssistant
+                  ? 'Gộp chính xác cùng danh sách "Việc hôm nay" ở Trang chủ & Trợ lý AI — không trùng lặp'
+                  : 'Gộp chính xác cùng danh sách "Cần bạn xử lý" trên Trang chủ — không trùng lặp'}
               </p>
             </div>
             <span className="badge badge-info">Đồng bộ 1 nguồn</span>

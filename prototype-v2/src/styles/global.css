@@ -20395,3 +20395,768 @@ button {
   color: var(--text-tertiary);
   text-align: center;
 }
+
+
+/* ============================================================================
+   Release Phase Switcher Bar (Dev & Roadmap Preview — Phase 1 MVP -> Phase 4 Full)
+   ============================================================================ */
+.g-shell {
+  --phase-bar-h: 0px;
+}
+
+.g-shell.has-phase-bar {
+  --phase-bar-h: 40px;
+}
+
+.g-shell.has-phase-bar .g-topbar {
+  top: var(--phase-bar-h);
+}
+
+.g-shell.has-phase-bar .g-body {
+  min-height: calc(100vh - var(--topbar-h) - var(--phase-bar-h));
+}
+
+.g-shell.has-phase-bar .g-sidebar {
+  top: calc(var(--topbar-h) + var(--phase-bar-h));
+  height: calc(100vh - var(--topbar-h) - var(--phase-bar-h));
+}
+
+.phase-dev-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: var(--phase-bar-h);
+  padding: 0 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-primary);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.phase-dev-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  justify-self: start;
+}
+
+.phase-dev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--r-full);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary-fg);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.phase-dev-caption {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phase-dev-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  justify-self: center;
+}
+
+.phase-dev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.phase-dev-pill:hover {
+  color: var(--text-strong);
+  background: var(--hover-neutral);
+}
+
+.phase-dev-pill.active {
+  background: var(--bg-surface);
+  color: var(--brand-primary-fg);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.phase-dev-pill-time {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.phase-dev-pill.active .phase-dev-pill-time {
+  color: var(--brand-primary-fg);
+  opacity: 0.85;
+}
+
+.phase-dev-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+}
+
+.phase-dev-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.phase-dev-action-btn:hover {
+  border-color: var(--ikame-orange);
+  color: var(--brand-primary-fg);
+  background: var(--brand-primary-subtle);
+}
+
+.phase-dev-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-full);
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.phase-dev-icon-btn:hover {
+  background: var(--hover-neutral);
+  color: var(--text-strong);
+}
+
+/* Phase Roadmap 4-Column Modal Cards */
+.phase-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.phase-roadmap-card {
+  text-align: left;
+  padding: 12px;
+  border-radius: var(--r-12);
+  border: 1.5px solid var(--border-primary);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.phase-roadmap-card:hover {
+  border-color: var(--ikame-orange);
+  transform: translateY(-1px);
+}
+
+.phase-roadmap-card.current {
+  border-color: var(--ikame-orange);
+  background: var(--brand-primary-subtle);
+}
+
+.phase-roadmap-card.future {
+  opacity: 0.78;
+}
+
+.phase-roadmap-bar {
+  height: 3px;
+  border-radius: var(--r-full);
+  background: var(--border-primary);
+  margin-bottom: 4px;
+}
+
+.phase-roadmap-card.included .phase-roadmap-bar {
+  background: var(--ikame-orange);
+}
+
+.phase-roadmap-code {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+}
+
+.phase-roadmap-card.current .phase-roadmap-code {
+  color: var(--brand-primary-fg);
+}
+
+.phase-roadmap-status {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  color: var(--text-tertiary);
+}
+
+.phase-roadmap-card.current .phase-roadmap-status {
+  background: var(--ikame-orange);
+  color: #ffffff;
+}
+
+.phase-roadmap-time {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.phase-roadmap-card.current .phase-roadmap-time {
+  color: var(--brand-primary-fg);
+}
+
+.phase-roadmap-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-strong);
+  line-height: 1.25;
+}
+
+.phase-roadmap-goal {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+.phase-roadmap-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1100px) {
+  .hide-tablet {
+    display: none !important;
+  }
+  .phase-dev-bar {
+    grid-template-columns: auto 1fr auto;
+    padding: 0 10px;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 960px) {
+  .g-shell.has-phase-bar .g-sidebar {
+    top: calc(var(--topbar-h) + var(--phase-bar-h));
+    height: auto;
+  }
+  .phase-roadmap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .phase-dev-bar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .phase-dev-pill {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .phase-roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ============================================================================
+   Google Quiet Hub Home Experience (1-Column Centered · High Whitespace)
+   ============================================================================ */
+.ghub-page {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 0 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.ghub-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 6px 2px 0;
+}
+
+.ghub-search-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ghub-omni-elevated {
+  min-height: 52px;
+  padding: 6px 10px 6px 18px !important;
+  border-radius: var(--r-full) !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-primary) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ghub-omni-elevated:focus-within {
+  border-color: var(--ikame-orange) !important;
+  box-shadow: 0 4px 18px rgba(242, 101, 34, 0.12), 0 0 0 3px rgba(242, 101, 34, 0.09);
+}
+
+.ghub-search-zone .qa-strip {
+  justify-content: center;
+}
+
+/* Layer 3: Google Signal Strip ("Bạn có N việc cần xử lý -> Xem chi tiết") */
+.ghub-signals-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ghub-signal-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  border-radius: var(--r-16);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-subtle);
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.ghub-signal-strip:hover {
+  border-color: var(--ikame-orange);
+  background: var(--bg-surface);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
+}
+
+.ghub-signal-strip.has-urgent {
+  background: var(--brand-primary-subtle);
+  border-color: rgba(242, 101, 34, 0.28);
+}
+
+.ghub-signal-strip.has-urgent:hover {
+  border-color: var(--ikame-orange);
+}
+
+.ghub-signal-strip.is-clear {
+  background: var(--success-bg);
+  border-color: rgba(19, 115, 51, 0.24);
+}
+
+.ghub-signal-main {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ghub-signal-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.ghub-signal-dot.urgent {
+  background: rgba(242, 101, 34, 0.16);
+}
+
+.ghub-signal-dot.urgent::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: var(--r-full);
+  background: var(--ikame-orange);
+}
+
+.ghub-signal-dot.normal {
+  background: var(--info-bg);
+}
+
+.ghub-signal-dot.normal::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--info-fg);
+}
+
+.ghub-signal-dot.clear {
+  background: var(--success-fg);
+  color: #ffffff;
+}
+
+.ghub-signal-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-strong);
+  line-height: 1.3;
+}
+
+.ghub-signal-title strong {
+  font-weight: 700;
+}
+
+.ghub-signal-sub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ghub-signal-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-primary-fg);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.ghub-signal-strip:hover .ghub-signal-cta {
+  border-color: var(--ikame-orange);
+}
+
+.ghub-onboarding-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: var(--r-14);
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.ghub-onboarding-strip:hover {
+  transform: translateY(-1px);
+}
+
+/* Layer 4: 3 Glanceable Navigation Hub Cards */
+.ghub-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ghub-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--r-16);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.ghub-card:hover {
+  border-color: var(--border-strong, var(--border-primary));
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+  transform: translateY(-1px);
+}
+
+.ghub-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ghub-card-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.ghub-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--success-fg);
+}
+
+.ghub-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 54px;
+}
+
+.ghub-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ghub-card-title-link {
+  text-decoration: none;
+  color: var(--text-strong);
+}
+
+.ghub-card-title-link:hover {
+  color: var(--brand-primary-fg);
+}
+
+.ghub-card-meta {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.ghub-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ghub-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ghub-card-link:hover,
+.ghub-card-link.primary {
+  color: var(--brand-primary-fg);
+}
+
+@media (max-width: 900px) {
+  .ghub-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .ghub-page {
+    padding-top: 10px;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ghub-signal-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .ghub-signal-cta {
+    width: 100%;
+    justify-content: center;
+  }
+  .ghub-search-zone .qa-strip {
+    justify-content: flex-start;
+  }
+}
+
+
+/* Quiet Hub 2-Column Variant & Single Metric Ribbon (Manager / iCheck / Onboarding) */
+.ghub-cards-grid.ghub-cards-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ghub-metric-ribbon {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: var(--r-16);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.ghub-metric-cell {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ghub-metric-cell + .ghub-metric-cell {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.ghub-metric-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.ghub-metric-val {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-strong);
+  line-height: 1.15;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ghub-metric-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ghub-metric-delta.pos {
+  color: var(--success-fg);
+}
+
+.ghub-metric-sub {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 900px) {
+  .ghub-cards-grid.ghub-cards-2,
+  .ghub-metric-ribbon {
+    grid-template-columns: 1fr;
+  }
+  .ghub-metric-cell + .ghub-metric-cell {
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+
+/* Dedicated 60-Day Onboarding Journey Topbar Pill (Probation / New Joiner Experience) */
+.g-onb-topbar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px 0 8px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  color: var(--info-fg);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  margin-right: 4px;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.g-onb-topbar-pill:hover {
+  border-color: var(--info-fg);
+  box-shadow: 0 2px 10px rgba(25, 103, 210, 0.14);
+  transform: translateY(-0.5px);
+}
+
+.g-onb-topbar-pill.active {
+  background: var(--brand-primary-subtle);
+  border-color: var(--ikame-orange);
+  color: var(--brand-primary-fg);
+}
+
+.g-onb-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.g-onb-topbar-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.g-onb-topbar-step {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, 0.72);
+  color: inherit;
+}
+
+[data-theme='dark'] .g-onb-topbar-step,
+[data-theme='noel'] .g-onb-topbar-step {
+  background: rgba(255, 255, 255, 0.12);
+}

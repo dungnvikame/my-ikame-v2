@@ -127,6 +127,7 @@ export const OnboardingPage: React.FC = () => {
   const {
     noelMode,
     lens,
+    phaseFlags,
     switchLens,
     currentPerson,
     people,
@@ -152,6 +153,9 @@ export const OnboardingPage: React.FC = () => {
   const [selectedMilestone, setSelectedMilestone] = useState<MilestoneId | 'all'>('m3');
   const [expandedQuestId, setExpandedQuestId] = useState<string | null>(null);
   const [activeGuide, setActiveGuide] = useState<KitGuide | null>(null);
+  const [companionsOpen, setCompanionsOpen] = useState(false);
+  const [kitMenuOpen, setKitMenuOpen] = useState(false);
+  const [pulseOpen, setPulseOpen] = useState(false);
 
   // Celebration & Mascot micro-interaction state
   const [mascotBounce, setMascotBounce] = useState(false);
@@ -241,7 +245,7 @@ export const OnboardingPage: React.FC = () => {
       : `Đã mở huy hiệu 30 ngày · Còn ${quests.length - doneCount} bước tới mốc Chính thức`;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ width: '100%', maxWidth: 1080, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
       <MilestoneCelebrationOverlay
         triggerId={celebrationId}
         title={celebrationCopy.title}
@@ -392,10 +396,104 @@ export const OnboardingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. Two-Column Calm Workspace */}
-      <div className="layout-with-rail" style={{ gap: 18 }}>
-        {/* Left Column: Next Step Strip + Clean Expandable Quests */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* 2. Calm 1-Column Utility Strip (Buddy/Manager · Survival Kit · Milestone Pulse on demand) */}
+      <section className="ghub-cards-grid" aria-label="Hỗ trợ đồng hành người mới">
+        <button
+          type="button"
+          className="ghub-signal-strip"
+          style={{ padding: '12px 14px', textAlign: 'left', cursor: 'pointer' }}
+          onClick={() => setCompanionsOpen(true)}
+        >
+          <div className="ghub-signal-main" style={{ gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+              <span style={{ borderRadius: 'var(--r-full)', border: '2px solid var(--bg-surface)', display: 'inline-flex' }}>
+                <Avatar person={buddy} size={26} />
+              </span>
+              <span style={{ marginLeft: -8, borderRadius: 'var(--r-full)', border: '2px solid var(--bg-surface)', display: 'inline-flex' }}>
+                <Avatar person={manager} size={26} />
+              </span>
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' }}>Người đồng hành</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                Buddy &amp; Quản lý · Đặt 1:1
+              </div>
+            </div>
+          </div>
+          <ArrowRight size={13.5} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
+        </button>
+
+        <button
+          type="button"
+          className="ghub-signal-strip"
+          style={{ padding: '12px 14px', textAlign: 'left', cursor: 'pointer' }}
+          onClick={() => setKitMenuOpen(true)}
+        >
+          <div className="ghub-signal-main" style={{ gap: 10 }}>
+            <span
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 'var(--r-10)',
+                background: 'var(--brand-primary-subtle)',
+                color: 'var(--brand-primary-fg)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Laptop size={14} />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' }}>Cẩm nang nhanh</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                Giờ làm · Wifi · Lương &amp; Phúc lợi
+              </div>
+            </div>
+          </div>
+          <ArrowRight size={13.5} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
+        </button>
+
+        <button
+          type="button"
+          className={`ghub-signal-strip ${currentSurveyScore ? 'is-clear' : ''}`}
+          style={{ padding: '12px 14px', textAlign: 'left', cursor: 'pointer' }}
+          onClick={() => setPulseOpen(true)}
+        >
+          <div className="ghub-signal-main" style={{ gap: 10 }}>
+            <span
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 'var(--r-10)',
+                background: currentSurveyScore ? 'var(--success-bg)' : 'var(--info-bg)',
+                color: currentSurveyScore ? 'var(--success-fg)' : 'var(--info-fg)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              {currentSurveyScore ? <CheckCircle2 size={14} /> : <MessageSquareHeart size={14} />}
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' }}>
+                Cảm nhận {activeSurveyKey === 'day30' ? '30 ngày' : '60 ngày'}
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {currentSurveyScore
+                  ? `Đã gửi (${PULSE_OPTIONS.find((o) => o.score === currentSurveyScore)?.label})`
+                  : 'Khảo sát ẩn danh 1 chạm · P&OD'}
+              </div>
+            </div>
+          </div>
+          <ArrowRight size={13.5} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
+        </button>
+      </section>
+
+      {/* 3. Single Focused Module: Next Step Strip + Clean Expandable Milestone Checklist */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {nextQuest && (
             <div className="onb-next-bar">
               <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0, flex: 1 }}>
@@ -565,198 +663,202 @@ export const OnboardingPage: React.FC = () => {
               </section>
             );
           })}
-        </div>
+      </div>
 
-        {/* Right Rail: Companions + 2x2 Pocket Survival Kit + 1-Tap Pulse */}
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* 1. Buddy & Manager + Next 1:1 */}
-          <section className="card" style={{ padding: '16px 18px' }}>
-            <div className="card-header" style={{ marginBottom: 8 }}>
-              <h2 className="card-title" style={{ fontSize: 14 }}>
-                Người đồng hành
-              </h2>
+      {/* Modal 1: Buddy & Manager Companions */}
+      <Modal
+        open={companionsOpen}
+        onClose={() => setCompanionsOpen(false)}
+        title="Người đồng hành của bạn"
+        subtitle="Luôn sẵn sàng hỗ trợ bạn trong 60 ngày đầu tại iKame"
+        maxWidth={460}
+        footer={
+          <button type="button" className="btn btn-secondary" onClick={() => setCompanionsOpen(false)}>
+            Đóng
+          </button>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="clean-list">
+            <div className="clean-row" style={{ padding: '10px 0' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <Avatar person={buddy} size={36} />
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)' }}>{buddy.name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>Buddy · {buddy.slack}</div>
+                </div>
+              </div>
+              <Link
+                to={`/icom/feed?compose=kudos&to=${buddy.id}`}
+                className="btn btn-dim btn-sm"
+                onClick={() => setCompanionsOpen(false)}
+              >
+                <Sparkles size={12} /> Kudos
+              </Link>
             </div>
 
-            <div className="clean-list">
-              <div className="clean-row" style={{ padding: '9px 0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                  <Avatar person={buddy} size={32} />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)' }}>{buddy.name}</div>
-                    <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>Buddy · {buddy.slack}</div>
-                  </div>
+            <div className="clean-row" style={{ padding: '10px 0' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <Avatar person={manager} size={36} />
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-strong)' }}>{manager.name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>Quản lý trực tiếp · {manager.slack}</div>
                 </div>
-                <Link
-                  to={`/icom/feed?compose=kudos&to=${buddy.id}`}
-                  className="btn btn-dim btn-sm"
-                  style={{ height: 26, fontSize: 11.5 }}
-                >
-                  <Sparkles size={12} /> Kudos
-                </Link>
               </div>
-
-              <div className="clean-row" style={{ padding: '9px 0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                  <Avatar person={manager} size={32} />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)' }}>{manager.name}</div>
-                    <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>Quản lý · {manager.slack}</div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-dim btn-sm"
-                  style={{ height: 26, fontSize: 11.5 }}
-                  onClick={() => schedule1on1(manager.name)}
-                >
-                  Đặt 1:1
-                </button>
-              </div>
-            </div>
-
-            {joiner.pulse?.next1on1 && (
-              <div
-                style={{
-                  marginTop: 8,
-                  padding: '8px 10px',
-                  borderRadius: 'var(--r-10)',
-                  background: 'var(--bg-subtle)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 7,
-                  fontSize: 12,
-                  color: 'var(--text-secondary)',
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  schedule1on1(manager.name);
+                  setCompanionsOpen(false);
                 }}
               >
-                <Calendar size={13} style={{ color: 'var(--brand-primary-fg)', flexShrink: 0 }} />
-                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {joiner.pulse.next1on1}
-                </span>
-              </div>
-            )}
-          </section>
-
-          {/* 2. Ultra-Clean 2x2 Survival Kit */}
-          <section className="card" style={{ padding: '16px 18px' }}>
-            <div className="card-header" style={{ marginBottom: 10 }}>
-              <h2 className="card-title" style={{ fontSize: 14 }}>
-                Cẩm nang người mới
-              </h2>
+                Đặt 1:1
+              </button>
             </div>
+          </div>
 
-            <div className="onb-kit-grid">
-              {SURVIVAL_KIT.map((item) => (
+          {joiner.pulse?.next1on1 && (
+            <div
+              style={{
+                padding: '10px 12px',
+                borderRadius: 'var(--r-10)',
+                background: 'var(--bg-subtle)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: 12.5,
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <Calendar size={14} style={{ color: 'var(--brand-primary-fg)', flexShrink: 0 }} />
+              <span>Lịch 1:1 sắp tới: {joiner.pulse.next1on1}</span>
+            </div>
+          )}
+        </div>
+      </Modal>
+
+      {/* Modal 2: Survival Kit Chooser */}
+      <Modal
+        open={kitMenuOpen}
+        onClose={() => setKitMenuOpen(false)}
+        title="Cẩm nang người mới"
+        subtitle="Tóm tắt nhanh những thông tin cần thiết nhất trong tuần đầu"
+        maxWidth={460}
+        footer={
+          <button type="button" className="btn btn-secondary" onClick={() => setKitMenuOpen(false)}>
+            Đóng
+          </button>
+        }
+      >
+        <div className="onb-kit-grid">
+          {SURVIVAL_KIT.filter((item) => phaseFlags.hasAiAssistant || !item.directAiPrompt).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="onb-kit-tile"
+              onClick={() => {
+                setKitMenuOpen(false);
+                if (item.directAiPrompt) {
+                  openAiWithPrompt(item.directAiPrompt);
+                } else if (item.guide) {
+                  setActiveGuide(item.guide);
+                }
+              }}
+            >
+              <span
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 'var(--r-8)',
+                  background: item.accentBg,
+                  color: item.accentFg,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                {item.icon}
+              </span>
+              <span style={{ lineHeight: 1.25 }}>{item.label}</span>
+            </button>
+          ))}
+        </div>
+      </Modal>
+
+      {/* Modal 3: 1-Tap Milestone Pulse Survey */}
+      <Modal
+        open={pulseOpen}
+        onClose={() => setPulseOpen(false)}
+        title={activeSurveyKey === 'day30' ? 'Cảm nhận mốc 30 ngày' : 'Cảm nhận mốc 60 ngày'}
+        subtitle="Phản hồi ẩn danh gửi về P&OD để cải thiện trải nghiệm hội nhập"
+        maxWidth={460}
+        footer={
+          <button type="button" className="btn btn-secondary" onClick={() => setPulseOpen(false)}>
+            Đóng
+          </button>
+        }
+      >
+        {currentSurveyScore ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '12px 14px',
+              borderRadius: 'var(--r-10)',
+              background: 'var(--success-bg)',
+              color: 'var(--success-fg)',
+              fontSize: 13,
+              fontWeight: 600,
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <CheckCircle2 size={15} /> Đã gửi ({PULSE_OPTIONS.find((o) => o.score === currentSurveyScore)?.label})
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => submitOnboardingSurvey(activeSurveyKey, undefined)}
+            >
+              Đổi đánh giá
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="onb-pulse-grid">
+              {PULSE_OPTIONS.map((opt) => (
                 <button
-                  key={item.id}
+                  key={opt.score}
                   type="button"
-                  className="onb-kit-tile"
-                  onClick={() => {
-                    if (item.directAiPrompt) {
-                      openAiWithPrompt(item.directAiPrompt);
-                    } else if (item.guide) {
-                      setActiveGuide(item.guide);
-                    }
-                  }}
+                  className={`onb-pulse-btn ${pendingPulseScore === opt.score ? 'active' : ''}`}
+                  onClick={() => handleSelectPulse(opt.score)}
                 >
-                  <span
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: 'var(--r-8)',
-                      background: item.accentBg,
-                      color: item.accentFg,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {item.icon}
-                  </span>
-                  <span style={{ lineHeight: 1.25 }}>{item.label}</span>
+                  <span style={{ fontSize: 18, lineHeight: 1.1 }}>{opt.emoji}</span>
+                  <span>{opt.label}</span>
                 </button>
               ))}
             </div>
-          </section>
 
-          {/* 3. 1-Tap Milestone Pulse */}
-          <section className="card" style={{ padding: '16px 18px' }}>
-            <div className="card-header" style={{ marginBottom: 10 }}>
-              <h2 className="card-title" style={{ fontSize: 14 }}>
-                <MessageSquareHeart size={15} style={{ color: 'var(--brand-primary-fg)' }} />{' '}
-                {activeSurveyKey === 'day30' ? 'Cảm nhận 30 ngày' : 'Cảm nhận 60 ngày'}
-              </h2>
-              <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>Ẩn danh · P&OD</span>
-            </div>
-
-            {currentSurveyScore ? (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '8px 12px',
-                  borderRadius: 'var(--r-10)',
-                  background: 'var(--success-bg)',
-                  color: 'var(--success-fg)',
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <CheckCircle2 size={14} /> Đã gửi ({PULSE_OPTIONS.find((o) => o.score === currentSurveyScore)?.label})
-                </span>
-                <button
-                  type="button"
-                  onClick={() => submitOnboardingSurvey(activeSurveyKey, undefined)}
-                  style={{
-                    border: 'none',
-                    background: 'transparent',
-                    color: 'var(--text-secondary)',
-                    fontSize: 11.5,
-                    fontWeight: 500,
-                    padding: 0,
-                  }}
-                >
-                  Đổi
+            {pendingPulseScore !== null && (
+              <form onSubmit={handleSendPulseWithNote} style={{ display: 'flex', gap: 6 }}>
+                <input
+                  className="input"
+                  style={{ height: 34, fontSize: 13 }}
+                  value={pulseNote}
+                  onChange={(e) => setPulseNote(e.target.value)}
+                  placeholder="Điều bạn cần hỗ trợ thêm (tuỳ chọn)..."
+                  autoFocus
+                />
+                <button type="submit" className="btn btn-primary btn-sm" style={{ height: 34, flexShrink: 0 }}>
+                  Gửi
                 </button>
-              </div>
-            ) : (
-              <>
-                <div className="onb-pulse-grid">
-                  {PULSE_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.score}
-                      type="button"
-                      className={`onb-pulse-btn ${pendingPulseScore === opt.score ? 'active' : ''}`}
-                      onClick={() => handleSelectPulse(opt.score)}
-                    >
-                      <span style={{ fontSize: 17, lineHeight: 1.1 }}>{opt.emoji}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                {pendingPulseScore !== null && (
-                  <form onSubmit={handleSendPulseWithNote} style={{ marginTop: 8, display: 'flex', gap: 6 }}>
-                    <input
-                      className="input"
-                      style={{ height: 32, fontSize: 12.5 }}
-                      value={pulseNote}
-                      onChange={(e) => setPulseNote(e.target.value)}
-                      placeholder="Điều bạn cần hỗ trợ thêm (tuỳ chọn)..."
-                      autoFocus
-                    />
-                    <button type="submit" className="btn btn-primary btn-sm" style={{ height: 32, flexShrink: 0 }}>
-                      Gửi
-                    </button>
-                  </form>
-                )}
-              </>
+              </form>
             )}
-          </section>
-        </aside>
-      </div>
+          </div>
+        )}
+      </Modal>
 
       {/* Clean 3-Bullet Survival Kit Quick Modal */}
       <Modal
@@ -779,7 +881,7 @@ export const OnboardingPage: React.FC = () => {
                 {activeGuide.actionLabel} <ArrowRight size={14} />
               </Link>
             )}
-            {activeGuide?.aiPrompt && (
+            {activeGuide?.aiPrompt && phaseFlags.hasAiAssistant && (
               <button
                 type="button"
                 className="btn btn-primary"

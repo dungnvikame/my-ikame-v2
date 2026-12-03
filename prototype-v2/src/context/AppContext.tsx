@@ -34,6 +34,14 @@ import { DEFAULT_QUICK_ACTION_IDS } from '../lib/quickActions';
 import { CustomWorkspaceApp, INITIAL_CUSTOM_APPS } from '../lib/workspaceApps';
 import { ClubItem, INITIAL_CLUBS } from '../lib/clubsData';
 import { CLUB_MEDIA } from '../lib/feedMedia';
+import {
+  DEFAULT_PHASE,
+  getPhaseFlags,
+  parsePhaseParam,
+  PHASE_CATALOG,
+  PhaseFlags,
+  ProductPhase,
+} from '../lib/phaseConfig';
 
 export interface ToastItem {
   id: string;
@@ -61,6 +69,13 @@ interface AppContextValue {
   setSidebarCollapsed: (v: boolean) => void;
   ssoLocked: boolean;
   setSsoLocked: (v: boolean) => void;
+
+  // Release Phase Mode (Phase 1 MVP -> Phase 4 Full)
+  phase: ProductPhase;
+  setPhase: (next: ProductPhase) => void;
+  phaseFlags: PhaseFlags;
+  phaseBarVisible: boolean;
+  setPhaseBarVisible: (v: boolean) => void;
 
   // Lens & Persona
   lens: LensKey;
@@ -93,6 +108,10 @@ interface AppContextValue {
   objectives: ObjectiveItem[];
   quests: OnboardingQuest[];
   todayItems: TodayActionItem[];
+  actionQueue: TodayActionItem[];
+  completedActionIds: string[];
+  completeActionItem: (id: string, title?: string) => void;
+  restoreCompletedActions: () => void;
   notifications: AppNotification[];
   unreadCount: number;
   notifPrefs: NotificationPref[];
@@ -295,6 +314,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [ssoLocked, setSsoLocked] = useState(false);
+
+  // Release Phase Mode: default to Phase 4 (Full) unless ?phase=1..4 is explicitly specified
+  const [phase, setPhaseState] = useState<ProductPhase>(() => {
+    if (typeof window !== 'undefined') {
+      const parsed = parsePhaseParam(new URLSearchParams(window.location.search).get('phase'));
+      if (parsed) return parsed;
+    }
+    return DEFAULT_PHASE;
+  });
+
+  const [phaseBarVisible, setPhaseBarVisible] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('shot') === '1' || params.get('clean') === '1') return false;
+    }
+    return true;
+  });
+
+  const phaseFlags = useMemo(() => getPhaseFlags(phase), [phase]);
+
   const [lens, setLens] = useState<LensKey>(() => {
     if (typeof window !== 'undefined') {
       const q = new URLSearchParams(window.location.search).get('lens');
@@ -528,6 +567,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setNotifications((prev) => [next, ...prev]);
     },
     [notifPrefsByPerson]
+  );
+
+  const setPhase = useCallback(
+    (next: ProductPhase) => {
+      setPhaseState(next);
+      // Close AI spotlight if switching below Phase 3
+      if (next < 3) {
+        setQuickAskOpen(false);
+      }
+      // Sync URL ?phase= param so links can be copied & shared directly per phase
+      if (typeof window !== 'undefined') {
+        try {
+          const url = new URL(window.location.href);
+          if (next === DEFAULT_PHASE) {
+            url.searchParams.delete('phase');
+          } else {
+            url.searchParams.set('phase', String(next));
+          }
+          window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+        } catch {
+          // ignore history errors
+        }
+      }
+      const meta = PHASE_CATALOG[next];
+      pushToast({
+        title: `Đang xem ${meta.code} · ${meta.title}`,
+        description: `${meta.timeline} — ${meta.goal}`,
+        tone: 'info',
+      });
+    },
+    [pushToast]
   );
 
   const switchLens = useCallback(
@@ -770,6 +840,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [pushToast]
   );
 
+  const [completedActionIds, setCompletedActionIds] = useState<string[]>([]);
+
+  const completeActionItem = useCallback(
+    (id: string, title?: string) => {
+      setCompletedActionIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      pushToast({
+        title: 'Đã hoàn thành đầu việc',
+        description: title,
+        tone: 'success',
+      });
+    },
+    [pushToast]
+  );
+
+  const restoreCompletedActions = useCallback(() => {
+    setCompletedActionIds([]);
+    pushToast({ title: 'Đã khôi phục các đầu việc đã đánh dấu xong', tone: 'info' });
+  }, [pushToast]);
+
   const todayItems = useMemo(() => {
     return buildTodayItems({
       person: currentPerson,
@@ -779,12 +868,181 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       quests,
       checkedInToday: isCheckedInToday,
       isComAdmin: lens === 'com_admin',
+      includeOnboarding: phaseFlags.hasOnboarding,
+      includeAi: phaseFlags.hasAiAssistant,
+      includeMultiSystem: phaseFlags.hasMultiSystemRequests,
     });
-  }, [currentPerson, posts, events, objectives, quests, isCheckedInToday, lens]);
+  }, [currentPerson, posts, events, objectives, quests, isCheckedInToday, lens, phaseFlags]);
+
+  // Unified Action Queue shared 1:1 between Home Signal Strip, Sidebar badge & /my-tasks
+  const actionQueue = useMemo(() => {
+    const core = todayItems.filter(
+      (item) =>
+        item.actionKind !== 'checkin' &&
+        !(item.source === 'Lịch' && item.actionLabel === 'Xem sự kiện')
+    );
+    const extras: TodayActionItem[] = [];
+
+    // 1. iCheck missing attendance use case
+    if (!core.some((i) => i.source === 'iCheck')) {
+      extras.push({
+        id: 'home-icheck-missing',
+        priorityGroup: 1,
+        severity: 86,
+        deadlineSort: 1,
+        official: true,
+        recency: 92,
+        title: 'Xử lý thiếu công ngày 24/11 trên iCheck (Quên chấm công chiều)',
+        subtitle: 'Tạo đề xuất Quên chấm công trước kỳ chốt công tháng',
+        source: 'iCheck',
+        urgencyLabel: 'Cần bổ sung',
+        urgencyTone: 'warning',
+        actionLabel: 'Bổ sung công',
+        actionKind: 'open_route',
+        actionRoute: '/icheck?action=forgot',
+      });
+    }
+
+    // 2. iGoal My EKS + Weekly Report use cases
+    if (!core.some((i) => i.source === 'iGoal')) {
+      extras.push({
+        id: 'home-eks-checkin',
+        priorityGroup: 2,
+        severity: 72,
+        deadlineSort: 2,
+        official: true,
+        recency: 90,
+        title: 'Check-in tiến độ My EKS tuần 48',
+        subtitle: 'Cập nhật tiến độ mục tiêu H2/2026 trên iGoal',
+        source: 'iGoal',
+        urgencyLabel: 'Hạn 30/11',
+        urgencyTone: 'warning',
+        actionLabel: 'Check-in',
+        actionKind: 'open_route',
+        actionRoute: '/igoal/my-eks?action=update-progress',
+      });
+    }
+    extras.push({
+      id: 'home-weekly-report',
+      priorityGroup: 3,
+      severity: 62,
+      deadlineSort: 3,
+      official: false,
+      recency: 86,
+      title: 'Viết báo cáo tuần 48 (4 hạng mục iGoal)',
+      subtitle: 'Cập nhật kết quả, vướng mắc & kế hoạch tuần tới trên iGoal',
+      source: 'iGoal',
+      urgencyLabel: 'Thứ 6 · 17:00',
+      urgencyTone: 'info',
+      actionLabel: 'Viết báo cáo',
+      actionKind: 'open_route',
+      actionRoute: '/igoal/my-eks?action=weekly-report',
+    });
+
+    // 3. Multi-system & iWiki tasks (Phase 2 iWiki / Phase 3 Multi-system)
+    if (phaseFlags.hasMultiSystemRequests) {
+      extras.push({
+        id: 'home-asana-pilot',
+        priorityGroup: 1,
+        severity: 84,
+        deadlineSort: 2,
+        official: false,
+        recency: 88,
+        title: 'Đồng bộ phạm vi Pilot 4 tuần My iKame với team COM & Engineering',
+        subtitle: 'Chốt danh sách nhóm pilot đợt 1 và kịch bản khảo sát tuần 2',
+        source: 'Asana',
+        urgencyLabel: 'Hạn 30/11',
+        urgencyTone: 'warning',
+        actionLabel: 'Hoàn thành',
+        actionKind: 'complete_quest',
+      });
+    }
+    if (phaseFlags.hasIWiki) {
+      extras.push({
+        id: 'home-iwiki-appkit',
+        priorityGroup: 2,
+        severity: 68,
+        deadlineSort: 3,
+        official: false,
+        recency: 82,
+        title: 'Hoàn thiện tài liệu chuẩn iKame App Kit trên iWiki',
+        subtitle: 'Bổ sung hướng dẫn phân quyền SSO & quy chuẩn đóng gói ứng dụng Native',
+        source: 'iWiki',
+        urgencyLabel: 'Hôm nay · 16:00',
+        urgencyTone: 'info',
+        actionLabel: 'Mở iWiki',
+        actionKind: 'open_route',
+        actionRoute: '/iwiki?article=w-app-kit',
+      });
+    }
+    if (phaseFlags.hasMultiSystemRequests) {
+      extras.push({
+        id: 'home-asana-ai-demo',
+        priorityGroup: 3,
+        severity: 54,
+        deadlineSort: 6,
+        official: false,
+        recency: 75,
+        title: 'Chuẩn bị slide demo cho Learn & Share – Làm chủ AI (09/12)',
+        subtitle: 'Phối hợp chuyên gia AI team Tech chốt kịch bản thực hành',
+        source: 'Asana',
+        urgencyLabel: 'Hạn 08/12',
+        urgencyTone: 'neutral',
+        actionLabel: 'Hoàn thành',
+        actionKind: 'complete_quest',
+      });
+    }
+
+    // 4. HRIS expiring/missing doc fallback
+    const expiringDoc = currentPerson.documents.find((d) => d.status === 'expiring' || d.status === 'missing');
+    if (expiringDoc && !core.some((i) => i.source === 'HRIS')) {
+      extras.push({
+        id: `home-doc-${expiringDoc.id}`,
+        priorityGroup: 3,
+        severity: 55,
+        deadlineSort: 4,
+        official: true,
+        recency: 80,
+        title: `Bổ sung ${expiringDoc.title}`,
+        subtitle: 'Hoàn tất hồ sơ nhân sự trên HRIS',
+        source: 'HRIS',
+        urgencyLabel: expiringDoc.dueDate ? `Hạn ${expiringDoc.dueDate}` : 'Cần cập nhật',
+        urgencyTone: 'info',
+        actionLabel: 'Cập nhật',
+        actionKind: 'open_route',
+        actionRoute: '/profile?tab=documents',
+      });
+    }
+
+    return [...core, ...extras]
+      .filter((item) => !completedActionIds.includes(item.id))
+      .sort((a, b) => a.priorityGroup - b.priorityGroup || b.severity - a.severity);
+  }, [todayItems, currentPerson.documents, completedActionIds, phaseFlags]);
 
   const userNotifications = useMemo(
-    () => notifications.filter((n) => n.recipientId === currentPerson.id),
-    [notifications, currentPerson.id]
+    () =>
+      notifications.filter((n) => {
+        if (n.recipientId !== currentPerson.id) return false;
+        if (!phaseFlags.hasOnboarding && (n.group === 'onboarding' || n.actionRoute.startsWith('/onboarding'))) {
+          return false;
+        }
+        if (!phaseFlags.hasIWiki && n.actionRoute.startsWith('/iwiki')) return false;
+        if (
+          !phaseFlags.hasComOps &&
+          (n.actionRoute.startsWith('/icom/clubs') || n.actionRoute.startsWith('/icom/admin'))
+        ) {
+          return false;
+        }
+        if (
+          !phaseFlags.hasMultiSystemRequests &&
+          (n.source.toLowerCase().includes('itplatform') || n.source.toLowerCase().includes('ifinance'))
+        ) {
+          return false;
+        }
+        if (!phaseFlags.hasManagerSuite && n.actionRoute.startsWith('/manager')) return false;
+        return true;
+      }),
+    [notifications, currentPerson.id, phaseFlags]
   );
 
   const unreadCount = useMemo(
@@ -1898,12 +2156,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const openAiWithPrompt = useCallback(
     (prompt: string) => {
+      if (!phaseFlags.hasAiAssistant) {
+        pushToast({
+          title: 'Trợ lý AI iKame mở từ Phase 3 (02/2027)',
+          description: 'Chuyển sang Phase 3 trên thanh chọn Phase để trải nghiệm tính năng AI qua MCP.',
+          tone: 'info',
+        });
+        return;
+      }
       if (!window.location.pathname.startsWith('/assistant')) {
         setQuickAskOpen(true);
       }
       sendAiMessage(prompt);
     },
-    [sendAiMessage]
+    [phaseFlags.hasAiAssistant, pushToast, sendAiMessage]
   );
 
   const approveAiProposal = useCallback(
@@ -2112,6 +2378,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSidebarCollapsed,
     ssoLocked,
     setSsoLocked,
+    phase,
+    setPhase,
+    phaseFlags,
+    phaseBarVisible,
+    setPhaseBarVisible,
     lens,
     switchLens,
     currentPerson,
@@ -2138,6 +2409,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     objectives,
     quests,
     todayItems,
+    actionQueue,
+    completedActionIds,
+    completeActionItem,
+    restoreCompletedActions,
     notifications: userNotifications,
     unreadCount,
     notifPrefs,

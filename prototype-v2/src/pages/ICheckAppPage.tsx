@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
-  Building2,
+  ArrowRight,
   Calendar,
   CalendarClock,
   Check,
@@ -9,10 +9,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  FileText,
   HelpCircle,
   Home,
   Palmtree,
-  Sparkles,
   TimerReset,
   Users,
 } from 'lucide-react';
@@ -84,6 +84,7 @@ export const ICheckAppPage: React.FC = () => {
     requests,
     createRequest,
     openAiWithPrompt,
+    phaseFlags,
     pushToast,
   } = useApp();
 
@@ -305,30 +306,33 @@ export const ICheckAppPage: React.FC = () => {
   const lb = currentPerson.leaveBalance;
   const leavePct = Math.min(100, Math.round((lb.annualRemaining / Math.max(1, lb.annualTotal)) * 100));
   const myRequests = requests.filter((r) => r.personId === currentPerson.id);
+  const myPendingCount = myRequests.filter((r) => r.status === 'Chờ duyệt').length;
 
   return (
-    <div className="ux-page">
-      {/* 1. Luminous M3 iCheck Masthead */}
+    <div className="ux-page" style={{ width: '100%', maxWidth: 1080, margin: '0 auto' }}>
+      {/* 1. Clean Masthead */}
       <header className="ux-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-          <span className="m3-logo-tile" style={{ width: 44, height: 44, borderRadius: 14 }}>
-            <OfficialAppGlyph brandId="icheck" size={32} />
+          <span className="m3-logo-tile" style={{ width: 42, height: 42, borderRadius: 13 }}>
+            <OfficialAppGlyph brandId="icheck" size={30} />
           </span>
           <div>
-            <h1 className="ux-title">iCheck · Chấm công & Phép</h1>
+            <h1 className="ux-title">iCheck · Chấm công &amp; Phép</h1>
             <p className="ux-sub">
               Thứ Sáu, 27/11/2026 · Ca chuẩn 08:30 – 17:30 · Chuỗi 5 ngày đúng giờ
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={() => openAiWithPrompt('Chính sách chấm công & nghỉ phép thế nào?')}
-        >
-          <HelpCircle size={14} /> Hỏi AI chính sách công
-        </button>
+        {phaseFlags.hasAiAssistant && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => openAiWithPrompt('Chính sách chấm công & nghỉ phép thế nào?')}
+          >
+            <HelpCircle size={14} /> Hỏi AI chính sách công
+          </button>
+        )}
       </header>
 
       {/* 2. Top Row: Expressive Check-in Hero + Leave Balance Summary */}
@@ -437,59 +441,49 @@ export const ICheckAppPage: React.FC = () => {
         </section>
       </div>
 
-      {/* 3. SIGNATURE iCHECK WIDGET: "Hôm nay team ai vắng / WFH?" */}
-      <section className="ux-card" style={{ gap: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-            <Users size={17} style={{ color: 'var(--ikame-orange)' }} />
-            <h2 className="ux-card-title">Hôm nay team ai ở văn phòng · WFH · Vắng?</h2>
-          </div>
-
-          <div className="m3-chips">
-            {(
-              [
-                { id: 'all', label: `Tất cả (${teamPresence.length})` },
-                { id: 'office', label: `Văn phòng (${officeCount})` },
-                { id: 'wfh', label: `WFH (${wfhCount})` },
-                { id: 'away', label: `Vắng / Muộn (${awayCount})` },
-              ] as { id: PresenceFilter; label: string }[]
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`m3-chip ${presenceFilter === f.id ? 'active' : ''}`}
-                style={{ height: 28, fontSize: 12 }}
-                onClick={() => setPresenceFilter(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="ux-presence-strip">
-          {filteredPresence.map((row) => (
-            <div key={row.person.id} className="ux-presence-pill">
-              <Avatar person={row.person} size={32} />
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {row.person.name.split(' ').slice(-2).join(' ')}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-tertiary)' }}>
-                  {row.kind === 'office' && <Building2 size={11} style={{ color: 'var(--success-fg)' }} />}
-                  {row.kind === 'wfh' && <Home size={11} style={{ color: 'var(--info-fg)' }} />}
-                  {row.kind === 'away' && <Clock size={11} style={{ color: 'var(--ikame-orange)' }} />}
-                  <span>{row.status}</span>
-                </div>
+      {/* 3. Google Hub-and-Spoke Navigation Strips (instead of duplicating Watchers wall & Requests table) */}
+      <section className="ghub-cards-grid ghub-cards-2" aria-label="Điều hướng nhanh iCheck">
+        <Link to="/icheck/watchers" className="ghub-signal-strip" style={{ padding: '13px 16px' }}>
+          <div className="ghub-signal-main">
+            <Users size={16} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
+            <div style={{ minWidth: 0 }}>
+              <div className="ghub-signal-title" style={{ fontSize: 13.5 }}>
+                <strong>Người quan tâm hôm nay</strong>
+              </div>
+              <div className="ghub-signal-sub tabular">
+                {officeCount} văn phòng · {wfhCount} WFH · {awayCount} vắng/muộn
               </div>
             </div>
-          ))}
-        </div>
+          </div>
+          <span className="ghub-card-link primary">
+            Xem <ArrowRight size={13} />
+          </span>
+        </Link>
+
+        <Link to="/my-requests" className="ghub-signal-strip" style={{ padding: '13px 16px' }}>
+          <div className="ghub-signal-main">
+            <FileText size={16} style={{ color: 'var(--brand-primary-fg)', flexShrink: 0 }} />
+            <div style={{ minWidth: 0 }}>
+              <div className="ghub-signal-title" style={{ fontSize: 13.5 }}>
+                <strong>
+                  {myPendingCount > 0
+                    ? `${myPendingCount} đơn iCheck đang chờ duyệt`
+                    : `${myRequests.length} đề xuất gần đây`}
+                </strong>
+              </div>
+              <div className="ghub-signal-sub">
+                Theo dõi trạng thái, thu hồi &amp; lịch sử duyệt tập trung
+              </div>
+            </div>
+          </div>
+          <span className="ghub-card-link primary">
+            Đề xuất <ArrowRight size={13} />
+          </span>
+        </Link>
       </section>
 
-      {/* 4. Bottom Row: Monthly Attendance Calendar + Đề xuất của bạn */}
-      <div className="grid-2" style={{ gap: 18 }}>
-        <section className="ux-card" style={{ gap: 14 }}>
+      {/* 4. Focused Module 2: Monthly Attendance Calendar (Full Clean Width) */}
+      <section className="ux-card" style={{ gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-strong)' }}>
@@ -570,38 +564,6 @@ export const ICheckAppPage: React.FC = () => {
             </span>
           </div>
         </section>
-
-        {/* Đề xuất của bạn */}
-        <section className="ux-card" style={{ gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <h2 className="ux-card-title">Đề xuất gần đây của bạn</h2>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              style={{ color: 'var(--brand-primary-fg)' }}
-              onClick={() => openAiWithPrompt('Xin nghỉ phép năm ngày thứ 6')}
-            >
-              <Sparkles size={13} /> Tạo nhanh AI
-            </button>
-          </div>
-
-          <div className="clean-list">
-            {myRequests.map((r) => (
-              <div key={r.id} className="clean-row">
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-strong)' }}>{r.type}</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--text-tertiary)', marginTop: 2 }}>
-                    {r.dateRange} · {r.summary}
-                  </div>
-                </div>
-                <span className={`badge ${r.status === 'Đã duyệt' ? 'badge-success' : r.status === 'Từ chối' ? 'badge-error' : 'badge-warning'}`}>
-                  {r.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
 
       {/* 5. Authentic Production Modals: Xin đi muộn/về sớm · Xin nghỉ phép · Lịch sử trừ ngày phép */}
       <Modal

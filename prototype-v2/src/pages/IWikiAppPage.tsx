@@ -438,7 +438,7 @@ export const IWikiAppPage: React.FC = () => {
   const { section, space } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { currentPerson, lens, theme, openAiWithPrompt, pushToast } = useApp();
+  const { currentPerson, lens, theme, phaseFlags, openAiWithPrompt, pushToast } = useApp();
 
   const [articles, setArticles] = useState<WikiArticle[]>(WIKI_ARTICLES);
   const [query, setQuery] = useState('');
@@ -1013,7 +1013,9 @@ export const IWikiAppPage: React.FC = () => {
               <p className="iw-masthead-sub">
                 {spaceInfo
                   ? spaceInfo.desc
-                  : `Đề xuất cá nhân hoá cho ${currentPerson.title} · Tìm kiếm tức thì kèm tóm tắt iWiki AI trích nguồn`}
+                  : phaseFlags.hasIWikiAi
+                    ? `Đề xuất cá nhân hoá cho ${currentPerson.title} · Tìm kiếm tức thì kèm tóm tắt iWiki AI trích nguồn`
+                    : `Kho tri thức nội bộ chuẩn hoá cho ${currentPerson.title} · Tra cứu nhanh theo 5 Không gian tri thức`}
               </p>
             </div>
           </div>
@@ -1027,12 +1029,12 @@ export const IWikiAppPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Sleek Instant Search + 1-Click iWiki AI Ask Bar */}
+        {/* Sleek Instant Search + 1-Click iWiki AI Ask Bar (AI button opens in Phase 3) */}
         <form
           className="iw-search-shell"
           onSubmit={(e) => {
             e.preventDefault();
-            if (query.trim()) handleAskInlineAi(query);
+            if (phaseFlags.hasIWikiAi && query.trim()) handleAskInlineAi(query);
           }}
         >
           <Search size={17} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
@@ -1056,19 +1058,21 @@ export const IWikiAppPage: React.FC = () => {
               <X size={14} />
             </button>
           )}
-          <button
-            type="button"
-            className="iw-ai-submit"
-            onClick={() => {
-              if (query.trim()) {
-                handleAskInlineAi(query);
-              } else {
-                navigate('/iwiki/ai');
-              }
-            }}
-          >
-            <Sparkles size={13.5} /> {query.trim() ? 'Tóm tắt AI' : 'Hỏi iWiki AI'}
-          </button>
+          {phaseFlags.hasIWikiAi && (
+            <button
+              type="button"
+              className="iw-ai-submit"
+              onClick={() => {
+                if (query.trim()) {
+                  handleAskInlineAi(query);
+                } else {
+                  navigate('/iwiki/ai');
+                }
+              }}
+            >
+              <Sparkles size={13.5} /> {query.trim() ? 'Tóm tắt AI' : 'Hỏi iWiki AI'}
+            </button>
+          )}
         </form>
 
         {/* Google Workspace Blog Horizontal Topic Pill Strip */}
@@ -1342,9 +1346,11 @@ export const IWikiAppPage: React.FC = () => {
           <button type="button" className="m3-cta-primary" onClick={() => setWriteOpen(true)}>
             <PenLine size={15} /> Chia sẻ bí kíp ngay
           </button>
-          <button type="button" className="m3-cta-tonal" onClick={() => navigate('/iwiki/ai')}>
-            <Sparkles size={15} /> Hỏi iWiki AI
-          </button>
+          {phaseFlags.hasIWikiAi && (
+            <button type="button" className="m3-cta-tonal" onClick={() => navigate('/iwiki/ai')}>
+              <Sparkles size={15} /> Hỏi iWiki AI
+            </button>
+          )}
         </div>
       </section>
 

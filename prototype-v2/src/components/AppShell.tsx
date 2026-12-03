@@ -13,6 +13,8 @@ import {
   CalendarDays,
   Check,
   CheckSquare,
+  ChevronDown,
+  ChevronRight,
   ChevronsUpDown,
   Clock,
   Compass,
@@ -27,6 +29,7 @@ import {
   HelpCircle,
   Home,
   Inbox,
+  Layers,
   LayoutDashboard,
   LayoutGrid,
   LifeBuoy,
@@ -69,6 +72,7 @@ import { Avatar, ToastStack } from './UI';
 import { CommandSearchModal } from './CommandSearchModal';
 import { NoelEffectsLayer } from './FestiveEffects';
 import { NotificationDrawer, ProductFeedbackModal, QuickAskDrawer, SsoHandoffModal, WhatsNewModal } from './Overlays';
+import { PhaseSwitcherBar } from './PhaseSwitcherBar';
 
 export type SubAppId = 'my-ikame' | 'icheck' | 'igoal' | 'icom' | 'iwiki';
 
@@ -80,6 +84,7 @@ interface NavEntry {
   badge?: string | number;
   badgeTone?: 'urgent' | 'neutral';
   end?: boolean;
+  children?: NavEntry[];
 }
 
 interface NavSection {
@@ -121,11 +126,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setSidebarCollapsed,
     ssoLocked,
     setSsoLocked,
+    phase,
+    phaseFlags,
+    phaseBarVisible,
+    setPhaseBarVisible,
     lens,
     switchLens,
     currentPerson,
     posts,
     requests,
+    quests,
+    actionQueue,
     unreadCount,
     setSearchOpen,
     setNotifDrawerOpen,
@@ -158,6 +169,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const prevSidebarBeforeAiRef = useRef<boolean | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const [supportMenuOpen, setSupportMenuOpen] = useState<boolean>(() =>
+    location.pathname.startsWith('/support')
+  );
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/support')) {
+      setSupportMenuOpen(true);
+    }
+  }, [location.pathname]);
 
   const activeApp = detectSubApp(location.pathname);
   const isAssistantFull = location.pathname.startsWith('/assistant');
@@ -202,24 +223,29 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
 
-  // Fast Alt+1..Alt+5 switching + Ctrl/Cmd+J for Centered AI Spotlight!
+  const visibleSuiteApps = SUITE_APPS.filter(
+    (app) => app.id !== 'iwiki' || phaseFlags.hasIWiki
+  );
+
+  // Fast Alt+1..Alt+5 switching + Ctrl/Cmd+J for Centered AI Spotlight (Phase 3+)!
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'j') {
+        if (!phaseFlags.hasAiAssistant) return;
         e.preventDefault();
         setQuickAskOpen(true);
         return;
       }
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const idx = Number(e.key) - 1;
-      if (idx >= 0 && idx < SUITE_APPS.length) {
+      if (idx >= 0 && idx < visibleSuiteApps.length) {
         e.preventDefault();
-        navigate(SUITE_APPS[idx].to);
+        navigate(visibleSuiteApps[idx].to);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate, setQuickAskOpen]);
+  }, [navigate, setQuickAskOpen, phaseFlags.hasAiAssistant, visibleSuiteApps]);
 
   // All pinnable Quick Link apps (non-fixed Official apps + accessible Custom apps)
   const FIXED_INAPP_IDS = ['app-icheck', 'app-igoal', 'app-icom', 'app-iwiki'];
@@ -239,13 +265,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       .map((c) => ({ kind: 'custom' as const, id: c.id, name: c.name, subtitle: c.category, app: c })),
   ];
 
-  const pinnedQuickLinks = topbarPinnedIds
-    .map((id) => pinnableCatalog.find((entry) => entry.id === id))
-    .filter((x): x is (typeof pinnableCatalog)[number] => Boolean(x));
+  const pinnedQuickLinks = phaseFlags.hasOpenPlatform
+    ? topbarPinnedIds
+        .map((id) => pinnableCatalog.find((entry) => entry.id === id))
+        .filter((x): x is (typeof pinnableCatalog)[number] => Boolean(x))
+    : [];
 
   const isTopbarCompact =
-    topbarCompactMode === 'compact' ||
-    (topbarCompactMode === 'auto' && pinnedQuickLinks.length > 0);
+    phaseFlags.hasOpenPlatform &&
+    (topbarCompactMode === 'compact' ||
+      (topbarCompactMode === 'auto' && pinnedQuickLinks.length > 0));
 
   const openQuickLinkEntry = (entry: (typeof pinnableCatalog)[number]) => {
     if (entry.kind === 'official') {
@@ -287,8 +316,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   ).length;
 
   const pendingApprovals = requests.filter((r) => r.status === 'Chờ duyệt').length;
-  const allowedApps = OFFICIAL_WORKSPACE_APPS.filter((a) =>
-    a.allowedRoles.some((r) => currentPerson.roleKeys.includes(r))
+  const allowedApps = OFFICIAL_WORKSPACE_APPS.filter(
+    (a) =>
+      (a.brandId !== 'iwiki' || phaseFlags.hasIWiki) &&
+      a.allowedRoles.some((r) => currentPerson.roleKeys.includes(r))
   ).sort((a, b) => (pinnedAppIds.includes(a.id) ? 0 : 1) - (pinnedAppIds.includes(b.id) ? 0 : 1));
 
   // Context-aware dynamic sidebar per active sub-app!
@@ -340,13 +371,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               badgeTone: 'urgent',
             },
             { to: '/icom/events', label: 'Sự kiện', icon: Calendar },
-            { to: '/icom/clubs', label: 'Câu lạc bộ', icon: Trophy },
+            ...(phaseFlags.hasComOps
+              ? [{ to: '/icom/clubs', label: 'Câu lạc bộ', icon: Trophy }]
+              : []),
           ],
         },
-        {
-          title: 'Điều phối COM',
-          items: [{ to: '/icom/admin', label: 'Tổng quan COM', icon: BarChart3 }],
-        },
+        ...(phaseFlags.hasComOps
+          ? [
+              {
+                title: 'Điều phối COM',
+                items: [{ to: '/icom/admin', label: 'Tổng quan COM', icon: BarChart3 }],
+              },
+            ]
+          : []),
       ];
     }
 
@@ -356,7 +393,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           title: 'Đọc & Tìm nhanh',
           items: [
             { to: '/iwiki', label: 'Khám phá', icon: Compass, end: true },
-            { to: '/iwiki/ai', label: 'iWiki AI', icon: Sparkles },
+            ...(phaseFlags.hasIWikiAi
+              ? [{ to: '/iwiki/ai', label: 'iWiki AI', icon: Sparkles }]
+              : []),
             { to: '/iwiki/saved', label: 'Đã lưu & Đọc tiếp', icon: Bookmark },
             { to: '/iwiki/my-docs', label: 'Đóng góp của tôi', icon: PenLine },
           ],
@@ -374,21 +413,25 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       ];
     }
 
-    // Default: My iKame App Tổng (exact 3 sections requested!)
-    const showManager = lens === 'manager' || currentPerson.roleKeys.includes('manager');
+    // Default: My iKame App Tổng (Google-clean 4 core personal items + collapsible Support)
+    const showManager =
+      phaseFlags.hasManagerSuite &&
+      (lens === 'manager' || currentPerson.roleKeys.includes('manager'));
+    const hasUrgentActions = actionQueue.some((i) => i.priorityGroup <= 1);
     return [
       {
         title: 'Cá nhân',
         items: [
           { to: '/home', label: 'Trang chủ', icon: Home },
-          { to: '/assistant', label: 'Trợ lý AI iKame', icon: Sparkles },
-          { to: '/apps', label: 'Ứng dụng', icon: LayoutGrid },
+          {
+            to: '/my-tasks',
+            label: 'Việc cần xử lý',
+            icon: CheckSquare,
+            badge: actionQueue.length > 0 ? actionQueue.length : undefined,
+            badgeTone: hasUrgentActions ? ('urgent' as const) : ('neutral' as const),
+          },
           { to: '/my-requests', label: 'Đề xuất của tôi', icon: Inbox },
-          // Tạm ẩn mục Việc cần làm khỏi Sidebar để tránh trùng với khối Việc hôm nay trên Trang chủ (route /my-tasks vẫn giữ nguyên)
           { to: '/calendar', label: 'Lịch', icon: CalendarDays },
-          ...(lens === 'ikamer_new'
-            ? [{ to: '/onboarding', label: 'Hành trình 60 ngày', icon: Compass }]
-            : []),
         ],
       },
       ...(showManager
@@ -410,14 +453,23 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           ]
         : []),
       {
-        title: 'Trung tâm hỗ trợ',
         items: [
-          { to: '/support', label: 'Tổng quan', icon: LifeBuoy, end: true },
-          { to: '/support/about', label: 'Về iKame', icon: Building2 },
-          { to: '/support/goals', label: 'Mục tiêu', icon: Target },
-          { to: '/support/knowledge', label: 'Tri thức', icon: BookOpen },
-          { to: '/support/learning', label: 'Học tập & phát triển', icon: GraduationCap },
-          { to: '/support/policies', label: 'Chính sách & phúc lợi', icon: HeartHandshake },
+          {
+            label: 'Hỗ trợ & Cẩm nang',
+            icon: LifeBuoy,
+            children: [
+              { to: '/support', label: 'Tổng quan', icon: LifeBuoy, end: true },
+              { to: '/support/about', label: 'Về iKame', icon: Building2 },
+              { to: '/support/goals', label: 'Mục tiêu', icon: Target },
+              ...(phaseFlags.hasIWiki
+                ? [
+                    { to: '/support/knowledge', label: 'Tri thức', icon: BookOpen },
+                    { to: '/support/learning', label: 'Học tập & phát triển', icon: GraduationCap },
+                  ]
+                : []),
+              { to: '/support/policies', label: 'Chính sách & phúc lợi', icon: HeartHandshake },
+            ],
+          },
         ],
       },
     ];
@@ -489,7 +541,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   }
 
   return (
-    <div className="g-shell">
+    <div className={`g-shell ${phaseBarVisible ? 'has-phase-bar' : ''}`}>
+      <PhaseSwitcherBar />
       <a href="#main-content" className="skip-link">
         Chuyển tới nội dung chính
       </a>
@@ -527,11 +580,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </Link>
         </div>
 
-        {/* Center Smart Adaptive Topbar Dock: 5 Fixed In-App + Up to 4 User-Pinned Quick Links */}
+        {/* Center Smart Adaptive Topbar Dock: Fixed In-App Suite + Up to 4 User-Pinned Quick Links (Phase 4) */}
         <div className="g-suite-dock-wrap" ref={topbarDockRef}>
           <nav className="g-suite-nav" aria-label="Điều hướng giữa các ứng dụng iKame">
-            {/* Zone A: 5 Fixed In-App Experiences (Smart Compact: active shows label, inactive compact to 1-click icons!) */}
-            {SUITE_APPS.map((app, idx) => {
+            {/* Zone A: Fixed In-App Experiences (4 in Phase 1, 5 in Phase 2+) */}
+            {visibleSuiteApps.map((app, idx) => {
               const isActive = activeApp === app.id;
               const compactIcon = isTopbarCompact && !isActive;
               return (
@@ -585,24 +638,26 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </button>
             ))}
 
-            {/* Zone C: + Customize Topbar Dock Button */}
-            <button
-              type="button"
-              className={`g-suite-add-btn ${topbarCustomOpen ? 'active' : ''}`}
-              aria-label="Tuỳ chỉnh thanh ứng dụng Topbar"
-              onClick={() => {
-                setTopbarCustomOpen((v) => !v);
-                setLauncherOpen(false);
-                setThemeMenuOpen(false);
-              }}
-            >
-              <Plus size={14} />
-              <span className="g-suite-tip">Tuỳ chỉnh Topbar ({pinnedQuickLinks.length}/{maxTopbarPins})</span>
-            </button>
+            {/* Zone C: + Customize Topbar Dock Button (Phase 4 Open Platform) */}
+            {phaseFlags.hasOpenPlatform && (
+              <button
+                type="button"
+                className={`g-suite-add-btn ${topbarCustomOpen ? 'active' : ''}`}
+                aria-label="Tuỳ chỉnh thanh ứng dụng Topbar"
+                onClick={() => {
+                  setTopbarCustomOpen((v) => !v);
+                  setLauncherOpen(false);
+                  setThemeMenuOpen(false);
+                }}
+              >
+                <Plus size={14} />
+                <span className="g-suite-tip">Tuỳ chỉnh Topbar ({pinnedQuickLinks.length}/{maxTopbarPins})</span>
+              </button>
+            )}
           </nav>
 
           {/* M3 Topbar Dock Customize Popover */}
-          {topbarCustomOpen && (
+          {phaseFlags.hasOpenPlatform && topbarCustomOpen && (
             <div className="popover-menu g-topbar-pop">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--text-strong)' }}>
@@ -770,6 +825,49 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* Right Google Workspace Utilities — Clean, Uniform & Balanced */}
         <div className="g-topbar-right" ref={topbarMenusRef}>
+          {/* Dedicated 60-Day Onboarding Journey Pill (Exclusive to Probation / New Joiners in Phase 2+) */}
+          {lens === 'ikamer_new' && phaseFlags.hasOnboarding && (() => {
+            const doneQ = quests.filter((q) => q.completed).length;
+            const totalQ = Math.max(1, quests.length);
+            const pctQ = Math.round((doneQ / totalQ) * 100);
+            const dashOffset = 44 - (44 * pctQ) / 100;
+            const isOnbActive = location.pathname.startsWith('/onboarding');
+            return (
+              <Link
+                to="/onboarding"
+                className={`g-onb-topbar-pill ${isOnbActive ? 'active' : ''}`}
+                title={`Hành trình hội nhập 60 ngày · Ngày ${currentPerson.onboardingDay || 32}/60 · Hoàn thành ${doneQ}/${totalQ} bước (${pctQ}%)`}
+              >
+                <span className="g-onb-ring" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 18 18">
+                    <circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="2.2" />
+                    <circle
+                      cx="9"
+                      cy="9"
+                      r="7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeDasharray="44"
+                      strokeDashoffset={dashOffset}
+                      transform="rotate(-90 9 9)"
+                    />
+                  </svg>
+                </span>
+                <span className="g-onb-topbar-text">
+                  <span className="hide-mobile">Hành trình</span>
+                  <strong className="tabular">
+                    {currentPerson.onboardingDay || 32}/60d
+                  </strong>
+                </span>
+                <span className="g-onb-topbar-step tabular hide-tablet">
+                  {doneQ}/{totalQ}
+                </span>
+              </Link>
+            );
+          })()}
+
           <button
             type="button"
             className="g-search-pill"
@@ -1129,7 +1227,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     }}
                   >
                     <LayoutGrid size={13.5} />
-                    <span>Khám phá Kho ứng dụng &amp; AI</span>
+                    <span>{phaseFlags.hasOpenPlatform ? 'Khám phá Kho ứng dụng & AI' : 'Xem tất cả ứng dụng'}</span>
                     <ArrowRight size={13.5} />
                   </button>
                 </div>
@@ -1159,6 +1257,71 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 {!sidebarCollapsed && sec.title && <div className="g-nav-label">{sec.title}</div>}
                 {sec.items.map((item) => {
                   const Icon = item.icon;
+                  if (item.children && item.children.length > 0) {
+                    const isChildActive = location.pathname.startsWith('/support');
+                    return (
+                      <div key={item.label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <button
+                          type="button"
+                          className={`g-nav-item ${isChildActive && !supportMenuOpen ? 'active' : ''}`}
+                          onClick={() => {
+                            if (sidebarCollapsed) {
+                              navigate('/support');
+                            } else {
+                              setSupportMenuOpen((v) => !v);
+                            }
+                          }}
+                          aria-expanded={supportMenuOpen}
+                          title={sidebarCollapsed ? item.label : undefined}
+                        >
+                          <Icon size={18} style={{ flexShrink: 0 }} />
+                          {!sidebarCollapsed && (
+                            <>
+                              <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {item.label}
+                              </span>
+                              {supportMenuOpen ? (
+                                <ChevronDown size={15} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
+                              ) : (
+                                <ChevronRight size={15} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
+                              )}
+                            </>
+                          )}
+                        </button>
+
+                        {!sidebarCollapsed && supportMenuOpen && (
+                          <div
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: 1,
+                              marginLeft: 18,
+                              paddingLeft: 10,
+                              borderLeft: '1px solid var(--border-subtle)',
+                            }}
+                          >
+                            {item.children.map((sub) => {
+                              const SubIcon = sub.icon;
+                              return (
+                                <NavLink
+                                  key={sub.to}
+                                  to={sub.to!}
+                                  end={sub.end}
+                                  className={({ isActive }) => `g-nav-item ${isActive ? 'active' : ''}`}
+                                  style={{ height: 34, fontSize: 13, paddingLeft: 10, paddingRight: 10 }}
+                                >
+                                  <SubIcon size={15} style={{ flexShrink: 0, opacity: 0.85 }} />
+                                  <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    {sub.label}
+                                  </span>
+                                </NavLink>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
                   if (item.onClick) {
                     return (
                       <button
@@ -1260,29 +1423,46 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     {lens === opt.key && <Check size={14} style={{ color: 'var(--brand-primary-fg)' }} />}
                   </button>
                 ))}
-                <div style={{ borderTop: '1px solid var(--border-subtle)', marginTop: 6, paddingTop: 6, display: 'flex', gap: 4 }}>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    style={{ flex: 1 }}
-                    onClick={() => {
-                      setLensMenuOpen(false);
-                      navigate('/assistant');
-                    }}
-                  >
-                    <HelpCircle size={13} /> Trợ lý AI
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    style={{ flex: 1 }}
-                    onClick={() => {
-                      setLensMenuOpen(false);
-                      void signOut();
-                    }}
-                  >
-                    <LogOut size={13} /> Đăng xuất
-                  </button>
+                <div style={{ borderTop: '1px solid var(--border-subtle)', marginTop: 6, paddingTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {!phaseBarVisible && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ width: '100%', justifyContent: 'flex-start' }}
+                      onClick={() => {
+                        setPhaseBarVisible(true);
+                        setLensMenuOpen(false);
+                      }}
+                    >
+                      <Layers size={13} style={{ color: 'var(--ikame-orange)' }} /> Hiện thanh Phase (P{phase})
+                    </button>
+                  )}
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    {phaseFlags.hasAiAssistant && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ flex: 1 }}
+                        onClick={() => {
+                          setLensMenuOpen(false);
+                          navigate('/assistant');
+                        }}
+                      >
+                        <HelpCircle size={13} /> Trợ lý AI
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ flex: 1 }}
+                      onClick={() => {
+                        setLensMenuOpen(false);
+                        void signOut();
+                      }}
+                    >
+                      <LogOut size={13} /> Đăng xuất
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -1349,7 +1529,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           { to: '/icheck', label: 'iCheck', icon: Clock },
           { to: '/igoal/my-eks', label: 'iGoal', icon: Target },
           { to: '/icom/feed', label: 'iCom', icon: Newspaper },
-          { to: '/iwiki', label: 'iWiki', icon: BookOpen },
+          ...(phaseFlags.hasIWiki ? [{ to: '/iwiki', label: 'iWiki', icon: BookOpen }] : []),
         ].map((item) => {
           const Icon = item.icon;
           return (
@@ -1365,8 +1545,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         })}
       </nav>
 
-      {/* Floating Bottom-Right iKame AI Launcher FAB (replaces topbar AI icon) */}
-      {!isAssistantFull && !quickAskOpen && (
+      {/* Floating Bottom-Right iKame AI Launcher FAB (Phase 3+ only) */}
+      {phaseFlags.hasAiAssistant && !isAssistantFull && !quickAskOpen && (
         <button
           type="button"
           className="gai-fab"
@@ -1388,7 +1568,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       <CommandSearchModal />
       <NotificationDrawer />
-      <QuickAskDrawer />
+      {phaseFlags.hasAiAssistant && <QuickAskDrawer />}
       <WhatsNewModal />
       <ProductFeedbackModal />
       <SsoHandoffModal />

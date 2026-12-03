@@ -188,6 +188,7 @@ export const AppsPage: React.FC = () => {
   const {
     currentPerson,
     people,
+    phaseFlags,
     launchApp,
     pinnedAppIds,
     pinnedAppsByPerson,
@@ -242,11 +243,11 @@ export const AppsPage: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (searchParams.get('create') === '1') {
+    if (searchParams.get('create') === '1' && phaseFlags.hasOpenPlatform) {
       openCreateModal();
       setSearchParams({}, { replace: true });
     }
-  }, [searchParams, setSearchParams]);
+  }, [searchParams, setSearchParams, phaseFlags.hasOpenPlatform]);
 
   const peopleMap = useMemo(() => {
     const map = new Map<string, (typeof people)[number]>();
@@ -312,8 +313,10 @@ export const AppsPage: React.FC = () => {
   };
 
   const accessibleOfficialApps = useMemo<UnifiedApp[]>(() => {
-    return OFFICIAL_WORKSPACE_APPS.filter((a) =>
-      a.allowedRoles.some((r) => currentPerson.roleKeys.includes(r))
+    return OFFICIAL_WORKSPACE_APPS.filter(
+      (a) =>
+        (a.brandId !== 'iwiki' || phaseFlags.hasIWiki) &&
+        a.allowedRoles.some((r) => currentPerson.roleKeys.includes(r))
     ).map((a) => ({
       kind: 'official' as const,
       id: a.id,
@@ -324,7 +327,7 @@ export const AppsPage: React.FC = () => {
       isStarred: pinnedAppIds.includes(a.id),
       raw: a,
     }));
-  }, [currentPerson.roleKeys, pinnedAppIds, pinnedAppsByPerson]);
+  }, [currentPerson.roleKeys, pinnedAppIds, pinnedAppsByPerson, phaseFlags.hasIWiki]);
 
   const officialApps = useMemo<UnifiedApp[]>(() => {
     return accessibleOfficialApps.filter((a) =>
@@ -764,6 +767,224 @@ export const AppsPage: React.FC = () => {
 
   const colleagues = people.filter((p) => p.id !== currentPerson.id);
   const isDefaultExplore = scope === 'all' && category === 'Tất cả' && !query.trim();
+
+  // Phase 1–3: Clean Official SSO Directory (Custom Apps, Leaderboard, AI Blueprints & iKame App Kit open in Phase 4)
+  if (!phaseFlags.hasOpenPlatform) {
+    const dirCategories: CategoryFilter[] = [
+      'Tất cả',
+      ...WORKSPACE_APP_CATEGORIES.filter((c) => c !== 'Tiện ích' && (c !== 'Tri thức' || phaseFlags.hasIWiki)),
+    ];
+    const inAppList = officialApps.filter(
+      (a): a is Extract<UnifiedApp, { kind: 'official' }> =>
+        a.kind === 'official' && FIXED_TOPBAR_APP_IDS.has(a.id)
+    );
+    const ssoList = officialApps.filter(
+      (a): a is Extract<UnifiedApp, { kind: 'official' }> =>
+        a.kind === 'official' && !FIXED_TOPBAR_APP_IDS.has(a.id)
+    );
+
+    return (
+      <div className="ux-page">
+        <header className="ux-header">
+          <div>
+            <h1 className="ux-title">Ứng dụng iKame</h1>
+            <p className="ux-sub">
+              Danh mục ứng dụng chính thức dùng chung một tài khoản Google / iKame SSO
+            </p>
+          </div>
+          <div style={{ position: 'relative', width: 240 }}>
+            <Search
+              size={14}
+              style={{
+                position: 'absolute',
+                left: 12,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: 'var(--text-tertiary)',
+              }}
+            />
+            <input
+              className="input"
+              style={{ height: 36, paddingLeft: 34, borderRadius: 'var(--r-full)', fontSize: 13 }}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Tìm ứng dụng nội bộ..."
+            />
+          </div>
+        </header>
+
+        <div className="m3-chips" role="tablist" aria-label="Lọc danh mục ứng dụng">
+          {dirCategories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={category === cat}
+              className={`m3-chip ${category === cat ? 'active' : ''}`}
+              onClick={() => setCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {inAppList.length > 0 && (
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <h2 className="card-title" style={{ margin: 0, fontSize: 15 }}>
+                Tích hợp trực tiếp trong My iKame
+              </h2>
+              <span className="badge badge-info">{inAppList.length} ứng dụng lõi</span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 14 }}>
+              {inAppList.map((item) => (
+                <article
+                  key={item.id}
+                  className="card"
+                  style={{
+                    padding: 16,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => openAppItem(item)}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
+                      <span className="m3-logo-tile" style={{ width: 42, height: 42, borderRadius: 12, flexShrink: 0 }}>
+                        <OfficialAppGlyph brandId={item.raw.brandId} size={28} />
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--text-strong)' }}>{item.name}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>{item.category} · In-App</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-icon"
+                      style={{ width: 30, height: 30, color: item.isStarred ? '#EA8600' : 'var(--text-tertiary)' }}
+                      aria-label={item.isStarred ? `Bỏ yêu thích ${item.name}` : `Yêu thích ${item.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        togglePinApp(item.id, item.name);
+                      }}
+                    >
+                      <Star size={15} fill={item.isStarred ? 'currentColor' : 'none'} />
+                    </button>
+                  </div>
+
+                  <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5, flex: 1 }}>
+                    {item.raw.tagline}
+                  </p>
+
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid var(--border-subtle)' }}>
+                    <span className="badge badge-neutral" style={{ fontSize: 11 }}>
+                      {item.raw.statusNote || 'Đồng bộ SSO'}
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 600, color: 'var(--brand-primary-fg)' }}>
+                      Mở ngay <ArrowRight size={13} />
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {ssoList.length > 0 && (
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <h2 className="card-title" style={{ margin: 0, fontSize: 15 }}>
+                Hệ thống vệ tinh đồng bộ SSO
+              </h2>
+              <span className="badge badge-neutral">{ssoList.length} hệ thống</span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 14 }}>
+              {ssoList.map((item) => (
+                <article
+                  key={item.id}
+                  className="card"
+                  style={{
+                    padding: 16,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => openAppItem(item)}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
+                      <span className="m3-logo-tile" style={{ width: 42, height: 42, borderRadius: 12, flexShrink: 0 }}>
+                        <OfficialAppGlyph brandId={item.raw.brandId} size={28} />
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--text-strong)' }}>{item.name}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>{item.category}</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-icon"
+                      style={{ width: 30, height: 30, color: item.isStarred ? '#EA8600' : 'var(--text-tertiary)' }}
+                      aria-label={item.isStarred ? `Bỏ yêu thích ${item.name}` : `Yêu thích ${item.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        togglePinApp(item.id, item.name);
+                      }}
+                    >
+                      <Star size={15} fill={item.isStarred ? 'currentColor' : 'none'} />
+                    </button>
+                  </div>
+
+                  <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5, flex: 1 }}>
+                    {item.raw.tagline}
+                  </p>
+
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid var(--border-subtle)' }}>
+                    <span className="badge badge-neutral" style={{ fontSize: 11 }}>
+                      {item.raw.statusNote || 'Google SSO'}
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 600, color: 'var(--brand-primary-fg)' }}>
+                      {item.raw.internalRoute ? (
+                        <>
+                          Mở ngay <ArrowRight size={13} />
+                        </>
+                      ) : (
+                        <>
+                          Mở SSO <ExternalLink size={12} />
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {inAppList.length === 0 && ssoList.length === 0 && (
+          <div className="card empty-state" style={{ padding: 36 }}>
+            <div style={{ fontWeight: 600, color: 'var(--text-strong)' }}>Không tìm thấy ứng dụng phù hợp "{query}"</div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              style={{ marginTop: 10 }}
+              onClick={() => {
+                setCategory('Tất cả');
+                setQuery('');
+              }}
+            >
+              Xem tất cả ứng dụng
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="gprod-page">

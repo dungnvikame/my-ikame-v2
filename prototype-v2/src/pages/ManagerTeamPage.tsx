@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, LayoutGrid, List, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { evaluateEarlySignal } from '../lib/signals';
@@ -9,7 +9,13 @@ type FilterStatus = 'all' | 'risk' | 'watch' | 'healthy' | 'new';
 
 export const ManagerTeamPage: React.FC = () => {
   const { currentPerson, teamMembers } = useApp();
-  const [filter, setFilter] = useState<FilterStatus>('all');
+  const [searchParams] = useSearchParams();
+  const initialFilter = searchParams.get('filter') as FilterStatus | null;
+  const [filter, setFilter] = useState<FilterStatus>(
+    initialFilter === 'risk' || initialFilter === 'watch' || initialFilter === 'healthy' || initialFilter === 'new'
+      ? initialFilter
+      : 'all'
+  );
   const [query, setQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 

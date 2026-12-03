@@ -89,6 +89,7 @@ export const QuickActionsBar: React.FC<{
   const {
     currentPerson,
     lens,
+    phaseFlags,
     quickActionIds,
     setQuickActionIds,
     isCheckedInToday,
@@ -107,10 +108,14 @@ export const QuickActionsBar: React.FC<{
   const availableCatalog = useMemo(
     () =>
       QUICK_ACTIONS_CATALOG.filter((item) => {
-        if (item.onlyNewJoiner && lens !== 'ikamer_new') return false;
+        if (item.onlyNewJoiner && (lens !== 'ikamer_new' || !phaseFlags.hasOnboarding)) return false;
+        if (item.id === 'qa-iwiki' && !phaseFlags.hasIWiki) return false;
+        if (item.id === 'qa-onboarding' && !phaseFlags.hasOnboarding) return false;
+        if (item.id === 'qa-irequest' && !phaseFlags.hasMultiSystemRequests) return false;
+        if (item.kind === 'ai' && !phaseFlags.hasAiAssistant) return false;
         return true;
       }),
-    [lens]
+    [lens, phaseFlags]
   );
 
   const activeActions = useMemo(() => {

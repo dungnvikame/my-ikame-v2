@@ -29,8 +29,22 @@ export function buildTodayItems(params: {
   quests: OnboardingQuest[];
   checkedInToday: boolean;
   isComAdmin: boolean;
+  includeOnboarding?: boolean;
+  includeAi?: boolean;
+  includeMultiSystem?: boolean;
 }): TodayActionItem[] {
-  const { person, posts, events, objectives, quests, checkedInToday, isComAdmin } = params;
+  const {
+    person,
+    posts,
+    events,
+    objectives,
+    quests,
+    checkedInToday,
+    isComAdmin,
+    includeOnboarding = true,
+    includeAi = true,
+    includeMultiSystem = true,
+  } = params;
   const items: TodayActionItem[] = [];
 
   // 1. Mandatory announcements not yet confirmed (skip for COM Admin per PRD §7.3)
@@ -60,8 +74,8 @@ export function buildTodayItems(params: {
     }
   }
 
-  // 2. Onboarding overdue / due quests (for new joiners < 60 days)
-  if (person.onboardingDay && person.onboardingDay <= 60) {
+  // 2. Onboarding overdue / due quests (for new joiners < 60 days — Phase 2+)
+  if (includeOnboarding && person.onboardingDay && person.onboardingDay <= 60) {
     const dueQuests = quests.filter((q) => !q.completed && q.dueDay <= person.onboardingDay! + 3);
     for (const q of dueQuests.slice(0, 2)) {
       const overdue = q.dueDay < person.onboardingDay!;
@@ -174,34 +188,37 @@ export function buildTodayItems(params: {
       source: 'iGoal',
       urgencyLabel: 'Đến hạn tuần này',
       urgencyTone: 'neutral',
-      actionLabel: 'Check-in với AI',
-      actionKind: 'open_ai',
-      aiPrompt: `Check-in OKR "${pendingOkr.title}" tiến độ mới 78%`,
+      actionLabel: includeAi ? 'Check-in với AI' : 'Check-in iGoal',
+      actionKind: includeAi ? 'open_ai' : 'open_route',
+      actionRoute: includeAi ? undefined : '/igoal/my-eks?action=update-progress',
+      aiPrompt: includeAi ? `Check-in OKR "${pendingOkr.title}" tiến độ mới 78%` : undefined,
     });
   }
 
-  // 7. Asana task mock
-  items.push({
-    id: `asana-sync-${person.id}`,
-    priorityGroup: 4,
-    severity: 42,
-    deadlineSort: 40,
-    official: false,
-    recency: 50,
-    title:
-      person.id === 'u-huy'
-        ? 'Hoàn thiện PR component Notification Drawer'
-        : person.id === 'u-mai'
-          ? 'Chốt scope R1 pilot My iKame với COM & Tech'
-          : 'Review thiết kế luồng xác nhận thông báo trên Mobile 375px',
-    subtitle: 'Asana · Sprint 24 · Hạn 16:00 hôm nay',
-    source: 'Asana',
-    urgencyLabel: '16:00 hôm nay',
-    urgencyTone: 'neutral',
-    actionLabel: 'Mở Công việc',
-    actionRoute: '/work',
-    actionKind: 'open_route',
-  });
+  // 7. Asana task mock (Multi-system tasks — Phase 3+)
+  if (includeMultiSystem) {
+    items.push({
+      id: `asana-sync-${person.id}`,
+      priorityGroup: 4,
+      severity: 42,
+      deadlineSort: 40,
+      official: false,
+      recency: 50,
+      title:
+        person.id === 'u-huy'
+          ? 'Hoàn thiện PR component Notification Drawer'
+          : person.id === 'u-mai'
+            ? 'Chốt scope R1 pilot My iKame với COM & Tech'
+            : 'Review thiết kế luồng xác nhận thông báo trên Mobile 375px',
+      subtitle: 'Asana · Sprint 24 · Hạn 16:00 hôm nay',
+      source: 'Asana',
+      urgencyLabel: '16:00 hôm nay',
+      urgencyTone: 'neutral',
+      actionLabel: 'Mở Công việc',
+      actionRoute: '/work',
+      actionKind: 'open_route',
+    });
+  }
 
   return rankTodayItems(items).slice(0, 5);
 }

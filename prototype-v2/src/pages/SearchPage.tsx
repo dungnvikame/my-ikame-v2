@@ -16,7 +16,7 @@ import { Avatar } from '../components/UI';
 type SearchTab = 'all' | 'news' | 'events' | 'knowledge' | 'goals' | 'people';
 
 export const SearchPage: React.FC = () => {
-  const { posts, events, objectives, people, currentPerson, lens, recentSearches, addRecentSearch } = useApp();
+  const { posts, events, objectives, people, currentPerson, lens, phaseFlags, recentSearches, addRecentSearch } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [tab, setTab] = useState<SearchTab>((searchParams.get('tab') as SearchTab) || 'all');
@@ -45,10 +45,12 @@ export const SearchPage: React.FC = () => {
 
   const matchedKnowledge = useMemo(
     () =>
-      KNOWLEDGE_DOCS.filter(
-        (d) => !q || (d.title + ' ' + d.summary + ' ' + d.category).toLowerCase().includes(q)
-      ),
-    [q]
+      phaseFlags.hasIWiki
+        ? KNOWLEDGE_DOCS.filter(
+            (d) => !q || (d.title + ' ' + d.summary + ' ' + d.category).toLowerCase().includes(q)
+          )
+        : [],
+    [q, phaseFlags.hasIWiki]
   );
 
   const matchedGoals = useMemo(
@@ -68,9 +70,9 @@ export const SearchPage: React.FC = () => {
   const totalCount =
     matchedNews.length + matchedEvents.length + matchedKnowledge.length + matchedGoals.length + matchedPeople.length;
 
-  // Seeded AI answer with citation (SR-4)
+  // Seeded AI answer with citation (SR-4 — Phase 3+ AI Assistant)
   const aiAnswer = useMemo(() => {
-    if (!q) return null;
+    if (!q || !phaseFlags.hasAiAssistant) return null;
     if (q.includes('bảo hiểm') || q.includes('phúc lợi')) {
       return {
         text: 'Chính sách Bảo hiểm iKame Care 2027 nâng hạn mức ngoại trú lên 18 triệu đồng/năm, bổ sung 6 phiên EAP miễn phí và hỗ trợ 50% cho 1 người thân. Hạn đăng ký người thân trên iHRM là 04/12/2026.',
@@ -84,7 +86,7 @@ export const SearchPage: React.FC = () => {
       };
     }
     return null;
-  }, [q]);
+  }, [q, phaseFlags.hasAiAssistant]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,7 +158,9 @@ export const SearchPage: React.FC = () => {
             { id: 'all', label: 'Tất cả', count: totalCount },
             { id: 'news', label: 'Tin tức', count: matchedNews.length },
             { id: 'events', label: 'Sự kiện', count: matchedEvents.length },
-            { id: 'knowledge', label: 'Tri thức', count: matchedKnowledge.length },
+            ...(phaseFlags.hasIWiki
+              ? [{ id: 'knowledge' as const, label: 'Tri thức', count: matchedKnowledge.length }]
+              : []),
             { id: 'goals', label: 'Mục tiêu', count: matchedGoals.length },
             { id: 'people', label: 'Con người', count: matchedPeople.length },
           ] as { id: SearchTab; label: string; count: number }[]
@@ -172,7 +176,11 @@ export const SearchPage: React.FC = () => {
           <div style={{ fontWeight: 700, color: 'var(--text-strong)', marginBottom: 4 }}>
             Không có kết quả nào khớp "{query}"
           </div>
-          <div style={{ fontSize: 13 }}>Thử từ khoá khác hoặc mở Trợ lý AI để hỏi trực tiếp.</div>
+          <div style={{ fontSize: 13 }}>
+            {phaseFlags.hasAiAssistant
+              ? 'Thử từ khoá khác hoặc mở Trợ lý AI để hỏi trực tiếp.'
+              : 'Thử từ khoá ngắn hơn hoặc chuyển sang từng nhóm lọc phía trên.'}
+          </div>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -257,7 +265,7 @@ export const SearchPage: React.FC = () => {
               </h2>
               <div className="grid-2" style={{ gap: 10 }}>
                 {matchedPeople.map((p) => {
-                  const canOpen360 = lens === 'manager' && p.managerId === 'u-mai';
+                  const canOpen360 = phaseFlags.hasManagerSuite && lens === 'manager' && p.managerId === 'u-mai';
                   return (
                     <div key={p.id} className="card-sunk" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>

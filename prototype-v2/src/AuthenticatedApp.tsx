@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AppShell } from './components/AppShell';
+import { PhaseRouteGuard } from './components/PhaseRouteGuard';
 import { HomePage } from './pages/HomePage';
 import { MyRequestsPage } from './pages/MyRequestsPage';
 import { MyTasksPage } from './pages/MyTasksPage';
@@ -53,7 +54,8 @@ const AuthenticatedApp: React.FC = () => {
       <AppProvider>
         <AppShell>
           <ScrollToTop />
-          <Routes>
+          <PhaseRouteGuard>
+            <Routes>
             {/* My iKame — App Tổng: Cá nhân */}
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<HomePage />} />
@@ -120,7 +122,8 @@ const AuthenticatedApp: React.FC = () => {
             <Route path="/403" element={<StatusPage code={403} />} />
             <Route path="/forbidden" element={<StatusPage code={403} />} />
             <Route path="*" element={<StatusPage code={404} />} />
-          </Routes>
+            </Routes>
+          </PhaseRouteGuard>
         </AppShell>
       </AppProvider>
     </BrowserRouter>
