@@ -111,13 +111,13 @@ export function buildThinkingPreview(prompt: string): { label: string; source: s
   ) {
     return [
       { label: 'Đọc Cẩm nang Newbie & Lộ trình hội nhập 60 ngày trên iWiki…', source: 'iWiki · My iKame' },
-      { label: 'Kiểm tra khoá Orientation 4 phần & lịch iKame Unlocked…', source: 'P&OD · iCom' },
+      { label: 'Kiểm tra khoá Orientation 4 phần & lịch iKame Unlocked…', source: 'P&OD · iNews' },
     ];
   }
   if (q.includes('learning pioneer') || q.includes('học phí') || q.includes('learn & share') || q.includes('đào tạo')) {
     return [
       { label: 'Tra cứu Chính sách Đào tạo & Learning Pioneer 2026 trên iWiki…', source: 'iWiki · L&D' },
-      { label: 'Kiểm tra lịch chuỗi Learn & Share trên iCom…', source: 'iCom' },
+      { label: 'Kiểm tra lịch chuỗi Learn & Share trên iNews…', source: 'iNews' },
     ];
   }
   if (q.includes('peak view') || q.includes('peakview') || q.includes('4 tầng')) {
@@ -145,7 +145,7 @@ export function buildThinkingPreview(prompt: string): { label: string; source: s
   }
   if (q.includes('hôm nay') || q.includes('cần làm gì') || q.includes('ưu tiên')) {
     return [
-      { label: 'Rà soát thông báo bắt buộc & chấm công iCheck…', source: 'iCom · iCheck' },
+      { label: 'Rà soát thông báo bắt buộc & chấm công iCheck…', source: 'iNews · iCheck' },
       { label: 'Tổng hợp mục tiêu iGoal & lịch họp hôm nay…', source: 'iGoal · Calendar' },
     ];
   }
@@ -292,12 +292,12 @@ export function routeAiPrompt(params: {
       timestamp: nowStr,
       durationLabel: '1,2 giây',
       steps: [
-        { id: 'st-com', label: 'Kiểm tra thông báo bắt buộc & tin mới từ iCom', source: 'iCom', status: 'done' },
+        { id: 'st-com', label: 'Kiểm tra thông báo bắt buộc & tin mới từ iNews', source: 'iNews', status: 'done' },
         { id: 'st-ic', label: 'Đọc trạng thái chấm công & mục tiêu iGoal tuần 48', source: 'iCheck · iGoal', status: 'done' },
         { id: 'st-rank', label: `Xếp hạng ${todayItems.length} việc ưu tiên nhất trong ngày`, source: 'My iKame', status: 'done' },
       ],
       text: `Chào ${firstName}, mình đã rà soát nhanh toàn bộ hệ sinh thái iKame và gom lại **${todayItems.length} việc cần ưu tiên hôm nay** cho bạn:`,
-      sources: ['iCom', 'iCheck', 'iGoal', 'Google Calendar'],
+      sources: ['iNews', 'iCheck', 'iGoal', 'Google Calendar'],
       todayItems,
       warningNote:
         degraded.length > 0
@@ -342,7 +342,7 @@ export function routeAiPrompt(params: {
             'Tinh thần đặt mục tiêu chung của team & công ty lên trên cái tôi cá nhân, chủ động tiếp sức cho đồng đội và hành động quyết liệt tới cùng.',
           behaviors: [
             '**Đồng lòng khi có việc khó:** Chủ động hỗ trợ chéo giữa các nhóm (Product, Tech, Art, UA, P&OD) khi sản phẩm gặp mốc gấp thay vì tách biệt phần việc.',
-            '**Truyền năng lượng tích cực:** Ghi nhận đóng góp của đồng đội (qua Kudos trên iCom, Feedback 360), giữ tinh thần xây dựng ngay cả khi đối mặt áp lực.',
+            '**Truyền năng lượng tích cực:** Ghi nhận đóng góp của đồng đội (qua Kudos trên iNews, Feedback 360), giữ tinh thần xây dựng ngay cả khi đối mặt áp lực.',
             '**Cam kết tới kết quả cuối:** Không chỉ dừng ở "xong phần mình", mà theo sát để mục tiêu chung của team thực sự về đích.',
           ],
           tip: 'Trong kỳ Checkpoint trên iGoal, bạn hãy trích dẫn 1–2 tình huống cụ thể bạn đã phối hợp liên phòng ban hoặc hỗ trợ đồng đội tháo gỡ nút thắt chung.',
@@ -474,7 +474,7 @@ export function routeAiPrompt(params: {
         durationLabel: '1,0 giây',
         steps: [
           { id: 'st-onb1', label: 'Đọc "Checklist Newbie 4 bước & Lộ trình 60 ngày" trên iWiki', source: 'iWiki · My iKame', detail: 'Khớp 99%', status: 'done' },
-          { id: 'st-onb2', label: 'Kiểm tra khoá Orientation 4 phần & lịch kết nối iKame Unlocked', source: 'P&OD · iCom', status: 'done' },
+          { id: 'st-onb2', label: 'Kiểm tra khoá Orientation 4 phần & lịch kết nối iKame Unlocked', source: 'P&OD · iNews', status: 'done' },
         ],
         text: `Thành viên mới gia nhập iKame sẽ đi qua **Lộ trình Hội nhập 60 ngày gồm 4 cột mốc rõ ràng** (luôn có **Buddy** & Quản lý trực tiếp đồng hành):\n\n• **Mốc 1 · Tuần 1 (Kết nối team & công ty):** Kích hoạt tài khoản **Platform SSO**, làm quen đồng đội & Buddy, cài đặt công cụ chuẩn (iCheck, Slack, FortiClient VPN) và hoàn thành **khoá Orientation 4 phần + Quiz** *(Công ty · Đãi ngộ · Quy trình/Chính sách · Văn hoá)*.\n• **Mốc 2 · Ngày 15 – 30 (Kết nối công việc & công cụ):** Thiết lập mục tiêu **My EKS Onboarding** trên iGoal, tra cứu kho tài liệu **iWiki** của phòng ban và tham gia buổi giao lưu **iKame Unlocked** cùng đại gia đình iKame tại sân khấu tầng 9 Peak View.\n• **Mốc 3 · Ngày 31 – 45 (Thể hiện năng lực qua kết quả cụ thể):** Chủ động triển khai đầu việc thực tế, thực hiện Check-in tiến độ với Quản lý và nhận phản hồi sớm để điều chỉnh kịp thời.\n• **Mốc 4 · Ngày 46 – 60 (Hoà nhập & Review thử việc):** Tổng kết kết quả 60 ngày theo khung **iKameWHAT & iKameHOW**, đối thoại 1:1 cùng Quản lý và chính thức bước vào hành trình phát triển tự chủ.\n\n*Lưu ý nhỏ: Trong thời gian thử việc, bạn vẫn được hưởng trợ cấp ăn trưa **1.000.000đ/tháng**, tối đa **2 ngày phép** và **50%** chi phí Company Trip.*`,
         sources: ['iWiki · Checklist Newbie 4 bước & Orientation', 'My iKame · Hành trình 60 ngày'],
@@ -554,10 +554,10 @@ export function routeAiPrompt(params: {
         timestamp: nowStr,
         durationLabel: '1,0 giây',
         steps: [
-          { id: 'st-ld', label: 'Tra cứu chương trình đào tạo L&D 2026 trên iWiki & iCom', source: 'iWiki · iCom', status: 'done' },
+          { id: 'st-ld', label: 'Tra cứu chương trình đào tạo L&D 2026 trên iWiki & iNews', source: 'iWiki · iNews', status: 'done' },
         ],
         text: `Các chương trình học tập thực tế đang triển khai tại iKame (đầu mối L&D: **Trang Đinh — trangdth@ikameglobal.com**):\n\n• **Learn & Share 2026 – Làm chủ AI: Từ tư duy đến thực chiến:** Dự kiến **09 & 11/12/2026 (09:30–12:00, offline)** cùng chuyên gia AI team Tech — nội dung AI Mindset, Claude Project, Skill, Connector (30% thực hành).\n• **Learning Pioneer 2026:** Tích điểm qua training, sharing, mentoring & lan tỏa tri thức (**120 điểm = quà 500.000đ · 200 điểm = quà 5.000.000đ**).\n• **Chính sách tài trợ khóa học ngoài:** Tài trợ **30%–100% học phí** cho CBNV đã qua thử việc khi phù hợp IDP/năng lực (duyệt qua QL trực tiếp → GĐ Khối/Đơn vị → CHRO).`,
-        sources: ['iCom · Learn & Share 2026', 'iWiki · Chính sách Đào tạo & Learning Pioneer'],
+        sources: ['iNews · Learn & Share 2026', 'iWiki · Chính sách Đào tạo & Learning Pioneer'],
       };
     }
 
@@ -583,7 +583,7 @@ export function routeAiPrompt(params: {
           { id: 'st-bh', label: 'Đọc sổ tay Phúc lợi P&OD & thông báo Bảo hiểm 2026', source: 'iWiki · P&OD', detail: 'Khớp 96%', status: 'done' },
         ],
         text: `Tổng hợp **Hệ thống Phúc lợi & Bảo hiểm sức khoẻ iKame** (từ tài liệu P&OD trên iWiki & thông báo 2026):\n\n• **Bảo hiểm sức khoẻ 2026:** Đã gia hạn và **tăng mức chi trả ngoại trú** (thông tin chương trình & đăng ký người thân gửi qua email).\n• **Trợ cấp ăn trưa:** **1.000.000đ/tháng** (áp dụng nhân viên chính thức & thử việc).\n• **Chăm sóc & gắn kết:** Khám sức khỏe định kỳ, quà Tết/Sinh nhật/Trung thu, ăn chiều kết hợp iKame Connect, và du lịch công ty (**100%** chính thức · **50%** thử việc/Working Intern/Trainee/Fresher).`,
-        sources: ['iWiki · Hệ thống Phúc lợi', 'iCom · Thông báo Bảo hiểm 2026'],
+        sources: ['iWiki · Hệ thống Phúc lợi', 'iNews · Thông báo Bảo hiểm 2026'],
       };
     }
 
@@ -726,7 +726,7 @@ export function routeAiPrompt(params: {
       durationLabel: '1,2 giây',
       steps: [
         { id: 'st-t1', label: `Đọc danh sách ${teamMembers.length} thành viên trực thuộc`, source: 'HRIS', status: 'done' },
-        { id: 'st-t2', label: 'Tổng hợp nhịp tương tác & check-in iGoal tuần 48', source: 'iGoal · iCom', status: 'done' },
+        { id: 'st-t2', label: 'Tổng hợp nhịp tương tác & check-in iGoal tuần 48', source: 'iGoal · iNews', status: 'done' },
       ],
       text: `**Tóm tắt nhanh nhịp làm việc đội ngũ tuần 48:**\n\n• **Mức độ gắn kết tuần này:** ${activeCount}/${teamMembers.length} thành viên hoạt động tích cực (${Math.round((activeCount / teamMembers.length) * 100)}%)\n• **Cần hỏi thăm sớm:** **Đặng Quốc Minh** chưa cập nhật báo cáo tuần trên iGoal.\n• **Nhân sự mới:** **Phạm Gia Huy** đang ở Ngày 32/60, tiến độ hội nhập tốt và sắp đến lịch review mốc 30 ngày.\n\n*Các tín hiệu này giúp quản lý đồng hành và hỗ trợ kịp thời, không dùng để chấm điểm đánh giá.*`,
       sources: ['HRIS · Đội ngũ', 'iGoal · Báo cáo tuần'],
@@ -1210,14 +1210,14 @@ export function routeAiPrompt(params: {
       role: 'assistant',
       timestamp: nowStr,
       durationLabel: '0,8 giây',
-      steps: [{ id: 'st-ack', label: `Kiểm tra thông báo bắt buộc (${pendingPosts.length} chưa xác nhận)`, source: 'iCom', status: 'done' }],
+      steps: [{ id: 'st-ack', label: `Kiểm tra thông báo bắt buộc (${pendingPosts.length} chưa xác nhận)`, source: 'iNews', status: 'done' }],
       text:
         pendingPosts.length === 0
           ? 'Tuyệt vời! Bạn đã xác nhận đầy đủ tất cả thông báo bắt buộc từ COM.'
           : `Bạn đang có **${pendingPosts.length} thông báo bắt buộc** cần xác nhận:\n\n${pendingPosts
               .map((p) => `• **${p.title}** (${p.ackOverdue ? 'Đã quá hạn' : `Hạn ${p.ackDeadline}`})`)
               .join('\n')}\n\nBạn có thể mở **iKame Feed** hoặc bấm trực tiếp từ Trang chủ để đọc toàn văn và xác nhận.`,
-      sources: ['iCom · Thông báo chính thức'],
+      sources: ['iNews · Thông báo chính thức'],
     };
   }
 
@@ -1229,12 +1229,12 @@ export function routeAiPrompt(params: {
       role: 'assistant',
       timestamp: nowStr,
       durationLabel: '0,8 giây',
-      steps: [{ id: 'st-ev', label: `Đọc danh sách ${upcoming.length} sự kiện sắp diễn ra`, source: 'iCom · Calendar', status: 'done' }],
+      steps: [{ id: 'st-ev', label: `Đọc danh sách ${upcoming.length} sự kiện sắp diễn ra`, source: 'iNews · Calendar', status: 'done' }],
       text: `Các sự kiện nổi bật sắp diễn ra tại iKame:\n\n${upcoming
         .slice(0, 3)
         .map((e) => `• **${e.title}** — ${e.dateLabel} (${e.format} · ${e.location})`)
-        .join('\n')}\n\nBạn có thể đăng ký 1 chạm và thêm vào Google Calendar ngay tại mục **iCom → Sự kiện**.`,
-      sources: ['iCom · Sự kiện', 'Google Calendar'],
+        .join('\n')}\n\nBạn có thể đăng ký 1 chạm và thêm vào Google Calendar ngay tại mục **iNews → Sự kiện**.`,
+      sources: ['iNews · Sự kiện', 'Google Calendar'],
     };
   }
 

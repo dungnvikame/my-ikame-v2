@@ -45,7 +45,7 @@ const CONNECTED_TOOLS: { brandId: 'icheck' | 'igoal' | 'iwiki' | 'icom' | 'itpla
   { brandId: 'icheck', label: 'iCheck' },
   { brandId: 'igoal', label: 'iGoal' },
   { brandId: 'iwiki', label: 'iWiki' },
-  { brandId: 'icom', label: 'iCom' },
+  { brandId: 'icom', label: 'iNews' },
   { brandId: 'itplatform', label: 'ITPlatform' },
   { brandId: 'hris', label: 'HRIS' },
 ];

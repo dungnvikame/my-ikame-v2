@@ -288,11 +288,11 @@ export const SearchPage: React.FC = () => {
                         <Link to="/profile" className="btn btn-dim btn-sm">
                           Hồ sơ tôi
                         </Link>
-                      ) : (
+                      ) : phaseFlags.hasKudos ? (
                         <Link to={`/feed?compose=kudos&to=${p.id}`} className="btn btn-dim btn-sm">
                           Gửi Kudos
                         </Link>
-                      )}
+                      ) : null}
                     </div>
                   );
                 })}

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  AlertCircle,
   Award,
   BarChart2,
   Bookmark,
@@ -30,7 +29,6 @@ import {
   Trash2,
   Upload,
   Users,
-  Video,
   Volume2,
   VolumeX,
   X,
@@ -42,7 +40,6 @@ import { FeedAlbumPhoto, FeedPost } from '../types';
 import { Avatar, Modal } from '../components/UI';
 
 type FeedTab = 'all' | 'team' | 'official' | 'saved';
-type FormatFilter = 'all' | 'photo' | 'video' | 'poll' | 'event' | 'kudos';
 type ComposeMode = 'share' | 'photo' | 'poll' | 'kudos';
 
 function parseDateTile(dateLabel: string): { day: string; month: string } {
@@ -72,7 +69,7 @@ export const FeedPage: React.FC = () => {
     people,
     currentPerson,
     lens,
-    acknowledgePost,
+    phaseFlags,
     toggleReaction,
     toggleSavePost,
     addComment,
@@ -86,7 +83,6 @@ export const FeedPage: React.FC = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<FeedTab>('all');
-  const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
 
   // Rich Composer Modal state
   const [composerOpen, setComposerOpen] = useState(false);
@@ -116,27 +112,25 @@ export const FeedPage: React.FC = () => {
   const [videoMuted, setVideoMuted] = useState(false);
   const [videoElapsed, setVideoElapsed] = useState(0);
 
-  // COM CMS modal state (FD-13)
+  // COM CMS modal state
   const [showComModal, setShowComModal] = useState(false);
   const [comTitle, setComTitle] = useState('');
   const [comBody, setComBody] = useState('');
   const [comAudience, setComAudience] = useState('all');
-  const [comMandatory, setComMandatory] = useState(true);
-  const [comDeadline, setComDeadline] = useState('05/12/2026');
   const [comPinned, setComPinned] = useState(true);
 
   // Deep-link ?compose=kudos&to=...
   useEffect(() => {
     const mode = searchParams.get('compose');
     const to = searchParams.get('to');
-    if (mode === 'kudos') {
+    if (mode === 'kudos' && phaseFlags.hasKudos) {
       setComposeMode('kudos');
       setComposerOpen(true);
       if (to && to !== currentPerson.id) {
         setKudosRecipientId(to);
       }
     }
-  }, [searchParams, currentPerson.id]);
+  }, [searchParams, currentPerson.id, phaseFlags.hasKudos]);
 
   // Lightbox keyboard navigation
   useEffect(() => {
@@ -175,13 +169,15 @@ export const FeedPage: React.FC = () => {
     setVideoMuted(false);
   };
 
-  // Audience-filtered posts
+  // Audience-filtered posts (hide Kudos posts in Phase 1)
   const visiblePosts = useMemo(
     () =>
       posts.filter(
-        (p) => p.audience === 'all' || p.audience === currentPerson.team || lens === 'com_admin'
+        (p) =>
+          (phaseFlags.hasKudos || p.kind !== 'kudos') &&
+          (p.audience === 'all' || p.audience === currentPerson.team || lens === 'com_admin')
       ),
-    [posts, currentPerson.team, lens]
+    [posts, currentPerson.team, lens, phaseFlags.hasKudos]
   );
 
   // Pinned carousel items
@@ -194,7 +190,7 @@ export const FeedPage: React.FC = () => {
     [visiblePosts, currentPerson.id]
   );
 
-  // Filtered feed list (scope + rich format)
+  // Filtered feed list (by scope tab)
   const filteredPosts = useMemo(() => {
     let list = visiblePosts;
     if (activeTab === 'team') {
@@ -207,27 +203,8 @@ export const FeedPage: React.FC = () => {
       list = list.filter((p) => p.savedBy.includes(currentPerson.id));
     }
 
-    if (formatFilter === 'photo') {
-      list = list.filter((p) => p.mediaType === 'photo' || p.mediaType === 'album' || Boolean(p.imageUrl) || Boolean(p.album?.length));
-    } else if (formatFilter === 'video') {
-      list = list.filter((p) => p.mediaType === 'video' || Boolean(p.video));
-    } else if (formatFilter === 'poll') {
-      list = list.filter((p) => p.mediaType === 'poll' || Boolean(p.poll));
-    } else if (formatFilter === 'event') {
-      list = list.filter((p) => p.mediaType === 'event' || Boolean(p.eventId));
-    } else if (formatFilter === 'kudos') {
-      list = list.filter((p) => p.kind === 'kudos');
-    }
-
-    return [...list].sort((a, b) => {
-      const aUnacked =
-        lens !== 'com_admin' && a.mandatoryAck && !a.ackedBy[currentPerson.id] ? 1 : 0;
-      const bUnacked =
-        lens !== 'com_admin' && b.mandatoryAck && !b.ackedBy[currentPerson.id] ? 1 : 0;
-      if (aUnacked !== bUnacked) return bUnacked - aUnacked;
-      return b.createdAt.localeCompare(a.createdAt);
-    });
-  }, [visiblePosts, activeTab, formatFilter, currentPerson, lens]);
+    return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }, [visiblePosts, activeTab, currentPerson]);
 
   const eligibleRecipients = people.filter((p) => p.id !== currentPerson.id);
 
@@ -348,8 +325,7 @@ export const FeedPage: React.FC = () => {
       title: comTitle.trim(),
       content: comBody.trim(),
       audience: comAudience,
-      mandatoryAck: comMandatory,
-      ackDeadline: comDeadline,
+      mandatoryAck: false,
       pinned: comPinned,
     });
     setComTitle('');
@@ -401,67 +377,45 @@ export const FeedPage: React.FC = () => {
             <span>Đang ghim · {pinnedPosts.length} thông báo chính thức</span>
           </div>
           <div className="gfeed-pinned-grid">
-            {pinnedPosts.map((p) => {
-              const isAcked = Boolean(p.ackedBy[currentPerson.id]);
-              const isUnacked = lens !== 'com_admin' && p.mandatoryAck && !isAcked;
-              return (
-                <div
-                  key={p.id}
-                  className={`gfeed-pinned-card ${isUnacked && p.ackOverdue ? 'urgent' : ''}`}
-                >
-                  <div className="gfeed-pinned-meta">
-                    <span
-                      style={{
-                        fontWeight: 600,
-                        color: isUnacked
-                          ? p.ackOverdue
-                            ? 'var(--error-fg)'
-                            : 'var(--warning-fg)'
-                          : 'var(--text-secondary)',
-                      }}
+            {pinnedPosts.map((p) => (
+              <div key={p.id} className="gfeed-pinned-card">
+                <div className="gfeed-pinned-meta">
+                  <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
+                    {lens === 'com_admin'
+                      ? `iNews · ${Math.round((p.readCount / p.totalAudienceCount) * 100)}% đã đọc`
+                      : 'Thông báo chính thức'}
+                  </span>
+                  {lens === 'com_admin' && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ height: 26, padding: '0 8px' }}
+                      onClick={() => togglePinPost(p.id)}
                     >
-                      {lens === 'com_admin'
-                        ? `COM · ${Math.round((p.readCount / p.totalAudienceCount) * 100)}% đã đọc`
-                        : !p.mandatoryAck
-                          ? 'Thông báo chính thức'
-                          : isAcked
-                            ? 'Đã xác nhận đã đọc'
-                            : p.ackOverdue
-                              ? `Cần xác nhận · Quá hạn (${p.ackDeadline})`
-                              : `Cần xác nhận · Hạn ${p.ackDeadline}`}
-                    </span>
-                    {lens === 'com_admin' && (
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        style={{ height: 26, padding: '0 8px' }}
-                        onClick={() => togglePinPost(p.id)}
-                      >
-                        <PinOff size={13} /> Bỏ ghim
-                      </button>
-                    )}
-                  </div>
-                  <Link to={`/feed/article/${p.id}`} className="gfeed-pinned-title">
-                    {p.title}
-                  </Link>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 2 }}>
-                    <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-                      {p.authorName} · {p.timeLabel}
-                    </span>
-                    <Link
-                      to={`/feed/article/${p.id}`}
-                      style={{
-                        fontSize: 12.5,
-                        fontWeight: 600,
-                        color: isUnacked ? 'var(--brand-primary-fg)' : 'var(--primary-text)',
-                      }}
-                    >
-                      {isUnacked ? 'Đọc & xác nhận →' : 'Xem chi tiết →'}
-                    </Link>
-                  </div>
+                      <PinOff size={13} /> Bỏ ghim
+                    </button>
+                  )}
                 </div>
-              );
-            })}
+                <Link to={`/feed/article/${p.id}`} className="gfeed-pinned-title">
+                  {p.title}
+                </Link>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 2 }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
+                    {p.authorName} · {p.timeLabel}
+                  </span>
+                  <Link
+                    to={`/feed/article/${p.id}`}
+                    style={{
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                      color: 'var(--primary-text)',
+                    }}
+                  >
+                    Xem chi tiết →
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       )}
@@ -478,7 +432,9 @@ export const FeedPage: React.FC = () => {
                 className="gfeed-composer-trigger"
                 onClick={() => openComposerWithMode('share')}
               >
-                Chia sẻ khoảnh khắc, đặt bình chọn hoặc gửi lời cảm ơn...
+                {phaseFlags.hasKudos
+                  ? 'Chia sẻ khoảnh khắc, đặt bình chọn hoặc gửi lời cảm ơn...'
+                  : 'Chia sẻ khoảnh khắc, ảnh / album hoặc tạo bình chọn...'}
               </button>
             </div>
             <div className="gfeed-composer-actions">
@@ -498,18 +454,20 @@ export const FeedPage: React.FC = () => {
                 <BarChart2 size={16} style={{ color: 'var(--primary-text)' }} />
                 <span>Tạo bình chọn</span>
               </button>
-              <button
-                type="button"
-                className="gfeed-composer-btn"
-                onClick={() => openComposerWithMode('kudos')}
-              >
-                <Award size={16} style={{ color: 'var(--brand-primary-fg)' }} />
-                <span>Gửi Kudos</span>
-              </button>
+              {phaseFlags.hasKudos && (
+                <button
+                  type="button"
+                  className="gfeed-composer-btn"
+                  onClick={() => openComposerWithMode('kudos')}
+                >
+                  <Award size={16} style={{ color: 'var(--brand-primary-fg)' }} />
+                  <span>Gửi Kudos</span>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Scope Tabs + Format Filter Chips */}
+          {/* Scope Tabs */}
           <div className="gfeed-nav-wrap">
             <div className="tabs-bar" role="tablist">
               {(
@@ -546,55 +504,21 @@ export const FeedPage: React.FC = () => {
                 </button>
               ))}
             </div>
-
-            <div className="gfeed-format-bar" role="group" aria-label="Lọc theo định dạng bài viết">
-              {(
-                [
-                  { id: 'all', label: 'Tất cả định dạng', icon: null },
-                  { id: 'photo', label: 'Ảnh & Album', icon: <Images size={13} /> },
-                  { id: 'video', label: 'Video', icon: <Video size={13} /> },
-                  { id: 'poll', label: 'Bình chọn', icon: <BarChart2 size={13} /> },
-                  { id: 'event', label: 'Sự kiện', icon: <Calendar size={13} /> },
-                  { id: 'kudos', label: 'Kudos', icon: <Award size={13} /> },
-                ] as { id: FormatFilter; label: string; icon: React.ReactNode }[]
-              ).map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={`gfeed-format-chip ${formatFilter === f.id ? 'active' : ''}`}
-                  onClick={() => setFormatFilter(f.id)}
-                >
-                  {f.icon}
-                  <span>{f.label}</span>
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Spacious Posts Stream */}
           {filteredPosts.length === 0 ? (
             <div className="gfeed-card" style={{ alignItems: 'center', textAlign: 'center', padding: '44px 28px' }}>
               <div style={{ fontWeight: 600, fontSize: 15.5, color: 'var(--text-strong)' }}>
-                Chưa có bài viết phù hợp bộ lọc
+                Chưa có bài viết nào trong mục này
               </div>
               <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', maxWidth: 380 }}>
-                Thử chuyển lại "Tất cả định dạng" hoặc tạo ngay một bài chia sẻ, album ảnh hay bình chọn mới.
+                Thử chuyển sang mục khác hoặc tạo ngay một bài chia sẻ, album ảnh hay bình chọn mới.
               </div>
-              {formatFilter !== 'all' && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  style={{ marginTop: 6 }}
-                  onClick={() => setFormatFilter('all')}
-                >
-                  Hiện tất cả định dạng
-                </button>
-              )}
             </div>
           ) : (
             <div className="gfeed-stream">
               {filteredPosts.map((post) => {
-                const isAcked = Boolean(post.ackedBy[currentPerson.id]);
                 const isSaved = post.savedBy.includes(currentPerson.id);
                 const hearted = post.reactions.heart.includes(currentPerson.id);
                 const clapped = post.reactions.clap.includes(currentPerson.id);
@@ -609,7 +533,7 @@ export const FeedPage: React.FC = () => {
                 // Subtle quiet role label (no badge soup!)
                 const quietKindLabel =
                   post.kind === 'official'
-                    ? 'Thông báo COM'
+                    ? 'Bản tin iNews'
                     : post.kind === 'kudos'
                       ? 'Ghi nhận Kudos'
                       : post.kind === 'lifecycle'
@@ -927,54 +851,6 @@ export const FeedPage: React.FC = () => {
                       );
                     })()}
 
-                    {/* Mandatory Ack Strip */}
-                    {post.mandatoryAck && (
-                      <div
-                        className={`gfeed-ack-strip ${
-                          isAcked ? 'acked' : post.ackOverdue && lens !== 'com_admin' ? 'overdue' : ''
-                        }`}
-                      >
-                        <div style={{ fontSize: 13 }}>
-                          {lens === 'com_admin' ? (
-                            <span style={{ color: 'var(--text-strong)', fontWeight: 600 }}>
-                              Phân phối COM: {post.readCount}/{post.totalAudienceCount} đã đọc · Nhắc {post.reminderCount}/3 lần
-                            </span>
-                          ) : isAcked ? (
-                            <span style={{ color: 'var(--success-fg)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                              <CheckCircle2 size={15} /> Bạn đã xác nhận lúc {post.ackedBy[currentPerson.id]}
-                            </span>
-                          ) : (
-                            <span
-                              style={{
-                                color: post.ackOverdue ? 'var(--error-fg)' : 'var(--warning-fg)',
-                                fontWeight: 600,
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 6,
-                              }}
-                            >
-                              <AlertCircle size={15} /> {post.ackReason} ·{' '}
-                              {post.ackOverdue ? 'Quá hạn' : `Hạn ${post.ackDeadline}`}
-                            </span>
-                          )}
-                        </div>
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          <Link to={`/feed/article/${post.id}`} className="btn btn-secondary btn-sm">
-                            Đọc toàn văn
-                          </Link>
-                          {lens !== 'com_admin' && !isAcked && (
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={() => acknowledgePost(post.id)}
-                            >
-                              Xác nhận đã đọc
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
                     {/* Quiet Action Footer */}
                     <div className="gfeed-card-foot">
                       <div className="gfeed-action-group">
@@ -1194,45 +1070,47 @@ export const FeedPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 3. Gương mặt nổi bật tuần 48 */}
-          <div className="gfeed-rail-card">
-            <div className="gfeed-rail-head">
-              <h2 className="gfeed-rail-title">
-                <Flame size={16} style={{ color: 'var(--brand-primary-fg)' }} />
-                Nổi bật tuần 48
-              </h2>
-            </div>
-            <div className="gfeed-rail-list">
-              {[
-                { name: people[0].name, stat: '3 Kudos · 2 chia sẻ', p: people[0] },
-                { name: 'Ngô Minh Khoa', stat: '2 Kudos · 100% đúng hạn', p: people[6] || people[1] },
-                { name: 'Vũ Khánh Linh', stat: '1 Kudos · 4 bình luận', p: people[5] || people[2] },
-              ].map((fan, i) => (
-                <div key={fan.name} className="gfeed-rail-row">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                    <span
-                      className="tabular"
-                      style={{
-                        width: 20,
-                        fontSize: 12.5,
-                        fontWeight: 700,
-                        color: i === 0 ? 'var(--brand-primary-fg)' : 'var(--text-tertiary)',
-                      }}
-                    >
-                      #{i + 1}
-                    </span>
-                    <Avatar person={fan.p} size={32} />
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)' }}>
-                        {fan.name}
+          {/* 3. Gương mặt nổi bật tuần 48 (Phase 2+ only — hidden in Phase 1) */}
+          {phaseFlags.hasKudos && (
+            <div className="gfeed-rail-card">
+              <div className="gfeed-rail-head">
+                <h2 className="gfeed-rail-title">
+                  <Flame size={16} style={{ color: 'var(--brand-primary-fg)' }} />
+                  Nổi bật tuần 48
+                </h2>
+              </div>
+              <div className="gfeed-rail-list">
+                {[
+                  { name: people[0].name, stat: '3 Kudos · 2 chia sẻ', p: people[0] },
+                  { name: 'Ngô Minh Khoa', stat: '2 Kudos · 100% đúng hạn', p: people[6] || people[1] },
+                  { name: 'Vũ Khánh Linh', stat: '1 Kudos · 4 bình luận', p: people[5] || people[2] },
+                ].map((fan, i) => (
+                  <div key={fan.name} className="gfeed-rail-row">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                      <span
+                        className="tabular"
+                        style={{
+                          width: 20,
+                          fontSize: 12.5,
+                          fontWeight: 700,
+                          color: i === 0 ? 'var(--brand-primary-fg)' : 'var(--text-tertiary)',
+                        }}
+                      >
+                        #{i + 1}
+                      </span>
+                      <Avatar person={fan.p} size={32} />
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-strong)' }}>
+                          {fan.name}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{fan.stat}</div>
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{fan.stat}</div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </aside>
       </div>
 
@@ -1241,7 +1119,11 @@ export const FeedPage: React.FC = () => {
         open={composerOpen}
         onClose={resetComposer}
         title="Tạo bài viết mới"
-        subtitle="Chọn định dạng phù hợp: bài viết, ảnh / album, bình chọn hoặc gửi Kudos."
+        subtitle={
+          phaseFlags.hasKudos
+            ? 'Chọn định dạng phù hợp: bài viết, ảnh / album, bình chọn hoặc gửi Kudos.'
+            : 'Chọn định dạng phù hợp: bài viết, ảnh / album hoặc bình chọn.'
+        }
         maxWidth={620}
         footer={
           <>
@@ -1280,7 +1162,9 @@ export const FeedPage: React.FC = () => {
                 { id: 'share', label: 'Bài viết', icon: <MessageCircle size={14} /> },
                 { id: 'photo', label: 'Ảnh / Album', icon: <Images size={14} /> },
                 { id: 'poll', label: 'Bình chọn', icon: <BarChart2 size={14} /> },
-                { id: 'kudos', label: 'Gửi Kudos', icon: <Award size={14} /> },
+                ...(phaseFlags.hasKudos
+                  ? [{ id: 'kudos', label: 'Gửi Kudos', icon: <Award size={14} /> }]
+                  : []),
               ] as { id: ComposeMode; label: string; icon: React.ReactNode }[]
             ).map((m) => (
               <button
@@ -1808,12 +1692,12 @@ export const FeedPage: React.FC = () => {
         })()}
       </Modal>
 
-      {/* COM Official Announcement CMS Modal */}
+      {/* Official Announcement CMS Modal */}
       <Modal
         open={showComModal}
         onClose={() => setShowComModal(false)}
-        title="Soạn thông báo chính thức (COM CMS)"
-        subtitle="Xuất bản trực tiếp lên iKame Feed với phân quyền đối tượng & yêu cầu xác nhận"
+        title="Soạn bản tin chính thức (iNews)"
+        subtitle="Xuất bản trực tiếp lên iKame Feed với phân quyền đối tượng nhận"
         footer={
           <>
             <button type="button" className="btn btn-secondary" onClick={() => setShowComModal(false)}>
@@ -1847,39 +1731,21 @@ export const FeedPage: React.FC = () => {
               required
               value={comBody}
               onChange={(e) => setComBody(e.target.value)}
-              placeholder="Nhập nội dung chính thức từ COM..."
+              placeholder="Nhập nội dung chính thức từ iNews..."
             />
           </div>
-          <div className="grid-2">
-            <div>
-              <label className="field-label">Đối tượng nhận</label>
-              <select
-                className="select"
-                value={comAudience}
-                onChange={(e) => setComAudience(e.target.value)}
-              >
-                <option value="all">Toàn công ty (184 iKamer)</option>
-                <option value="Product Design">Team Product Design</option>
-                <option value="Product Engineering">Team Product Engineering</option>
-              </select>
-            </div>
-            <div>
-              <label className="field-label">Hạn xác nhận</label>
-              <input
-                className="input"
-                value={comDeadline}
-                onChange={(e) => setComDeadline(e.target.value)}
-              />
-            </div>
+          <div>
+            <label className="field-label">Đối tượng nhận</label>
+            <select
+              className="select"
+              value={comAudience}
+              onChange={(e) => setComAudience(e.target.value)}
+            >
+              <option value="all">Toàn công ty (184 iKamer)</option>
+              <option value="Product Design">Team Product Design</option>
+              <option value="Product Engineering">Team Product Engineering</option>
+            </select>
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-            <input
-              type="checkbox"
-              checked={comMandatory}
-              onChange={(e) => setComMandatory(e.target.checked)}
-            />
-            Đánh dấu <strong>Bắt buộc xác nhận đã đọc</strong>
-          </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
             <input
               type="checkbox"

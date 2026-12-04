@@ -35,46 +35,17 @@ export function buildTodayItems(params: {
 }): TodayActionItem[] {
   const {
     person,
-    posts,
     events,
     objectives,
     quests,
     checkedInToday,
-    isComAdmin,
     includeOnboarding = true,
     includeAi = true,
     includeMultiSystem = true,
   } = params;
   const items: TodayActionItem[] = [];
 
-  // 1. Mandatory announcements not yet confirmed (skip for COM Admin per PRD §7.3)
-  if (!isComAdmin) {
-    for (const post of posts) {
-      const inAudience = post.audience === 'all' || post.audience === person.team;
-      if (inAudience && post.mandatoryAck && !post.ackedBy[person.id]) {
-        const isOverdue = Boolean(post.ackOverdue);
-        items.push({
-          id: `ack-${post.id}`,
-          priorityGroup: isOverdue ? 0 : 1,
-          severity: isOverdue ? 100 : 85,
-          deadlineSort: isOverdue ? 0 : 12,
-          official: true,
-          recency: 95,
-          title: post.title || 'Thông báo bắt buộc xác nhận',
-          subtitle: post.ackReason || 'Thông báo chính sách cần xác nhận đã đọc',
-          source: 'COM',
-          urgencyLabel: isOverdue ? 'Quá hạn xác nhận' : `Hạn ${post.ackDeadline}`,
-          urgencyTone: isOverdue ? 'error' : 'warning',
-          actionLabel: 'Đọc & xác nhận',
-          actionRoute: `/feed/article/${post.id}`,
-          actionKind: 'ack_post',
-          targetId: post.id,
-        });
-      }
-    }
-  }
-
-  // 2. Onboarding overdue / due quests (for new joiners < 60 days — Phase 2+)
+  // 1. Onboarding overdue / due quests (for new joiners < 60 days — Phase 2+)
   if (includeOnboarding && person.onboardingDay && person.onboardingDay <= 60) {
     const dueQuests = quests.filter((q) => !q.completed && q.dueDay <= person.onboardingDay! + 3);
     for (const q of dueQuests.slice(0, 2)) {

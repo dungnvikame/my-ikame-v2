@@ -27,8 +27,8 @@ export const CORE_DOCK_APPS: CoreDockApp[] = [
   },
   {
     id: 'icom',
-    label: 'iCom',
-    desc: 'Bản tin chính thống COM, Kudos & Hub Sự kiện',
+    label: 'iNews',
+    desc: 'Bản tin chính thống, bài chia sẻ & Hub Sự kiện',
   },
   {
     id: 'itplatform',

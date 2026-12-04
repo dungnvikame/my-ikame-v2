@@ -564,11 +564,8 @@ export const INITIAL_POSTS: FeedPost[] = [
     timeLabel: '18/11/2026 · iNEWS',
     pinned: true,
     pinExpiresAt: '05/12/2026',
-    mandatoryAck: true,
-    ackReason: 'Cập nhật hạ tầng đăng nhập Platform SSO & bảo mật IT',
-    ackDeadline: '02/12/2026',
-    ackOverdue: false,
-    ackedBy: { 'u-mai': '18/11 · 09:42', 'u-khoa': '18/11 · 10:15', 'u-linh': '19/11 · 08:50' },
+    mandatoryAck: false,
+    ackedBy: {},
     reachCount: 184,
     readCount: 168,
     totalAudienceCount: 184,
@@ -1380,21 +1377,6 @@ export const INITIAL_NOTIFICATION_PREFS: NotificationPref[] = [
 ];
 
 export const INITIAL_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: 'n-1',
-    recipientId: 'u-an',
-    group: 'mandatory',
-    eventType: 'Nhắc xác nhận',
-    priority: 'critical',
-    channels: ['push', 'in-app'],
-    title: '[Quá hạn] Cần xác nhận Chính sách Bảo hiểm iKame Care 2027',
-    body: 'Nhắc lần 1/3 · Vui lòng đọc và xác nhận đã nắm quyền lợi phúc lợi mới.',
-    timeLabel: '30 phút trước',
-    read: false,
-    actionRoute: '/feed/article/post-policy-cb',
-    actionLabel: 'Đọc & xác nhận',
-    source: 'COM',
-  },
   {
     id: 'n-2',
     recipientId: 'u-an',

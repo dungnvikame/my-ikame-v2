@@ -150,14 +150,18 @@ export const CommandSearchModal: React.FC = () => {
         icon: <Home size={15} style={{ color: 'var(--success-fg)' }} />,
         run: () => navigate('/icheck?action=wfh'),
       },
-      {
-        id: 'cmd-kudos',
-        group: 'Lệnh nhanh',
-        title: 'Gửi Kudos ghi nhận đồng nghiệp',
-        subtitle: 'Mở khung soạn Kudos trên iKame Feed',
-        icon: <Award size={15} style={{ color: 'var(--violet-fg)' }} />,
-        run: () => navigate('/feed?compose=kudos'),
-      },
+      ...(phaseFlags.hasKudos
+        ? [
+            {
+              id: 'cmd-kudos',
+              group: 'Lệnh nhanh' as const,
+              title: 'Gửi Kudos ghi nhận đồng nghiệp',
+              subtitle: 'Mở khung soạn Kudos trên iKame Feed',
+              icon: <Award size={15} style={{ color: 'var(--violet-fg)' }} />,
+              run: () => navigate('/feed?compose=kudos'),
+            },
+          ]
+        : []),
       ...(phaseFlags.hasAiAssistant
         ? [
             {

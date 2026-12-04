@@ -86,7 +86,7 @@ const AuthenticatedApp: React.FC = () => {
             <Route path="/igoal/:section" element={<IGoalAppPage />} />
             <Route path="/goals" element={<Navigate to="/igoal/team" replace />} />
 
-            {/* Sub-App: iCom (iKame Feed, Sự kiện, Câu lạc bộ, Tổng quan COM) */}
+            {/* Sub-App: iNews (iKame Feed, Sự kiện, Câu lạc bộ, Tổng quan COM) */}
             <Route path="/icom" element={<Navigate to="/icom/feed" replace />} />
             <Route path="/icom/feed" element={<FeedPage />} />
             <Route path="/icom/events" element={<EventsPage />} />

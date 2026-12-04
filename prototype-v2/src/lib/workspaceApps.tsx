@@ -265,15 +265,15 @@ export const OFFICIAL_WORKSPACE_APPS: OfficialWorkspaceApp[] = [
   {
     id: 'app-icom',
     brandId: 'icom',
-    name: 'iCom',
-    tagline: 'Bản tin iNEWS, Sự kiện & Văn hoá iKame',
+    name: 'iNews',
+    tagline: 'Bản tin iNews, Sự kiện & Văn hoá iKame',
     shortDesc: 'Kênh truyền thông nội bộ, ghi nhận đồng đội, lịch sự kiện công ty (Learn & Share, Mentor’s Day, iKame Connect) và các CLB.',
     category: 'Vận hành',
     allowedRoles: ['member', 'manager', 'com_admin', 'finance'],
     internalRoute: '/icom/feed',
-    ssoUrl: 'https://icom.ikameglobal.com',
+    ssoUrl: 'https://inews.ikameglobal.com',
     baseStars: 136,
-    statusNote: 'Bản tin COM',
+    statusNote: 'Bản tin iNews',
     accentHex: '#7C3AED',
     auraSoft: 'radial-gradient(240px 115px at 90% 0%, rgba(192, 132, 252, 0.2), transparent 72%)',
   },
@@ -653,7 +653,7 @@ export const OfficialAppGlyph: React.FC<{
     );
   }
 
-  // 4. iCom — Interlocking Dual Folded Speech Ribbon in iKame Flame Orange
+  // 4. iNews — Interlocking Dual Folded Speech Ribbon in iKame Flame Orange
   if (brandId === 'icom') {
     return (
       <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ flexShrink: 0, display: 'block' }}>

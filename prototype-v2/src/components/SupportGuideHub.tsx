@@ -92,7 +92,7 @@ export const SupportGuideHub: React.FC = () => {
         id: 'tool-tasks',
         art: 'igoal',
         title: 'Việc cần bạn xử lý',
-        desc: 'Gom mọi đầu việc có hạn về một danh sách: xác nhận thông báo, bổ sung công, check-in EKS. Mỗi dòng mở thẳng đúng màn hình đích.',
+        desc: 'Gom mọi đầu việc có hạn về một danh sách: bổ sung công, check-in EKS và cập nhật hồ sơ. Mỗi dòng mở thẳng đúng màn hình đích.',
         to: '/my-tasks',
       },
       {

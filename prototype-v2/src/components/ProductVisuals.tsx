@@ -339,11 +339,11 @@ export const ProductStageVisual: React.FC<{ spec: ProductDetailSpec }> = ({ spec
     );
   }
 
-  // 5. iCom — Interactive Feed / Events / Clubs Switcher Stage
+  // 5. iNews — Interactive Feed / Events / Clubs Switcher Stage
   if (spec.brandId === 'icom') {
     const content = {
       feed: [
-        { title: 'Thông báo Bảo hiểm sức khoẻ iKame Care 2027', sub: 'COM · Bắt buộc xác nhận đã đọc', right: 'Đã ghim' },
+        { title: 'Thông báo Bảo hiểm sức khoẻ iKame Care 2027', sub: 'iNews · Bản tin chính thức toàn công ty', right: 'Đã ghim' },
         { title: 'Kudos cho đội ngũ Product & Engineering', sub: 'Ghi nhận giá trị Chủ động & Tinh gọn', right: '24 cảm xúc' },
       ],
       events: [
@@ -361,7 +361,7 @@ export const ProductStageVisual: React.FC<{ spec: ProductDetailSpec }> = ({ spec
         <div className="gp-mock-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <OfficialAppGlyph brandId="icom" size={20} />
-            <span className="gp-mock-title">Không gian văn hoá iCom</span>
+            <span className="gp-mock-title">Không gian văn hoá iNews</span>
           </div>
           <div className="gp-mini-seg">
             {(

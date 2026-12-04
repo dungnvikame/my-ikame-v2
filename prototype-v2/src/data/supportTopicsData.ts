@@ -78,10 +78,10 @@ export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
     image: HOME_OVERVIEW_SHOT,
     prompt: 'Hôm nay tôi cần làm gì?',
     summary:
-      'Gọi nhanh Trợ lý AI (Ctrl+J) từ bất kỳ màn hình nào để tổng hợp các việc cần ưu tiên, trạng thái chấm công iCheck, thông báo cần xác nhận trên iCom và lịch họp trong ngày đúng theo quyền tài khoản của bạn.',
+      'Gọi nhanh Trợ lý AI (Ctrl+J) từ bất kỳ màn hình nào để tổng hợp các việc cần ưu tiên, trạng thái chấm công iCheck, bản tin mới trên iNews và lịch họp trong ngày đúng theo quyền tài khoản của bạn.',
     steps: [
       'Nhấn Ctrl+J (hoặc biểu tượng Ngọn lửa iKame) ở bất kỳ ứng dụng nào.',
-      'AI tổng hợp dữ liệu theo đúng quyền truy cập từ iCheck, iGoal, iCom và Google Calendar.',
+      'AI tổng hợp dữ liệu theo đúng quyền truy cập từ iCheck, iGoal, iNews và Google Calendar.',
       'Bấm trực tiếp vào từng đầu việc để mở màn hình xử lý ngay lập tức.',
     ],
     wikiRoute: '/iwiki?article=w-ai-mcp',
@@ -137,15 +137,15 @@ export const AI_SHOWCASE_CARDS: AiShowcaseCard[] = [
   {
     id: 'ai-icom',
     title: 'Không bỏ lỡ tin chính thống & sự kiện công ty',
-    appLabel: 'iCom',
+    appLabel: 'iNews',
     brandId: 'icom',
     image: PRODUCT_MEDIA.icom.heroImage,
     prompt: 'Thông báo nào tôi chưa xác nhận?',
     summary:
       'Rà soát tức thì các thông báo bắt buộc xác nhận đọc từ COM (như Platform SSO, bảo mật IT), lịch sự kiện Learn & Share và hoạt động CLB dành cho team của bạn.',
     steps: [
-      'Hỏi nhanh các thông báo cần xác nhận hoặc sự kiện nội bộ sắp diễn ra.',
-      'AI lọc chính xác các bản tin thuộc phạm vi phòng ban của bạn trên iCom.',
+      'Hỏi nhanh các bản tin mới nhất hoặc sự kiện nội bộ sắp diễn ra.',
+      'AI lọc chính xác các bản tin thuộc phạm vi phòng ban của bạn trên iNews.',
       'Mở đọc nhanh và xác nhận ngay mà không cần lội lại hàng loạt nhóm chat.',
     ],
     wikiRoute: '/icom/feed',
@@ -303,9 +303,9 @@ export const SUPPORT_TOPICS_DATA: SupportTopicConfig[] = [
         tag: 'App Hub',
       },
       {
-        title: 'Khám phá Không gian Câu lạc bộ (iRace, Bóng đá, Cầu lông) & Sự kiện iCom',
+        title: 'Khám phá Không gian Câu lạc bộ (iRace, Bóng đá, Cầu lông) & Sự kiện iNews',
         desc: 'Kết nối cộng đồng chạy bộ 5 km/tuần iRace, CLB Bóng đá Thứ Ba và CLB Cầu lông Thứ Năm.',
-        source: 'iCom · Văn hoá',
+        source: 'iNews · Văn hoá',
         readTime: 'Mở trực tiếp',
         to: '/icom/clubs',
       },
@@ -540,14 +540,14 @@ export const SUPPORT_TOPICS_DATA: SupportTopicConfig[] = [
       {
         title: 'Xem lại dấu ấn Mentor’s Day 2026 tại sân khấu tầng 9 PeakView',
         desc: 'Album ảnh và các hạng mục vinh danh Mentor, Trainer và Learning Pioneer năm 2026.',
-        source: 'iCom · Sự kiện',
+        source: 'iNews · Sự kiện',
         readTime: 'Mở trực tiếp',
         to: '/icom/events/ev-autumn-run',
       },
       {
         title: 'Tham gia AI & Vibe Coding Guild cùng cộng đồng Builders iKame',
         desc: 'Chia sẻ case study, prompt thực chiến và xây mini-app đưa lên Kho ứng dụng My iKame.',
-        source: 'iCom · CLB',
+        source: 'iNews · CLB',
         readTime: 'Mở trực tiếp',
         to: '/icom/clubs/club-ai',
       },

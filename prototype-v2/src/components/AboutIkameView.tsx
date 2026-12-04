@@ -271,7 +271,7 @@ const ABOUT_AI_PROMPTS = [
 
 export const AboutIkameView: React.FC = () => {
   const navigate = useNavigate();
-  const { switchLens } = useApp();
+  const { switchLens, phaseFlags } = useApp();
 
   const [activeMilestoneIdx, setActiveMilestoneIdx] = useState<number>(3);
   const [selectedValueId, setSelectedValueId] = useState<string>(CORE_VALUES[0].id);
@@ -606,15 +606,17 @@ export const AboutIkameView: React.FC = () => {
 
               <div className="abx-value-sublinks">
                 <Link to="/icom/feed" className="abx-micro-link" style={{ marginTop: 0 }}>
-                  Gửi Kudos lan toả giá trị này <ArrowRight size={13} />
+                  {phaseFlags.hasKudos ? 'Gửi Kudos lan toả giá trị này' : 'Khám phá bản tin iNews'} <ArrowRight size={13} />
                 </Link>
-                <Link
-                  to={`/assistant?prompt=${encodeURIComponent(`Giá trị "${activeValue.vi}" (${activeValue.en}) thể hiện thế nào trong đánh giá iKameHOW?`)}`}
-                  className="abx-micro-link"
-                  style={{ marginTop: 0, color: 'var(--text-secondary)' }}
-                >
-                  <Sparkles size={12} style={{ color: 'var(--ikame-orange)' }} /> Hỏi AI về giá trị này
-                </Link>
+                {phaseFlags.hasAiAssistant && (
+                  <Link
+                    to={`/assistant?prompt=${encodeURIComponent(`Giá trị "${activeValue.vi}" (${activeValue.en}) thể hiện thế nào trong đánh giá iKameHOW?`)}`}
+                    className="abx-micro-link"
+                    style={{ marginTop: 0, color: 'var(--text-secondary)' }}
+                  >
+                    <Sparkles size={12} style={{ color: 'var(--ikame-orange)' }} /> Hỏi AI về giá trị này
+                  </Link>
+                )}
               </div>
             </div>
           </article>
@@ -844,15 +846,19 @@ export const AboutIkameView: React.FC = () => {
           <span className="abx-cta-kicker">Dành cho mọi iKamer</span>
           <h3 className="abx-cta-title">Cùng nhau giữ lửa và viết tiếp hành trình iKame</h3>
           <p className="abx-cta-desc">
-            Gửi một lời cảm ơn Kudos cho đồng đội vừa hỗ trợ bạn, chia sẻ bài học hay lên iWiki hoặc tham gia một câu lạc bộ để mỗi ngày tại iKame thêm ý nghĩa.
+            {phaseFlags.hasKudos
+              ? 'Gửi một lời cảm ơn Kudos cho đồng đội vừa hỗ trợ bạn, chia sẻ bài học hay lên iWiki hoặc tham gia một câu lạc bộ để mỗi ngày tại iKame thêm ý nghĩa.'
+              : 'Cập nhật bản tin nội bộ, chia sẻ khoảnh khắc đội ngũ hoặc đăng ký các sự kiện gắn kết để mỗi ngày tại iKame thêm ý nghĩa.'}
           </p>
           <div className="abx-cta-actions">
             <Link to="/icom/feed" className="gp-btn-primary">
-              Gửi Kudos trên iCom <ArrowRight size={15} />
+              {phaseFlags.hasKudos ? 'Gửi Kudos trên iNews' : 'Mở bản tin iNews'} <ArrowRight size={15} />
             </Link>
-            <Link to="/icom/clubs" className="gp-btn-outline">
-              Khám phá 6 Câu lạc bộ
-            </Link>
+            {phaseFlags.hasComOps && (
+              <Link to="/icom/clubs" className="gp-btn-outline">
+                Khám phá 6 Câu lạc bộ
+              </Link>
+            )}
           </div>
         </article>
       </section>

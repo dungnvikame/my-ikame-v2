@@ -207,7 +207,7 @@ export const PoliciesTopicView: React.FC<PoliciesTopicViewProps> = ({ sectionId 
               </ul>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 8 }}>
                 <Link to={phaseFlags.hasComOps ? '/icom/clubs' : '/icom/events'} className="gp-btn-primary">
-                  {phaseFlags.hasComOps ? 'Khám phá 6 Câu lạc bộ iCom' : 'Xem sự kiện gắn kết iCom'} <ArrowRight size={14} />
+                  {phaseFlags.hasComOps ? 'Khám phá 6 Câu lạc bộ iNews' : 'Xem sự kiện gắn kết iNews'} <ArrowRight size={14} />
                 </Link>
                 {phaseFlags.hasIWiki && (
                   <Link to="/iwiki?article=w-leave-policy" className="gp-btn-outline">

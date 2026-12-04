@@ -56,7 +56,7 @@ const OVERVIEW_ANCHORS = [
 const HERO_VALUE_PILLARS = [
   {
     value: 'Một nền tảng, xuyên suốt mọi ứng dụng',
-    label: 'Kết nối mượt mà My iKame, iCheck, iGoal, iCom và iWiki trên cùng một tài khoản SSO — chuyển việc trong tích tắc, không còn mở nhiều tab rời rạc.',
+    label: 'Kết nối mượt mà My iKame, iCheck, iGoal, iNews và iWiki trên cùng một tài khoản SSO — chuyển việc trong tích tắc, không còn mở nhiều tab rời rạc.',
   },
   {
     value: 'Cá nhân hoá theo từng vai trò',
@@ -132,11 +132,11 @@ const DAILY_MOMENTS = [
     id: 'culture',
     time: '17:00 · Gắn kết cộng đồng iKame',
     title: 'Không bỏ lỡ tin quan trọng, gửi lời cảm ơn mỗi ngày',
-    desc: 'Đọc và xác nhận các thông báo chính thức từ COM, gửi Kudos ghi nhận đồng đội, đăng ký sự kiện Learn & Share và tham gia sinh hoạt cùng 6 câu lạc bộ trên iCom.',
+    desc: 'Cập nhật các bản tin chính thức, chia sẻ khoảnh khắc đội ngũ, đăng ký sự kiện Learn & Share và tham gia sinh hoạt cùng 6 câu lạc bộ trên iNews.',
     image: PRODUCT_MEDIA.icom.heroImage,
-    caption: 'iCom · Bản tin chính thức, Kudos & Đời sống iKamers',
+    caption: 'iNews · Bản tin chính thức & Đời sống iKamers',
     to: '/icom/feed',
-    cta: 'Khám phá iCom',
+    cta: 'Khám phá iNews',
     tint: 'tint-neutral',
   },
 ];
@@ -197,7 +197,7 @@ const ROLE_LENSES_OVERVIEW: {
     title: 'Truyền thông (COM)',
     tag: 'Vận hành nội bộ',
     question: '“Thông báo chính thức đã đến đủ mọi người chưa?”',
-    highlight: 'Theo dõi tỷ lệ đọc và xác nhận thông báo bắt buộc (mục tiêu ≥95%), tổ chức Sự kiện và vận hành 6 Câu lạc bộ.',
+    highlight: 'Theo dõi độ phủ lượt đọc và tương tác tin chính thức, tổ chức Sự kiện và vận hành 6 Câu lạc bộ.',
     to: '/icom/admin',
     icon: Megaphone,
   },
@@ -276,15 +276,15 @@ const JOURNEY_STAGES: {
     num: '04',
     shortLabel: 'Văn hoá & Cộng đồng',
     title: 'Giữ trọn nhịp đập cộng đồng, lan toả năng lượng tích cực',
-    desc: 'iCom mang đến kênh thông tin chính thức rõ ràng và ấm áp: bản tin có xác nhận đọc, lời cảm ơn Kudos, trang Sự kiện đăng ký nhanh và không gian của 6 Câu lạc bộ.',
-    stat: 'Thông báo quan trọng luôn có xác nhận đọc · Kudos lan toả 6 Giá trị cốt lõi iKame',
+    desc: 'iNews mang đến kênh thông tin chính thức rõ ràng và ấm áp: bản tin toàn công ty, bình chọn cộng đồng, trang Sự kiện đăng ký nhanh và không gian của 6 Câu lạc bộ.',
+    stat: 'Bản tin rõ ràng theo từng đội ngũ · Không gian Sự kiện & 6 Câu lạc bộ sôi nổi',
     bullets: [
       'Tin chính thức từ COM luôn nổi bật, không bị trôi giữa dòng tin nhắn hằng ngày',
       'Đăng ký sự kiện Learn & Share, iKame Connect chỉ trong một chạm và tự lưu vào Lịch',
       'Kết nối đồng đội cùng đam mê qua 6 CLB: iRace, AI Guild, Bóng đá, Cầu lông, Boardgame…',
     ],
     image: PRODUCT_MEDIA.icom.bentoImages[1],
-    caption: 'iCom · Không gian Sự kiện & 6 Câu lạc bộ iKamers',
+    caption: 'iNews · Không gian Sự kiện & 6 Câu lạc bộ iKamers',
     cta: 'Vào không gian CLB',
     to: '/icom/clubs',
     lensTarget: 'ikamer',
@@ -340,9 +340,9 @@ const FLAGSHIP_ECOSYSTEM: {
   },
   {
     brandId: 'icom',
-    name: 'iCom',
+    name: 'iNews',
     category: 'Truyền thông & Văn hoá',
-    desc: 'Bản tin chính thống có xác nhận đọc, Kudos ghi nhận đồng đội, Hub Sự kiện và Câu lạc bộ.',
+    desc: 'Bản tin chính thống toàn công ty, khoảnh khắc cộng đồng, Hub Sự kiện và Câu lạc bộ.',
     shot: PRODUCT_MEDIA.icom.heroImage,
   },
 ];

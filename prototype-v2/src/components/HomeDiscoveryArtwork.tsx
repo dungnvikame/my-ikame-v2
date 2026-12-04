@@ -120,7 +120,7 @@ export const HomeDiscoveryArtwork: React.FC<{ kind: DiscoveryArtKind }> = ({ kin
     );
   }
 
-  // 4. iCom — Editorial Hills, Community & Announcements
+  // 4. iNews — Editorial Hills, Community & Announcements
   if (kind === 'icom') {
     return (
       <svg viewBox="0 0 360 144" className="ghub-discover-svg" aria-hidden="true">

@@ -87,7 +87,7 @@ const NATIVE_SHOWCASE_META: Record<
   icom: {
     stageBg: 'linear-gradient(145deg, #251a2e 0%, #1b2434 100%)',
     highlights: ['Bản tin chính thống', 'Sự kiện & Kudos', 'Không gian riêng từng CLB'],
-    ctaLabel: 'Vào không gian iCom',
+    ctaLabel: 'Vào không gian iNews',
   },
 };
 
@@ -335,7 +335,7 @@ export const AppsPage: React.FC = () => {
     );
   }, [accessibleOfficialApps, category, query]);
 
-  // Split Official Apps into Native In-App Flagships (iCheck, iGoal, iWiki, iCom) vs SSO Satellite Systems
+  // Split Official Apps into Native In-App Flagships (iCheck, iGoal, iWiki, iNews) vs SSO Satellite Systems
   const nativeFlagshipApps = useMemo(
     () =>
       accessibleOfficialApps.filter(

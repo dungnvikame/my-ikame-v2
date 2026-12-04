@@ -303,15 +303,15 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
   icom: {
     brandId: 'icom',
     appId: 'app-icom',
-    name: 'iCom',
+    name: 'iNews',
     category: 'Truyền thông & Văn hoá',
-    eyebrow: 'iCom · My iKame Workspace',
+    eyebrow: 'iNews · My iKame Workspace',
     heroTitle: 'Không bỏ lỡ tin quan trọng, lan toả văn hoá iKame.',
     heroSubtitle:
       'Kênh truyền thông chính thống của COM kết hợp Kudos ghi nhận đồng đội, Hub Sự kiện toàn công ty và cộng đồng Câu lạc bộ sôi nổi.',
     internalRoute: '/icom/feed',
     ssoUrl: 'https://icom.ikame.vn/sso',
-    aiPrompt: 'Trên iCom có những tính năng gì cho truyền thông nội bộ và Kudos?',
+    aiPrompt: 'Trên iNews có những tính năng gì cho truyền thông nội bộ và Kudos?',
     heroMetrics: [
       { label: 'Bản tin COM', value: 'Đúng đối tượng' },
       { label: 'Ghi nhận', value: 'Kudos 1 chạm' },
@@ -320,7 +320,7 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
     spotlightEyebrow: 'Giải pháp thay thế tin trôi trên Slack & Facebook',
     spotlightTitle: 'Thông báo quan trọng luôn nổi bật & xác nhận đọc rõ ràng',
     spotlightDesc:
-      'iCom gom toàn bộ thông báo chính thống từ Ban Điều hành & COM về một luồng đọc sạch sẽ không xao nhãng, hỗ trợ ghim tin bắt buộc xác nhận và phân phối đúng theo phòng ban.',
+      'iNews gom toàn bộ thông báo chính thống từ Ban Điều hành & truyền thông nội bộ về một luồng đọc sạch sẽ không xao nhãng, hỗ trợ ghim tin quan trọng và phân phối đúng theo phòng ban.',
     spotlightBullets: [
       'Tin bắt buộc xác nhận nổi lên đầu bảng tin cho đến khi bạn xác nhận đã đọc',
       'Gửi Kudos ghi nhận đồng đội ngay trên Feed, gắn giá trị cốt lõi iKame',
@@ -370,16 +370,16 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
     ],
     faqs: [
       { q: 'Tin bắt buộc xác nhận khác gì tin thường?', a: 'Tin bắt buộc từ COM sẽ được ghim ưu tiên trên Home & Feed kèm nút "Tôi đã đọc & nắm rõ" để đảm bảo 100% iKamer nhận đủ thông tin.' },
-      { q: 'Tôi có thể đề xuất mở Câu lạc bộ mới trên iCom không?', a: 'Có! Vào mục Câu lạc bộ trong iCom và bấm "Đề xuất mở CLB" để gửi ý tưởng ngay tới COM.' },
-      { q: 'Đăng ký sự kiện trên iCom có tự vào Lịch không?', a: 'Có, các sự kiện bạn xác nhận tham gia sẽ hiển thị đồng bộ trên trang Lịch làm việc của My iKame.' },
+      { q: 'Tôi có thể đề xuất mở Câu lạc bộ mới trên iNews không?', a: 'Có! Vào mục Câu lạc bộ trong iNews và bấm "Đề xuất mở CLB" để gửi ý tưởng ngay tới COM.' },
+      { q: 'Đăng ký sự kiện trên iNews có tự vào Lịch không?', a: 'Có, các sự kiện bạn xác nhận tham gia sẽ hiển thị đồng bộ trên trang Lịch làm việc của My iKame.' },
     ],
     guidelineRoute: '/iwiki/space/my-ikame',
     supportTeam: 'COM · Truyền thông nội bộ',
     slackChannel: '#support-icom',
     slackUrl: 'https://ikame.slack.com/archives/support-icom',
     ticketUrl: 'https://it.ikame.vn/tickets/new?product=icom',
-    closingHeadline: 'Đón tin chính thống và lan toả văn hoá đội ngũ cùng iCom',
-    closingPrimaryLabel: 'Mở Bảng tin iCom',
+    closingHeadline: 'Đón tin chính thống và lan toả văn hoá đội ngũ cùng iNews',
+    closingPrimaryLabel: 'Mở Bảng tin iNews',
     closingSecondaryLabel: 'Xem Sự kiện & CLB',
     closingSecondaryRoute: '/icom/events',
   },
@@ -738,7 +738,7 @@ export const PRODUCT_DETAIL_CATALOG: Record<ProductBrandId, ProductDetailSpec> =
     spotlightDesc:
       'Mọi thông tin nhạy cảm (CCCD, tài khoản ngân hàng, phiếu lương) mặc định được che mờ an toàn, chỉ mở sau bước xác thực chủ sở hữu và tự động khoá lại sau 5 phút.',
     spotlightBullets: [
-      'Một nguồn dữ liệu gốc duy nhất cấp quyền chính xác cho iCheck, iGoal, iWiki, iCom',
+      'Một nguồn dữ liệu gốc duy nhất cấp quyền chính xác cho iCheck, iGoal, iWiki, iNews',
       'Chủ động cập nhật các trường thông tin được P&OD cho phép hoặc báo sai sót trong 1 chạm',
       'Theo dõi tình trạng giấy tờ hồ sơ (Hợp đồng, NDA, Khám sức khoẻ định kỳ) đầy đủ',
     ],
@@ -938,10 +938,10 @@ export const PRODUCT_EXPERIENCE_PROFILES: Record<ProductBrandId, ProductExperien
     archetype: 'gmail',
     tint: 'warm',
     stageHeading: 'Một điểm hẹn duy nhất cho Bản tin, Sự kiện và Câu lạc bộ',
-    stageSub: 'Thử chuyển tab bên dưới để xem cách iCom tách bạch thông báo quan trọng với đời sống cộng đồng.',
+    stageSub: 'Thử chuyển tab bên dưới để xem cách iNews tách bạch thông báo quan trọng với đời sống cộng đồng.',
     anchors: [
       { id: 'sec-bento', label: 'Truyền thông' },
-      { id: 'sec-stage', label: 'Không gian iCom' },
+      { id: 'sec-stage', label: 'Không gian iNews' },
       { id: 'sec-flow', label: 'Văn hoá kết nối' },
       { id: 'sec-faq', label: 'Câu hỏi thường gặp' },
     ],

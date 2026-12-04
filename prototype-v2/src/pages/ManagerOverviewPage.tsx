@@ -268,7 +268,7 @@ export const ManagerOverviewPage: React.FC = () => {
               <Award size={12.5} style={{ color: 'var(--ikame-orange)' }} /> Gửi Kudos
             </Link>
             <Link to="/icom/feed" className="ghub-card-link">
-              Mở iCom <ArrowRight size={13} />
+              Mở iNews <ArrowRight size={13} />
             </Link>
           </div>
         </article>

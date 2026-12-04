@@ -109,6 +109,7 @@ export const QuickActionsBar: React.FC<{
     () =>
       QUICK_ACTIONS_CATALOG.filter((item) => {
         if (item.onlyNewJoiner && (lens !== 'ikamer_new' || !phaseFlags.hasOnboarding)) return false;
+        if (item.id === 'qa-kudos' && !phaseFlags.hasKudos) return false;
         if (item.id === 'qa-iwiki' && !phaseFlags.hasIWiki) return false;
         if (item.id === 'qa-onboarding' && !phaseFlags.hasOnboarding) return false;
         if (item.id === 'qa-irequest' && !phaseFlags.hasMultiSystemRequests) return false;

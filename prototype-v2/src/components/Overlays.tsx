@@ -72,7 +72,7 @@ function getPageContextLabel(pathname: string): { label: string; prompts: string
   }
   if (pathname.startsWith('/icom')) {
     return {
-      label: 'Truyền thông iCom',
+      label: 'Truyền thông iNews',
       prompts: ['Thông báo nào tôi chưa xác nhận?', 'Sự kiện sắp tới tại iKame', 'Chính sách bảo hiểm iKame 2027'],
     };
   }
@@ -922,7 +922,7 @@ const RELEASE_NOTES: ReleaseEntry[] = [
       },
       {
         tag: 'Mới',
-        title: 'Không gian riêng cho từng Câu lạc bộ trên iCom',
+        title: 'Không gian riêng cho từng Câu lạc bộ trên iNews',
         desc: 'Mỗi CLB nay có tường sinh hoạt, lịch buổi tập sắp tới, ảnh kỷ niệm và nút giữ chỗ 1 chạm riêng biệt.',
         to: '/icom/clubs',
         cta: 'Khám phá CLB',

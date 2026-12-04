@@ -330,18 +330,12 @@ export const HomePage: React.FC = () => {
   const secondAction = actionQueue[1] || null;
 
   const rankedFeed = useMemo(
-    () => rankFeedPostsForUser(posts, currentPerson),
-    [posts, currentPerson]
-  );
-  const unackedCount = useMemo(
     () =>
-      posts.filter(
-        (p) =>
-          p.mandatoryAck &&
-          (p.audience === 'all' || p.audience === currentPerson.team) &&
-          !p.ackedBy[currentPerson.id]
-      ).length,
-    [posts, currentPerson]
+      rankFeedPostsForUser(
+        phaseFlags.hasKudos ? posts : posts.filter((p) => p.kind !== 'kudos'),
+        currentPerson
+      ),
+    [posts, currentPerson, phaseFlags.hasKudos]
   );
   const leadPost = rankedFeed[0] || null;
 
@@ -485,6 +479,7 @@ export const HomePage: React.FC = () => {
 
     // 1. Matching Quick Actions
     QUICK_ACTIONS_CATALOG.filter((a) => {
+      if (a.id === 'qa-kudos' && !phaseFlags.hasKudos) return false;
       if (a.id === 'qa-iwiki' && !phaseFlags.hasIWiki) return false;
       if (a.id === 'qa-onboarding' && !phaseFlags.hasOnboarding) return false;
       if (a.id === 'qa-irequest' && !phaseFlags.hasMultiSystemRequests) return false;
@@ -559,7 +554,12 @@ export const HomePage: React.FC = () => {
 
     // 4. Matching News / Feed posts
     posts
-      .filter((p) => (p.audience === 'all' || p.audience === currentPerson.team) && ((p.title || '') + ' ' + p.content).toLowerCase().includes(q))
+      .filter(
+        (p) =>
+          (phaseFlags.hasKudos || p.kind !== 'kudos') &&
+          (p.audience === 'all' || p.audience === currentPerson.team) &&
+          ((p.title || '') + ' ' + p.content).toLowerCase().includes(q)
+      )
       .slice(0, 1)
       .forEach((p) => {
         const title = p.title || p.content.slice(0, 62);
@@ -995,7 +995,7 @@ export const HomePage: React.FC = () => {
                     )}
                   </>
                 ) : (
-                  'Mọi thông báo bắt buộc, chấm công và mục tiêu tuần đều đã gọn gàng.'
+                  'Mọi chấm công, đơn từ và mục tiêu tuần đều đã gọn gàng.'
                 )}
               </div>
             </div>
@@ -1077,22 +1077,16 @@ export const HomePage: React.FC = () => {
           </div>
         </article>
 
-        {/* Card 2: Top News / Mandatory Comms -> /icom/feed */}
+        {/* Card 2: Top News -> /icom/feed */}
         <article className="ghub-card">
           <div className="ghub-card-head">
             <span className="ghub-card-eyebrow">
               <Newspaper size={13.5} style={{ color: 'var(--ikame-orange)' }} />
-              <span>Tin mới · iCom</span>
+              <span>Tin mới · iNews</span>
             </span>
-            {unackedCount > 0 ? (
-              <span className="badge badge-error tabular" style={{ height: 20, fontSize: 10.5 }}>
-                {unackedCount} cần xác nhận
-              </span>
-            ) : (
-              <span className="badge badge-neutral" style={{ height: 20, fontSize: 10.5 }}>
-                Mới nhất
-              </span>
-            )}
+            <span className="badge badge-neutral" style={{ height: 20, fontSize: 10.5 }}>
+              Mới nhất
+            </span>
           </div>
 
           <div className="ghub-card-body">
@@ -1106,10 +1100,10 @@ export const HomePage: React.FC = () => {
 
           <div className="ghub-card-foot">
             <Link to={leadPostRoute} className="ghub-card-link primary">
-              {unackedCount > 0 ? 'Đọc & xác nhận' : 'Đọc chi tiết'} <ArrowRight size={13} />
+              Đọc chi tiết <ArrowRight size={13} />
             </Link>
             <Link to="/icom/feed" className="ghub-card-link">
-              iCom Feed
+              iNews Feed
             </Link>
           </div>
         </article>

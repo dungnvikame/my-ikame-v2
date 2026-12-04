@@ -1,6 +1,8 @@
 export type ProductPhase = 1 | 2 | 3 | 4;
 
 export interface PhaseFlags {
+  /** Phase 2+: Kudos peer recognition & Weekly Highlights on iNews Feed */
+  hasKudos: boolean;
   /** Phase 2+: iWiki knowledge base (Explore, Spaces, Saved, My Docs) */
   hasIWiki: boolean;
   /** Phase 2+: 60-day Onboarding journey, milestones, checklist, Buddy & Manager companion */
@@ -43,21 +45,21 @@ export const PHASE_CATALOG: Record<ProductPhase, PhaseMeta> = {
     goal: 'Tạo điểm bắt đầu hữu ích cho công việc hằng ngày.',
     highlights: [
       'Shell, SSO, Home',
-      'iCheck, iGoal, iCom',
+      'iCheck, iGoal, iNews',
       'Đề xuất cơ bản, lịch',
       'Thông báo, hồ sơ HRIS',
     ],
     newCapabilities: [
       { label: 'Shell hợp nhất, SSO & Trang chủ tinh gọn', route: '/home', detail: 'Topbar 4 app lõi (Alt+1..4), Chấm công 1 chạm, thanh việc cần xử lý & 3 thẻ nhìn nhanh kiểu Google' },
-      { label: 'Việc cần xử lý tập trung', route: '/my-tasks', detail: 'Trang chuyên biệt gom đầu việc từ COM, iCheck, iGoal & HRIS kèm lọc Khẩn và xử lý 1 chạm' },
+      { label: 'Việc cần xử lý tập trung', route: '/my-tasks', detail: 'Trang chuyên biệt gom đầu việc từ iCheck, iGoal & HRIS kèm lọc Khẩn và xử lý 1 chạm' },
       { label: 'iCheck · Chấm công & Phép', route: '/icheck', detail: 'Chấm công, quỹ phép, lịch công tháng, 4 đơn cơ bản & Người quan tâm' },
       { label: 'iGoal · OKR & My EKS', route: '/igoal/my-eks', detail: 'OKR chung, My EKS 3 hướng (100/100), 4 loại báo cáo, Checkpoint & Feedback 360' },
-      { label: 'iCom · Feed & Sự kiện', route: '/icom/feed', detail: 'Bản tin chính thống, xác nhận đọc bắt buộc, Kudos, bài cộng đồng & Sự kiện' },
+      { label: 'iNews · Feed & Sự kiện', route: '/icom/feed', detail: 'Bản tin chính thống, bài chia sẻ cộng đồng, bình chọn & Hub Sự kiện' },
       { label: 'Đề xuất cơ bản, Lịch & Hồ sơ HRIS', route: '/my-requests', detail: 'Đơn iCheck + Đặt phòng họp Peak View, Lịch làm việc, Thông báo & 14 trường HRIS' },
     ],
     excludedSummary: [
-      'iWiki & Onboarding 60 ngày (mở ở Phase 2)',
-      'Trợ lý AI MCP, iWiki AI, COM Dashboard, Câu lạc bộ & Đơn IT/Finance (mở ở Phase 3)',
+      'Kudos, Nổi bật tuần, iWiki & Onboarding 60 ngày (mở ở Phase 2)',
+      'Trợ lý AI MCP, iWiki AI, Tổng quan iNews, Câu lạc bộ & Đơn IT/Finance (mở ở Phase 3)',
       'Không gian Quản lý 360°, Custom Apps & iKame App Kit (mở ở Phase 4)',
     ],
   },
@@ -101,7 +103,7 @@ export const PHASE_CATALOG: Record<ProductPhase, PhaseMeta> = {
     newCapabilities: [
       { label: 'AI Assistant qua MCP', route: '/assistant', detail: 'Không gian AI 3 vùng, Spotlight (⌘J), FAB nổi, AI Omni-bar & Human-in-the-loop qua 7 MCP Server' },
       { label: 'iWiki AI (3 chế độ)', route: '/iwiki/ai', detail: 'Hỏi đáp tri thức nội bộ theo 3 chế độ Nhanh · Tư duy · Pro có trích dẫn nguồn gốc' },
-      { label: 'COM Dashboard & Câu lạc bộ', route: '/icom/admin', detail: 'Tổng quan COM (WAER, tỷ lệ xác nhận, nhắc 3 lần) & 6 không gian Câu lạc bộ (/icom/clubs)' },
+      { label: 'Tổng quan iNews & Câu lạc bộ', route: '/icom/admin', detail: 'Tổng quan iNews (WAER, lượt đọc, tương tác) & 6 không gian Câu lạc bộ (/icom/clubs)' },
       { label: 'Đề xuất & Việc đa hệ thống', route: '/my-requests', detail: 'Mở rộng đơn ITPlatform & iFinance (7 loại đơn/4 hệ thống) + đồng bộ việc Asana/iWiki' },
     ],
     excludedSummary: [
@@ -146,6 +148,7 @@ export function parsePhaseParam(raw: string | null | undefined): ProductPhase | 
 
 export function getPhaseFlags(phase: ProductPhase): PhaseFlags {
   return {
+    hasKudos: phase >= 2,
     hasIWiki: phase >= 2,
     hasOnboarding: phase >= 2,
     hasAiAssistant: phase >= 3,
@@ -187,8 +190,8 @@ export function getFeatureLabelForRoute(pathname: string): string {
   if (path.startsWith('/manager')) return 'Không gian Quản lý · Nhịp team & Tín hiệu sớm';
   if (path.startsWith('/assistant')) return 'Trợ lý AI iKame qua MCP';
   if (path.startsWith('/iwiki/ai') || path === '/support/knowledge/iwiki-ai') return 'iWiki AI (Nhanh · Tư duy · Pro)';
-  if (path.startsWith('/icom/clubs')) return 'Không gian Câu lạc bộ iCom';
-  if (path.startsWith('/icom/admin') || path.startsWith('/admin')) return 'Tổng quan COM & Đo lường WAER';
+  if (path.startsWith('/icom/clubs')) return 'Không gian Câu lạc bộ iNews';
+  if (path.startsWith('/icom/admin') || path.startsWith('/admin')) return 'Tổng quan iNews & Đo lường WAER';
   if (path.startsWith('/my-tasks')) return 'Việc cần làm đa hệ thống';
   if (path.startsWith('/iwiki') || path.startsWith('/knowledge')) return 'iWiki · Tri thức nội bộ';
   if (path.startsWith('/onboarding')) return 'Hành trình Onboarding 60 ngày';

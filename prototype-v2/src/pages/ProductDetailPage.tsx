@@ -229,7 +229,7 @@ export const ProductDetailPage: React.FC = () => {
     </section>
   );
 
-  // Section A2: Interactive Live Demo Stage (for iGoal 6-step, iWiki AI/Themes, HRIS Privacy, iCom Tabs, iCheck Presence)
+  // Section A2: Interactive Live Demo Stage (for iGoal 6-step, iWiki AI/Themes, HRIS Privacy, iNews Tabs, iCheck Presence)
   const renderInteractiveStageSection = () => (
     <section id="sec-stage" className="gp-section gp-anchor-target">
       <div className="gp-section-head">

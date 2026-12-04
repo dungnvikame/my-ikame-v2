@@ -96,7 +96,7 @@ const SUITE_APPS: { id: SubAppId; label: string; to: string; dotColor: string }[
   { id: 'my-ikame', label: 'My iKame', to: '/home', dotColor: '#F26522' },
   { id: 'icheck', label: 'iCheck', to: '/icheck', dotColor: '#137333' },
   { id: 'igoal', label: 'iGoal', to: '/igoal/my-eks', dotColor: '#C2410C' },
-  { id: 'icom', label: 'iCom', to: '/icom/feed', dotColor: '#7627BB' },
+  { id: 'icom', label: 'iNews', to: '/icom/feed', dotColor: '#7627BB' },
   { id: 'iwiki', label: 'iWiki', to: '/iwiki', dotColor: '#9A5200' },
 ];
 
@@ -308,13 +308,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     }
   };
 
-  const unackedMandatoryCount = posts.filter(
-    (p) =>
-      p.mandatoryAck &&
-      (p.audience === 'all' || p.audience === currentPerson.team) &&
-      !p.ackedBy[currentPerson.id]
-  ).length;
-
   const pendingApprovals = requests.filter((r) => r.status === 'Chờ duyệt').length;
   const allowedApps = OFFICIAL_WORKSPACE_APPS.filter(
     (a) =>
@@ -367,8 +360,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               to: '/icom/feed',
               label: 'iKame Feed',
               icon: Newspaper,
-              badge: unackedMandatoryCount > 0 ? unackedMandatoryCount : undefined,
-              badgeTone: 'urgent',
             },
             { to: '/icom/events', label: 'Sự kiện', icon: Calendar },
             ...(phaseFlags.hasComOps
@@ -379,8 +370,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         ...(phaseFlags.hasComOps
           ? [
               {
-                title: 'Điều phối COM',
-                items: [{ to: '/icom/admin', label: 'Tổng quan COM', icon: BarChart3 }],
+                title: 'Điều phối iNews',
+                items: [{ to: '/icom/admin', label: 'Tổng quan iNews', icon: BarChart3 }],
               },
             ]
           : []),
@@ -489,7 +480,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       : activeApp === 'icheck'
         ? 'iCheck'
         : activeApp === 'icom'
-          ? 'iCom'
+          ? 'iNews'
           : activeApp === 'iwiki'
             ? 'iWiki'
             : 'My iKame';
@@ -516,7 +507,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             Đăng nhập My iKame
           </h1>
           <p style={{ margin: '8px 0 22px', fontSize: 13.5, color: 'var(--text-secondary)' }}>
-            Một tài khoản Google / iKame SSO cho toàn bộ hệ sinh thái iCheck, iGoal, iCom và iWiki.
+            Một tài khoản Google / iKame SSO cho toàn bộ hệ sinh thái iCheck, iGoal, iNews và iWiki.
           </p>
           <button
             type="button"
@@ -1537,7 +1528,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           { to: '/home', label: 'My iKame', icon: LayoutGrid },
           { to: '/icheck', label: 'iCheck', icon: Clock },
           { to: '/igoal/my-eks', label: 'iGoal', icon: Target },
-          { to: '/icom/feed', label: 'iCom', icon: Newspaper },
+          { to: '/icom/feed', label: 'iNews', icon: Newspaper },
           ...(phaseFlags.hasIWiki ? [{ to: '/iwiki', label: 'iWiki', icon: BookOpen }] : []),
         ].map((item) => {
           const Icon = item.icon;

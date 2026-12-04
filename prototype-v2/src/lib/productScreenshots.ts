@@ -56,7 +56,7 @@ export const PRODUCT_MEDIA: Record<ProductBrandId, ProductMediaSet> = {
   },
   icom: {
     heroImage: icomFeedShot,
-    heroCaption: 'Bảng tin chính thống, Kudos và cộng đồng trên iCom',
+    heroCaption: 'Bảng tin chính thống, Kudos và cộng đồng trên iNews',
     bentoImages: [icomFeedShot, icomClubsShot],
     tabImages: [icomFeedShot, calendarSyncShot, icomClubsShot],
   },

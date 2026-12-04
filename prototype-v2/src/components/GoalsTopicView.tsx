@@ -174,7 +174,7 @@ const CHECKPOINT_STEPS = [
     title: 'P&OD mở kỳ Checkpoint',
     en: 'Kỳ H1 (Tháng 6) & H2 (Tháng 12)',
     icon: Calendar,
-    desc: 'P&OD công bố lịch chi tiết từng mốc hạn trên iGoal và iCom, đồng thời xác nhận danh sách nhân sự đủ điều kiện tham gia kỳ đánh giá.',
+    desc: 'P&OD công bố lịch chi tiết từng mốc hạn trên iGoal và iNews, đồng thời xác nhận danh sách nhân sự đủ điều kiện tham gia kỳ đánh giá.',
     tip: 'Nhân sự mới đang thử việc (60 ngày đầu) đánh giá theo bản EKS Onboarding riêng, không áp lực theo kỳ đại trà.',
     to: '/igoal/checkpoint',
     cta: 'Xem trạng thái kỳ Checkpoint',
