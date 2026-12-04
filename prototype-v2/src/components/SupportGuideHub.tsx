@@ -91,7 +91,7 @@ export const SupportGuideHub: React.FC = () => {
       {
         id: 'tool-tasks',
         art: 'igoal',
-        title: 'Hộp Cần bạn xử lý',
+        title: 'Việc cần bạn xử lý',
         desc: 'Gom mọi đầu việc có hạn về một danh sách: xác nhận thông báo, bổ sung công, check-in EKS. Mỗi dòng mở thẳng đúng màn hình đích.',
         to: '/my-tasks',
       },
@@ -221,7 +221,7 @@ export const SupportGuideHub: React.FC = () => {
         <div className="sup-hub-sec-head">
           <h2 className="sup-hub-sec-title">Đi nhanh tới công cụ làm việc</h2>
           <p className="sup-hub-sec-sub">
-            Một hộp việc cần xử lý, lịch tuần làm việc, và nơi tra cứu mọi quy định bạn cần.
+            Danh sách việc cần bạn xử lý, lịch tuần làm việc và nơi tra cứu mọi quy định bạn cần.
           </p>
         </div>
 

@@ -961,7 +961,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 >
                   <Sparkles size={16} style={{ color: 'var(--ikame-orange)', flexShrink: 0 }} />
                   <span style={{ flex: 1, fontWeight: 600 }}>Có gì mới</span>
-                  <span className="g-nav-badge">v2.4</span>
+                  <span className="g-nav-badge">v2.5</span>
                 </button>
 
                 <button

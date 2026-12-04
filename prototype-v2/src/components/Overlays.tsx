@@ -882,9 +882,36 @@ interface ReleaseEntry {
 
 const RELEASE_NOTES: ReleaseEntry[] = [
   {
+    version: 'Phiên bản 2.5',
+    date: '04/12/2026',
+    latest: true,
+    items: [
+      {
+        tag: 'Mới',
+        title: 'Hỗ trợ & Cẩm nang 2 tầng dễ hiểu cho người mới',
+        desc: 'Tái cấu trúc 4 mảng Mục tiêu, Tri thức, Học tập & phát triển, Chính sách & phúc lợi với bức tranh tổng thể 4 bước và các trang bài viết chi tiết theo từng câu hỏi thực tế; giữ nguyên trang Tổng quan My iKame gốc.',
+        to: '/support',
+        cta: 'Mở Hỗ trợ & Cẩm nang',
+      },
+      {
+        tag: 'Cải tiến',
+        title: 'Trang chủ Quiet Hub mở rộng & Mục Khám phá My iKame',
+        desc: 'Mở rộng không gian hiển thị Trang chủ, thêm 3 thẻ định hướng cho giai đoạn đầu public, tối ưu Sidebar 4 mục cốt lõi và đưa Hành trình 60 ngày lên Topbar.',
+        to: '/home',
+        cta: 'Xem Trang chủ',
+      },
+      {
+        tag: 'Mới',
+        title: 'Bộ chuyển đổi 4 Phase phát hành (P1 → P4)',
+        desc: 'Hỗ trợ xem trước và kiểm thử trực tiếp từng giai đoạn ra mắt từ Core Workplace Suite (P1) đến Tri thức (P2), AI & COM (P3) và Manager Suite (P4).',
+        to: '/my-tasks',
+        cta: 'Xem Việc cần bạn xử lý',
+      },
+    ],
+  },
+  {
     version: 'Phiên bản 2.4',
     date: '29/11/2026',
-    latest: true,
     items: [
       {
         tag: 'AI',
