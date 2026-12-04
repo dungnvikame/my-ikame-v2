@@ -224,7 +224,7 @@ export const HomePage: React.FC = () => {
         id: 'disc-guide',
         art: 'guide',
         eyebrow: 'TRUNG TÂM HƯỚNG DẪN',
-        title: 'Luật chơi & Cách làm tại iKame',
+        title: 'Hỗ trợ & Cẩm nang My iKame',
         desc: 'Một chỗ duy nhất giải thích làm thế nào và vì sao: EKS, phép năm, phúc lợi và từng công cụ cốt lõi.',
         to: '/support',
       },
