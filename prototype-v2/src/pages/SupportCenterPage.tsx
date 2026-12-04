@@ -466,7 +466,7 @@ const OverviewAnchorBar: React.FC = React.memo(() => {
 
 export const SupportCenterPage: React.FC = () => {
   const { topic, sectionId } = useParams();
-  const { openAiWithPrompt, switchLens, noelMode, phaseFlags } = useApp();
+  const { openAiWithPrompt, switchLens, noelMode, phase, phaseFlags } = useApp();
   const navigate = useNavigate();
 
   const [activeDayIdx, setActiveDayIdx] = useState<number>(0);
@@ -658,21 +658,23 @@ export const SupportCenterPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Inspiring Before -> After Contrast Strip */}
-        <div className="ov-shift-grid" aria-label="Thay đổi trước và sau khi dùng My iKame">
-          {BEFORE_AFTER_SHIFTS.map((s) => (
-            <div key={s.after} className="ov-shift-card">
-              <div className="ov-shift-before">
-                <span className="ov-shift-tag muted">Trước đây</span>
-                <p>{s.before}</p>
+        {/* Inspiring Before -> After Contrast Strip (Phase 2+ only — hidden in Phase 1) */}
+        {phase > 1 && (
+          <div className="ov-shift-grid" aria-label="Thay đổi trước và sau khi dùng My iKame">
+            {BEFORE_AFTER_SHIFTS.map((s) => (
+              <div key={s.after} className="ov-shift-card">
+                <div className="ov-shift-before">
+                  <span className="ov-shift-tag muted">Trước đây</span>
+                  <p>{s.before}</p>
+                </div>
+                <div className="ov-shift-after">
+                  <span className="ov-shift-tag brand">Với My iKame</span>
+                  <p>{s.after}</p>
+                </div>
               </div>
-              <div className="ov-shift-after">
-                <span className="ov-shift-tag brand">Với My iKame</span>
-                <p>{s.after}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         <div className="ov-day-grid">
           <div className="gp-tab-rail" role="tablist" aria-label="Các khoảnh khắc trong ngày cùng My iKame">
@@ -941,81 +943,83 @@ export const SupportCenterPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 4 Interactive Role-Adaptive Views */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 12 }}>
-          <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto' }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--text-strong)' }}>
-              Thiết kế riêng cho từng vai trò tại iKame
+        {/* 4 Interactive Role-Adaptive Views (Phase 2+ only — hidden in Phase 1) */}
+        {phase > 1 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 12 }}>
+            <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--text-strong)' }}>
+                Thiết kế riêng cho từng vai trò tại iKame
+              </div>
+              <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-secondary)' }}>
+                Giao diện, quyền truy cập và danh sách việc cần ưu tiên tự điều chỉnh theo vị trí công việc của bạn. Chọn một vai trò bên dưới để trải nghiệm ngay:
+              </p>
             </div>
-            <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-secondary)' }}>
-              Giao diện, quyền truy cập và danh sách việc cần ưu tiên tự điều chỉnh theo vị trí công việc của bạn. Chọn một vai trò bên dưới để trải nghiệm ngay:
-            </p>
-          </div>
 
-          <div className="ov-role-grid">
-            {ROLE_LENSES_OVERVIEW.map((role) => {
-              const RIcon = role.icon;
-              return (
-                <article key={role.lens} className="ov-role-card">
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <span
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 11,
-                        background: 'var(--primary-light)',
-                        color: 'var(--primary-text)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <RIcon size={18} />
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 600,
-                        padding: '3px 9px',
-                        borderRadius: 999,
-                        background: 'var(--bg-surface)',
-                        border: '1px solid var(--border-primary)',
-                        color: 'var(--text-secondary)',
-                      }}
-                    >
-                      {role.tag}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 700, color: 'var(--text-strong)' }}>
-                      {role.title}
-                    </h3>
-                    <div style={{ fontSize: 12.5, fontStyle: 'italic', color: 'var(--primary-text)', marginTop: 4, lineHeight: 1.45 }}>
-                      {role.question}
+            <div className="ov-role-grid">
+              {ROLE_LENSES_OVERVIEW.map((role) => {
+                const RIcon = role.icon;
+                return (
+                  <article key={role.lens} className="ov-role-card">
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <span
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 11,
+                          background: 'var(--primary-light)',
+                          color: 'var(--primary-text)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <RIcon size={18} />
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          padding: '3px 9px',
+                          borderRadius: 999,
+                          background: 'var(--bg-surface)',
+                          border: '1px solid var(--border-primary)',
+                          color: 'var(--text-secondary)',
+                        }}
+                      >
+                        {role.tag}
+                      </span>
                     </div>
-                  </div>
 
-                  <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--text-secondary)', flex: 1 }}>
-                    {role.highlight}
-                  </p>
+                    <div>
+                      <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 700, color: 'var(--text-strong)' }}>
+                        {role.title}
+                      </h3>
+                      <div style={{ fontSize: 12.5, fontStyle: 'italic', color: 'var(--primary-text)', marginTop: 4, lineHeight: 1.45 }}>
+                        {role.question}
+                      </div>
+                    </div>
 
-                  <button
-                    type="button"
-                    className="gprod-link-open"
-                    style={{ background: 'none', border: 'none', padding: 0, fontSize: 13, alignSelf: 'flex-start' }}
-                    onClick={() => {
-                      switchLens(role.lens);
-                      navigate(role.to);
-                    }}
-                  >
-                    Trải nghiệm ngay <ArrowRight size={13.5} />
-                  </button>
-                </article>
-              );
-            })}
+                    <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--text-secondary)', flex: 1 }}>
+                      {role.highlight}
+                    </p>
+
+                    <button
+                      type="button"
+                      className="gprod-link-open"
+                      style={{ background: 'none', border: 'none', padding: 0, fontSize: 13, alignSelf: 'flex-start' }}
+                      onClick={() => {
+                        switchLens(role.lens);
+                        navigate(role.to);
+                      }}
+                    >
+                      Trải nghiệm ngay <ArrowRight size={13.5} />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* 5. Ecosystem Showcase: CoreAppsDock + Large Crisp 2-Up Flagship Cards + Clean 4-App Strip */}
